@@ -67,19 +67,34 @@ button.secondary{background:#303a33;color:white;border:1px solid #667166}button:
 </section>
 <footer>Pizzeria Italia Augustfehn · Treue lohnt sich.</footer>
 </div>
+
 <script>
 "use strict";
+
 const SUPABASE_URL = "https://mebwfbcreoaavwfeqhmg.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_dtahj85y1-JDsgAtLTOW9Q_2kAZcpeO";
+
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1lYndmYmNyZW9hYXZ3ZmVxaG1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMjc3NjQsImV4cCI6MjExMjgwMzc2NH0.xJ6b0S4rCOVVrknedBGs-ONcbgZxyhuk6bjQqZVBOFQ";
+
 const EMAIL_REDIRECT = "https://nassarahmad537-netizen.github.io/pizzeria-italia-loyalty/";
+
 const db = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
 const views = ["auth","customerView","staffView"];
 let currentCard = null;
 
-function show(id){views.forEach(v=>$(v).classList.toggle("hidden",v!==id));}
-function msg(id,text){$(id).textContent=text;$(id).classList.remove("hidden");}
-function clearMsg(id){$(id).textContent="";$(id).classList.add("hidden");}
+function show(id){
+ views.forEach(v=>$(v).classList.toggle("hidden",v!==id));
+}
+
+function msg(id,text){
+ $(id).textContent=text;
+ $(id).classList.remove("hidden");
+}
+
+function clearMsg(id){
+ $(id).textContent="";
+ $(id).classList.add("hidden");
+}
 
 function friendlyError(e){
  const s=e?.message||String(e||"Unbekannter Fehler");
@@ -98,18 +113,27 @@ function friendlyError(e){
 
 async function loadAccount(){
  const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){show("auth");return;}
+
+ if(userError||!user){
+  show("auth");
+  return;
+ }
 
  const {data,error}=await db.rpc("get_my_loyalty_dashboard");
+
  if(error){
   show("auth");
   msg("authmsg","Kontodaten konnten nicht geladen werden: "+friendlyError(error));
   return;
  }
 
- if(data?.is_staff){show("staffView");return;}
+ if(data?.is_staff){
+  show("staffView");
+  return;
+ }
 
  const card=data?.card;
+
  if(!card){
   show("auth");
   msg("authmsg","Für dieses Konto wurde keine Kundenkarte gefunden. Bitte den Betreiber kontaktieren.");
@@ -117,6 +141,7 @@ async function loadAccount(){
  }
 
  currentCard=card;
+
  $("count").textContent=`${card.stamp_count} von 6 Stempeln gesammelt`;
  $("progress").replaceChildren();
 
@@ -147,9 +172,14 @@ async function loadAccount(){
 
 async function runAuth(button,fn){
  button.disabled=true;
- try{await fn();}
- catch(e){msg("authmsg",friendlyError(e));}
- finally{button.disabled=false;}
+
+ try{
+  await fn();
+ }catch(e){
+  msg("authmsg",friendlyError(e));
+ }finally{
+  button.disabled=false;
+ }
 }
 
 $("signup").onclick=()=>runAuth($("signup"),async()=>{
@@ -199,6 +229,7 @@ $("login").onclick=()=>runAuth($("login"),async()=>{
  }
 
  const {error}=await db.auth.signInWithPassword({email,password});
+
  if(error)throw error;
 
  await loadAccount();
@@ -206,10 +237,12 @@ $("login").onclick=()=>runAuth($("login"),async()=>{
 
 async function logout(){
  const {error}=await db.auth.signOut();
+
  if(error){
   msg("authmsg",friendlyError(error));
   return;
  }
+
  currentCard=null;
  show("auth");
 }
@@ -297,6 +330,7 @@ async function init(){
 
  try{
   const {data:{session},error}=await db.auth.getSession();
+
   if(error)throw error;
 
   if(session)await loadAccount();
