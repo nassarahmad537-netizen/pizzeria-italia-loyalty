@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101412">
+<title>Pizzeria Italia – Loyalty Card</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101412;color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding:24px 16px}
+.wrap{max-width:440px;margin:auto}
+.brand{text-align:center;padding:20px 0 26px}
+.flag{display:flex;width:62px;height:7px;margin:0 auto 18px;border-radius:8px;overflow:hidden}
+.flag span{flex:1}
+.flag span:nth-child(1){background:#159447}
+.flag span:nth-child(2){background:#fff}
+.flag span:nth-child(3){background:#d63b35}
+h1{font-family:Georgia,serif;font-size:30px;margin:0 0 8px;letter-spacing:1px}
+.sub{color:#c7c7bd;font-size:13px;letter-spacing:2px}
+.card{background:linear-gradient(145deg,#222b26,#111714 65%,#26342b);border:1px solid #a68a4d;border-radius:22px;padding:24px 20px;box-shadow:0 15px 40px #0008}
+.cardtop{display:flex;justify-content:space-between;align-items:center;color:#d9bd7a;font-size:12px;letter-spacing:1px}
+.customer{font-size:21px;margin:24px 0 5px}
+.muted{color:#aaa;font-size:13px}
+.progress{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:25px 0}
+.stamp{aspect-ratio:1;border:1px solid #b49a5e;border-radius:50%;display:grid;place-items:center;color:#b49a5e;font-size:20px}
+.stamp.done{background:#b49a5e;color:#172019}
+.count{text-align:center;color:#e3cc91;font-size:15px;margin-bottom:20px}
+.reward{background:#b49a5e;color:#172019;padding:15px;border-radius:12px;text-align:center;font-weight:bold;line-height:1.6}
+.qr{background:white;border-radius:12px;width:132px;height:132px;margin:24px auto 12px;display:grid;place-items:center;color:#333;font-size:12px;text-align:center;padding:15px}
+.note{text-align:center;color:#aaa;font-size:12px;line-height:1.7;margin-top:22px}
+.section{margin-top:24px;background:#1a211d;border:1px solid #333d36;border-radius:14px;padding:18px}
+.section h2{font-size:17px;margin:0 0 12px}
+.section p{font-size:13px;color:#c5c5bd;line-height:1.8;margin:0}
+.footer{text-align:center;color:#777;font-size:11px;margin:28px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand">
+<div class="flag"><span></span><span></span><span></span></div>
+<h1>Pizzeria Italia</h1>
+<div class="sub">AUGUSTFEHN · LOYALTY CLUB</div>
+</header>
+
+<main class="card">
+<div class="cardtop">
+<span>ITALIA REWARDS</span>
+<span>DIGITAL CARD</span>
+</div>
+<div class="customer">Willkommen!</div>
+<div class="muted">Deine persönliche Treuekarte</div>
+
+<div class="progress">
+<div class="stamp">★</div>
+<div class="stamp">★</div>
+<div class="stamp">★</div>
+<div class="stamp">★</div>
+<div class="stamp">★</div>
+<div class="stamp">★</div>
+</div>
+
+<div class="count">0 von 6 Stempeln gesammelt</div>
+
+<div class="reward">
+DEINE BELOHNUNG<br>
+1 Pizza nach Wahl + 1 Softdrink GRATIS
+</div>
+
+<div class="qr">
+QR-CODE<br>
+Nach der Anmeldung verfügbar
+</div>
+<div class="note">Deine Karte ist persönlich und nicht übertragbar.</div>
+</main>
+
+<section class="section">
+<h2>So funktioniert's</h2>
+<p>Bei einem Einkauf vor Ort über 30,00 € erhältst du einen Stempel. Pro Rechnung gibt es maximal einen Stempel. Nach 6 Stempeln bekommst du eine Pizza nach Wahl und einen Softdrink gratis.</p>
+</section>
+
+<section class="section">
+<h2>Teilnahmebedingungen</h2>
+<p>Gültig ausschließlich bei Einkäufen vor Ort. Nicht gültig für Lieferbestellungen oder Online-Bestellungen. Ein Stempel pro Rechnung. Rechnungsbetrag muss über 30,00 € liegen.</p>
+</section>
+
+<div class="footer">Pizzeria Italia Augustfehn · Treue lohnt sich.</div>
+</div>
+</body>
+</html>
