@@ -1,18 +1,29 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101412">
 <title>Pizzeria Italia – Treuekarte</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode"></script>
+
 <style>
-:root{color-scheme:dark;--bg:#101412;--panel:#1c2720;--gold:#c5a765;--muted:#c5c9c4}
+:root{
+ color-scheme:dark;
+ --bg:#101412;
+ --gold:#c5a765;
+ --muted:#c5c9c4;
+}
 *{box-sizing:border-box}
-body{margin:0;padding:16px 13px;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+body{
+ margin:0;padding:16px 13px;
+ background:var(--bg);color:#fff;
+ font-family:Arial,sans-serif;
+}
 .wrap{max-width:520px;margin:auto}
 header{text-align:center;padding:16px 0 22px}
 .flag{display:flex;width:62px;height:7px;margin:0 auto 15px}
@@ -23,112 +34,211 @@ header{text-align:center;padding:16px 0 22px}
 h1{font:30px Georgia;margin:0 0 8px}
 h2{font-size:19px;margin:0 0 13px}
 .sub{color:var(--muted);font-size:12px;letter-spacing:2px}
-.panel,.card{background:linear-gradient(145deg,#222d26,#111714 65%,#26342b);border:1px solid #927b49;border-radius:18px;padding:19px;margin-bottom:15px;box-shadow:0 12px 30px #0005}
+.panel,.card{
+ background:linear-gradient(145deg,#222d26,#111714 65%,#26342b);
+ border:1px solid #927b49;border-radius:18px;
+ padding:19px;margin-bottom:15px;
+ box-shadow:0 12px 30px #0005;
+}
 p{line-height:1.5}
-input,button{width:100%;padding:13px;border-radius:10px;font-size:15px;margin:6px 0}
-input{background:#101412;border:1px solid #59645b;color:white}
-button{border:0;background:var(--gold);color:#172019;font-weight:bold;cursor:pointer}
-button.secondary{background:#303a33;color:white;border:1px solid #667166}
+input,button{
+ width:100%;padding:13px;border-radius:10px;
+ font-size:15px;margin:6px 0;
+}
+input{
+ background:#101412;border:1px solid #59645b;color:white;
+}
+button{
+ border:0;background:var(--gold);color:#172019;
+ font-weight:bold;cursor:pointer;
+}
+button.secondary{
+ background:#303a33;color:white;border:1px solid #667166;
+}
 button.danger{background:#713c35;color:white}
 button:disabled{opacity:.55}
 .small{font-size:13px;color:#c6c9c4;line-height:1.65}
 .hidden{display:none!important}
-.status{padding:12px;border-radius:9px;background:#26342b;color:#f0dfb5;margin:12px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.status{
+ padding:12px;border-radius:9px;background:#26342b;
+ color:#f0dfb5;margin:12px 0;font-size:13px;
+ line-height:1.5;overflow-wrap:anywhere;
+}
 .top{display:flex;justify-content:space-between;color:#d9bd7a;font-size:12px}
 .progress{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:22px 0}
-.stamp{aspect-ratio:1;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:20px}
+.stamp{
+ aspect-ratio:1;border:1px solid var(--gold);
+ border-radius:50%;display:grid;place-items:center;
+ color:var(--gold);font-size:20px;
+}
 .stamp.done{background:var(--gold);color:#172019}
 .count{text-align:center;color:#e3cc91;margin:15px 0}
-.reward{background:var(--gold);color:#172019;padding:14px;border-radius:12px;text-align:center;font-weight:bold;line-height:1.6}
-#qr{background:#fff;width:150px;min-height:150px;margin:20px auto 10px;padding:8px;display:grid;place-items:center;border-radius:8px}
+.reward{
+ background:var(--gold);color:#172019;padding:14px;
+ border-radius:12px;text-align:center;font-weight:bold;line-height:1.6;
+}
+#qr{
+ background:#fff;width:150px;min-height:150px;
+ margin:20px auto 10px;padding:8px;
+ display:grid;place-items:center;border-radius:8px;
+}
 #qr img,#qr canvas{max-width:100%}
 .note{text-align:center;color:#aaa;font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.stat{background:#101814;border:1px solid #465348;border-radius:12px;padding:12px}
+.stat{
+ background:#101814;border:1px solid #465348;
+ border-radius:12px;padding:12px;
+}
 .stat b{display:block;color:#e4cc91;font-size:23px;margin-top:5px}
-.staffrow{border:1px solid #465348;border-radius:10px;padding:11px;margin:9px 0;overflow-wrap:anywhere}
+.staffrow{
+ border:1px solid #465348;border-radius:10px;
+ padding:11px;margin:9px 0;overflow-wrap:anywhere;
+}
 .staffrow button{margin-bottom:0}
 hr{border:0;border-top:1px solid #59645b;margin:20px 0}
 #reader{width:100%;overflow:hidden;border-radius:12px}
 #reader video{border-radius:10px}
+.section-label{
+ color:#e4cc91;font-size:14px;font-weight:bold;
+ margin:16px 0 5px;
+}
 footer{text-align:center;color:#777;font-size:11px;padding:18px}
 </style>
 </head>
+
 <body>
 <div class="wrap">
 
 <header>
-<div class="flag"><i></i><i></i><i></i></div>
-<h1>Pizzeria Italia</h1>
-<div class="sub">AUGUSTFEHN · TREUEKARTE</div>
+ <div class="flag"><i></i><i></i><i></i></div>
+ <h1>Pizzeria Italia</h1>
+ <div class="sub">AUGUSTFEHN · TREUEKARTE</div>
 </header>
 
+<!-- LOGIN / REGISTRATION -->
 <section id="auth" class="panel">
-<h2>Willkommen!</h2>
-<p class="small">Erstelle dein Konto oder melde dich an, um deine digitale Treuekarte zu öffnen.</p>
-<input id="name" autocomplete="name" placeholder="Vollständiger Name">
-<input id="email" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
-<input id="password" type="password" autocomplete="current-password" placeholder="Passwort (mind. 6 Zeichen)">
-<button id="signup">Konto erstellen</button>
-<button id="login" class="secondary">Anmelden</button>
-<div id="authmsg" class="status hidden"></div>
+ <h2>Willkommen!</h2>
+ <p class="small">Erstelle dein Konto oder melde dich an, um deine digitale Treuekarte zu öffnen.</p>
+
+ <input id="name" autocomplete="name" placeholder="Vollständiger Name">
+ <input id="email" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
+ <input id="password" type="password" autocomplete="current-password" placeholder="Passwort (mind. 6 Zeichen)">
+
+ <button id="signup">Konto erstellen</button>
+ <button id="login" class="secondary">Anmelden</button>
+ <button id="forgot" class="secondary">Passwort vergessen?</button>
+
+ <div id="authmsg" class="status hidden"></div>
 </section>
 
+<!-- CUSTOMER -->
 <section id="customerView" class="hidden">
-<div class="card">
-<div class="top"><span>ITALIA REWARDS</span><span>DIGITALE KARTE</span></div>
-<div class="small" style="margin-top:18px">Deine persönliche Treuekarte</div>
-<div class="progress" id="progress"></div>
-<div class="count" id="count">0 von 6 Stempeln</div>
-<div class="reward">DEINE BELOHNUNG<br>1 Pizza nach Wahl + 1 Softdrink GRATIS</div>
-<div id="qr"></div>
-<div class="note">Dein persönlicher QR-Code</div>
-</div>
-<div class="panel">
-<h2>So funktioniert's</h2>
-<p class="small">Bei einem Einkauf vor Ort über 30,00 € erhältst du einen Stempel. Pro Rechnung gibt es maximal einen Stempel. Nach 6 Stempeln bekommst du eine Pizza nach Wahl und einen Softdrink gratis.</p>
-</div>
-<button id="refresh" class="secondary">Karte aktualisieren</button>
-<button id="logoutCustomer" class="secondary">Abmelden</button>
+ <div class="card">
+  <div class="top">
+   <span>ITALIA REWARDS</span>
+   <span>DIGITALE KARTE</span>
+  </div>
+
+  <div class="small" style="margin-top:18px">Deine persönliche Treuekarte</div>
+  <div class="progress" id="progress"></div>
+  <div class="count" id="count">0 von 6 Stempeln</div>
+
+  <div class="reward">
+   DEINE BELOHNUNG<br>
+   1 Pizza nach Wahl + 1 Softdrink GRATIS
+  </div>
+
+  <div id="qr"></div>
+  <div class="note">Dein persönlicher QR-Code</div>
+ </div>
+
+ <div class="panel">
+  <h2>So funktioniert's</h2>
+  <p class="small">
+   Bei einem Einkauf vor Ort über 30,00 € erhältst du einen Stempel.
+   Pro Rechnung gibt es maximal einen Stempel.
+   Nach 6 Stempeln bekommst du eine Pizza nach Wahl und einen Softdrink gratis.
+  </p>
+ </div>
+
+ <div class="panel">
+  <h2>Hilfe und Kontakt</h2>
+  <p class="small">Bei Problemen mit deiner Karte wende dich bitte direkt an Pizzeria Italia.</p>
+  <a href="mailto:pizzanassar@gmail.com" style="color:#e4cc91">Pizzeria Italia kontaktieren</a>
+ </div>
+
+ <button id="refresh" class="secondary">Karte aktualisieren</button>
+ <button id="logoutCustomer" class="secondary">Abmelden</button>
 </section>
 
+<!-- STAFF / MANAGER -->
 <section id="staffView" class="panel hidden">
-<h2 id="staffTitle">Mitarbeiterbereich</h2>
-<div id="managerStats" class="stats hidden"></div>
 
-<div id="managerArea" class="hidden">
-<hr>
-<h2>Mitarbeiter verwalten</h2>
-<p class="small">أضف موظفاً باستخدام بريده الإلكتروني. يجب أن يكون قد أنشأ حساباً في الموقع أولاً.</p>
-<input id="staffEmail" type="email" placeholder="E-Mail-Adresse des Mitarbeiters">
-<button id="addStaff">+ Mitarbeiter aktivieren</button>
-<div id="staffList"></div>
-</div>
+ <h2 id="staffTitle">Mitarbeiterbereich</h2>
 
-<hr>
-<h2>QR-Code scannen</h2>
-<p class="small">وجّه كاميرا الهاتف إلى QR الخاص بالزبون.</p>
-<div id="reader"></div>
-<button id="startScan">Kamera starten / QR scannen</button>
-<button id="stopScan" class="secondary hidden">Kamera schließen</button>
+ <div id="managerStats" class="stats hidden"></div>
 
-<label class="small" for="token">QR-Token</label>
-<input id="token" placeholder="Wird nach dem Scan automatisch eingetragen">
+ <!-- MANAGER -->
+ <div id="managerArea" class="hidden">
+  <hr>
+  <h2>Mitarbeiter verwalten</h2>
+  <p class="small">Mitarbeiter müssen zuerst ein Konto erstellen. Danach kannst du sie hier aktivieren.</p>
 
-<label class="small" for="invoice">Rechnungsnummer</label>
-<input id="invoice" placeholder="Rechnungsnummer (Pflichtfeld)">
+  <input id="staffEmail" type="email" placeholder="E-Mail-Adresse des Mitarbeiters">
+  <button id="addStaff">+ Mitarbeiter aktivieren</button>
+  <div id="staffList"></div>
+ </div>
 
-<label class="small" for="amount">Rechnungsbetrag (€)</label>
-<input id="amount" type="number" step="0.01" min="30.01" placeholder="z. B. 35,50">
+ <hr>
 
-<button id="addStamp">Stempel hinzufügen</button>
+ <!-- SCANNER -->
+ <h2>QR-Code scannen</h2>
+ <p class="small">وجّه كاميرا الهاتف إلى QR الخاص بالزبون.</p>
 
-<hr>
-<h2>Belohnung auszahlen</h2>
-<p class="small">Nur bestätigen, wenn Pizza und Softdrink tatsächlich übergeben wurden.</p>
-<button id="redeem" class="secondary">Belohnung übergeben und Karte zurücksetzen</button>
-<div id="staffmsg" class="status hidden"></div>
-<button id="logoutStaff" class="secondary">Abmelden</button>
+ <div id="reader"></div>
+ <button id="startScan">Kamera starten / QR scannen</button>
+ <button id="stopScan" class="secondary hidden">Kamera schließen</button>
+
+ <div class="section-label">QR-Token des Kunden</div>
+ <input id="token" placeholder="QR-Code wird hier eingetragen">
+
+ <div class="status">
+  QR-Code scannen. Danach kannst du eine der beiden Aktionen auswählen.
+ </div>
+
+ <!-- ADD STAMP -->
+ <hr>
+ <h2>1. Stempel hinzufügen</h2>
+ <p class="small">
+  Nur für Einkäufe vor Ort über 30,00 €.
+  Eine Rechnung = ein Stempel.
+ </p>
+
+ <label class="small" for="invoice">Rechnungsnummer</label>
+ <input id="invoice" placeholder="Rechnungsnummer (Pflichtfeld)">
+
+ <label class="small" for="amount">Rechnungsbetrag (€)</label>
+ <input id="amount" type="number" step="0.01" min="30.01" placeholder="z. B. 35,50">
+
+ <button id="addStamp">Stempel hinzufügen</button>
+
+ <!-- REDEEM REWARD -->
+ <hr>
+ <h2>2. Belohnung auszahlen</h2>
+
+ <p class="small">
+  QR-Code scannen und danach direkt auf den Button klicken.
+  Keine Rechnungsnummer und kein Rechnungsbetrag erforderlich.
+  Nur bestätigen, wenn Pizza und Softdrink tatsächlich übergeben wurden.
+ </p>
+
+ <button id="redeem" class="secondary">
+  Belohnung übergeben und Karte zurücksetzen
+ </button>
+
+ <div id="staffmsg" class="status hidden"></div>
+
+ <button id="logoutStaff" class="secondary">Abmelden</button>
 </section>
 
 <footer>Pizzeria Italia Augustfehn · Treue lohnt sich.</footer>
@@ -137,61 +247,76 @@ footer{text-align:center;color:#777;font-size:11px;padding:18px}
 <script>
 "use strict";
 
-const SUPABASE_URL="https://mebwfbcreoaavwfeqhmg.supabase.co";
-const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1lYndmYmNyZW9hYXZ3ZmVxaG1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMjc3NjQsImV4cCI6MjExMjgwMzc2NH0.xJ6b0S4rCOVVrknedBGs-ONcbgZxyhuk6bjQqZVBOFQ";
-const EMAIL_REDIRECT="https://nassarahmad537-netizen.github.io/pizzeria-italia-loyalty/";
+const SUPABASE_URL =
+ "https://mebwfbcreoaavwfeqhmg.supabase.co";
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const $=id=>document.getElementById(id);
+const SUPABASE_ANON_KEY =
+ "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJhdXRoIiwicmVmIjoibWVid2ZiY3Jlb2FhdndmZXFobWciLCJyb2xlIjoiYW5vbiIsImlhdCI6MTc5NzIyNzY0NiwiZXhwIjoyMTEyODAzNjQ2fQ.xJ6b0S4rCOVVrknedBGs-ONcbgZxyhuk6bjQqZVBOFQ";
 
-let card=null;
-let scanner=null;
-let isManager=false;
+const EMAIL_REDIRECT =
+ "https://nassarahmad537-netizen.github.io/pizzeria-italia-loyalty/";
 
-const views=["auth","customerView","staffView"];
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_ANON_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let card = null;
+let scanner = null;
+let isManager = false;
+
+const views = ["auth","customerView","staffView"];
 
 function show(id){
- views.forEach(v=>$(v).classList.toggle("hidden",v!==id));
+ views.forEach(v =>
+  $(v).classList.toggle("hidden",v !== id)
+ );
 }
 
-function msg(id,t){
- $(id).textContent=t;
+function msg(id,text){
+ $(id).textContent = text;
  $(id).classList.remove("hidden");
 }
 
 function clear(id){
- $(id).textContent="";
+ $(id).textContent = "";
  $(id).classList.add("hidden");
 }
 
 function err(e){
- let s=e?.message||String(e);
- const m={
- "Invalid login credentials":"E-Mail-Adresse oder Passwort ist falsch.",
- "Email not confirmed":"Bitte bestätige zuerst deine E-Mail-Adresse.",
- "User already registered":"Konto existiert bereits. Bitte anmelden.",
- "STAFF_ACCESS_REQUIRED":"Keine Mitarbeiterberechtigung.",
- "MANAGER_ACCESS_REQUIRED":"Nur der Manager darf diese Aktion ausführen.",
- "USER_NOT_REGISTERED":"Dieses Konto muss sich zuerst registrieren.",
- "INVOICE_ALREADY_USED":"Diese Rechnungsnummer wurde bereits verwendet.",
- "INVOICE_MUST_EXCEED_MINIMUM":"Der Betrag muss über 30,00 € liegen.",
- "NOT_ENOUGH_STAMPS":"Die Karte hat noch keine 6 Stempel.",
- "CARD_NOT_FOUND":"Kundenkarte nicht gefunden.",
- "INVOICE_NUMBER_REQUIRED":"Rechnungsnummer ist erforderlich.",
- "CANNOT_CHANGE_MANAGER":"Manager-Konto kann nicht geändert werden."
+ const s = e?.message || String(e);
+
+ const messages = {
+  "Invalid login credentials":"E-Mail-Adresse oder Passwort ist falsch.",
+  "Email not confirmed":"Bitte bestätige zuerst deine E-Mail-Adresse.",
+  "User already registered":"Konto existiert bereits. Bitte anmelden.",
+  "STAFF_ACCESS_REQUIRED":"Keine Mitarbeiterberechtigung.",
+  "MANAGER_ACCESS_REQUIRED":"Nur der Manager darf diese Aktion ausführen.",
+  "USER_NOT_REGISTERED":"Dieses Konto muss sich zuerst registrieren.",
+  "INVOICE_ALREADY_USED":"Diese Rechnungsnummer wurde bereits verwendet.",
+  "INVOICE_MUST_EXCEED_MINIMUM":"Der Betrag muss über 30,00 € liegen.",
+  "NOT_ENOUGH_STAMPS":"Die Karte hat noch keine 6 Stempel.",
+  "CARD_NOT_FOUND":"Kundenkarte nicht gefunden.",
+  "INVOICE_NUMBER_REQUIRED":"Rechnungsnummer ist erforderlich.",
+  "REWARD_MUST_BE_REDEEMED_FIRST":"Die Belohnung muss zuerst ausgezahlt werden.",
+  "LOGIN_REQUIRED":"Bitte erneut anmelden."
  };
- return m[s]||s;
+
+ return messages[s] || s;
 }
 
 async function load(){
- const {data:{user}}=await db.auth.getUser();
+ const {data:{user}} = await db.auth.getUser();
 
  if(!user){
   show("auth");
   return;
  }
 
- const {data,error}=await db.rpc("get_my_loyalty_dashboard");
+ const {data,error} =
+  await db.rpc("get_my_loyalty_dashboard");
 
  if(error){
   show("auth");
@@ -200,26 +325,32 @@ async function load(){
  }
 
  if(data.is_staff){
-  isManager=!!data.is_manager;
+  isManager = !!data.is_manager;
   show("staffView");
 
-  $("staffTitle").textContent=isManager?"Managerbereich":"Mitarbeiterbereich";
+  $("staffTitle").textContent =
+   isManager ? "Managerbereich" : "Mitarbeiterbereich";
+
   $("managerArea").classList.toggle("hidden",!isManager);
   $("managerStats").classList.toggle("hidden",!isManager);
 
   if(isManager){
-   const s=data.stats||{};
-   $("managerStats").innerHTML=`
-   <div class="stat">Kunden<b>${s.customers||0}</b></div>
-   <div class="stat">Stempel<b>${s.stamps||0}</b></div>
-   <div class="stat">Belohnungen<b>${s.rewards||0}</b></div>
-   <div class="stat">Rechnungen<b>${s.invoices||0}</b></div>`;
-   renderStaff(data.staff||[]);
+   const s = data.stats || {};
+
+   $("managerStats").innerHTML = `
+    <div class="stat">Kunden<b>${s.customers||0}</b></div>
+    <div class="stat">Stempel<b>${s.stamps||0}</b></div>
+    <div class="stat">Belohnungen<b>${s.rewards||0}</b></div>
+    <div class="stat">Rechnungen<b>${s.invoices||0}</b></div>
+   `;
+
+   renderStaff(data.staff || []);
   }
+
   return;
  }
 
- card=data.card;
+ card = data.card;
 
  if(!card){
   show("auth");
@@ -227,17 +358,20 @@ async function load(){
   return;
  }
 
- $("count").textContent=`${card.stamp_count} von 6 Stempeln gesammelt`;
+ $("count").textContent =
+  `${card.stamp_count} von 6 Stempeln gesammelt`;
+
  $("progress").replaceChildren();
 
  for(let i=0;i<6;i++){
-  let el=document.createElement("div");
-  el.className="stamp"+(i<card.stamp_count?" done":"");
-  el.textContent="★";
+  const el = document.createElement("div");
+  el.className = "stamp" + (i < card.stamp_count ? " done" : "");
+  el.textContent = "★";
   $("progress").appendChild(el);
  }
 
  $("qr").replaceChildren();
+
  new QRCode($("qr"),{
   text:card.qr_token,
   width:130,
@@ -252,22 +386,30 @@ function renderStaff(list){
  $("staffList").replaceChildren();
 
  if(!list.length){
-  $("staffList").innerHTML='<p class="small">Noch keine Mitarbeiter.</p>';
+  $("staffList").innerHTML =
+   '<p class="small">Noch keine Mitarbeiter.</p>';
   return;
  }
 
  list.forEach(x=>{
-  const d=document.createElement("div");
-  d.className="staffrow";
+  const d = document.createElement("div");
+  d.className = "staffrow";
 
-  const t=document.createElement("div");
-  t.textContent=(x.full_name||x.email||x.user_id)+" · "+x.email+" · "+(x.active?"Aktiv":"Inaktiv");
+  const t = document.createElement("div");
+  t.textContent =
+   (x.full_name || x.email || x.user_id) +
+   " · " + x.email +
+   " · " + (x.active ? "Aktiv" : "Inaktiv");
+
   d.appendChild(t);
 
-  const b=document.createElement("button");
-  b.className=x.active?"danger":"secondary";
-  b.textContent=x.active?"Mitarbeiter deaktivieren":"Mitarbeiter aktivieren";
-  b.onclick=()=>manageStaff(x.email,!x.active);
+  const b = document.createElement("button");
+  b.className = x.active ? "danger" : "secondary";
+  b.textContent = x.active
+   ? "Mitarbeiter deaktivieren"
+   : "Mitarbeiter aktivieren";
+
+  b.onclick = () => manageStaff(x.email,!x.active);
 
   d.appendChild(b);
   $("staffList").appendChild(d);
@@ -276,22 +418,26 @@ function renderStaff(list){
 
 async function manageStaff(email,active){
  try{
-  const {error}=await db.rpc("admin_manage_staff",{
+  const {error} = await db.rpc("admin_manage_staff",{
    p_email:email,
    p_active:active
   });
 
-  if(error)throw error;
+  if(error) throw error;
 
-  msg("staffmsg",active?"Mitarbeiter aktiviert.":"Mitarbeiter deaktiviert.");
+  msg("staffmsg",
+   active ? "Mitarbeiter aktiviert." : "Mitarbeiter deaktiviert."
+  );
+
   await load();
+
  }catch(e){
   msg("staffmsg",err(e));
  }
 }
 
-$("addStaff").onclick=async()=>{
- const email=$("staffEmail").value.trim();
+$("addStaff").onclick = async()=>{
+ const email = $("staffEmail").value.trim();
 
  if(!email){
   msg("staffmsg","Bitte E-Mail-Adresse eingeben.");
@@ -299,22 +445,22 @@ $("addStaff").onclick=async()=>{
  }
 
  await manageStaff(email,true);
- $("staffEmail").value="";
+ $("staffEmail").value = "";
 };
 
-$("signup").onclick=async()=>{
+$("signup").onclick = async()=>{
  clear("authmsg");
 
- const full_name=$("name").value.trim();
- const email=$("email").value.trim();
- const password=$("password").value;
+ const full_name = $("name").value.trim();
+ const email = $("email").value.trim();
+ const password = $("password").value;
 
- if(!full_name||!email||password.length<6){
+ if(!full_name || !email || password.length < 6){
   msg("authmsg","Name, E-Mail und Passwort (mindestens 6 Zeichen) eingeben.");
   return;
  }
 
- const {data,error}=await db.auth.signUp({
+ const {data,error} = await db.auth.signUp({
   email,
   password,
   options:{
@@ -331,14 +477,16 @@ $("signup").onclick=async()=>{
  if(data.session){
   await load();
  }else{
-  msg("authmsg","Registrierung erfolgreich. Bitte E-Mail bestätigen und danach anmelden.");
+  msg("authmsg",
+   "Registrierung erfolgreich. Bitte E-Mail bestätigen und danach anmelden."
+  );
  }
 };
 
-$("login").onclick=async()=>{
+$("login").onclick = async()=>{
  clear("authmsg");
 
- const {error}=await db.auth.signInWithPassword({
+ const {error} = await db.auth.signInWithPassword({
   email:$("email").value.trim(),
   password:$("password").value
  });
@@ -351,40 +499,76 @@ $("login").onclick=async()=>{
  await load();
 };
 
+/* PASSWORD RESET */
+$("forgot").onclick = async()=>{
+ clear("authmsg");
+
+ const email = $("email").value.trim();
+
+ if(!email){
+  msg("authmsg","Bitte zuerst deine E-Mail-Adresse eingeben.");
+  return;
+ }
+
+ const {error} = await db.auth.resetPasswordForEmail(email,{
+  redirectTo:EMAIL_REDIRECT
+ });
+
+ if(error){
+  msg("authmsg",err(error));
+  return;
+ }
+
+ msg("authmsg",
+  "Wenn ein Konto mit dieser Adresse existiert, erhältst du eine E-Mail zum Zurücksetzen des Passworts."
+ );
+};
+
 async function logout(){
  if(scanner){
-  try{await scanner.stop();}catch{}
-  scanner=null;
+  try{await scanner.stop();}catch(e){}
+  scanner = null;
  }
 
  await db.auth.signOut();
- card=null;
+ card = null;
  show("auth");
 }
 
-$("logoutCustomer").onclick=logout;
-$("logoutStaff").onclick=logout;
-$("refresh").onclick=load;
+$("logoutCustomer").onclick = logout;
+$("logoutStaff").onclick = logout;
+$("refresh").onclick = load;
 
-$("startScan").onclick=async()=>{
+/* QR SCANNER */
+$("startScan").onclick = async()=>{
  try{
   if(!window.Html5Qrcode){
    throw new Error("QR-Scanner-Bibliothek konnte nicht geladen werden.");
   }
 
-  scanner=new Html5Qrcode("reader");
+  if(scanner){
+   try{await scanner.stop();}catch(e){}
+   scanner = null;
+  }
+
+  scanner = new Html5Qrcode("reader");
 
   await scanner.start(
    {facingMode:"environment"},
    {fps:10,qrbox:{width:230,height:230}},
    async text=>{
-    $("token").value=text;
-    await scanner.stop();
-    scanner=null;
+    $("token").value = text;
+
+    try{await scanner.stop();}catch(e){}
+    scanner = null;
+
     $("reader").replaceChildren();
     $("startScan").classList.remove("hidden");
     $("stopScan").classList.add("hidden");
-    msg("staffmsg","QR erkannt. Rechnungsnummer und Betrag eingeben.");
+
+    msg("staffmsg",
+     "QR erkannt! Wähle jetzt: Stempel hinzufügen oder Belohnung auszahlen. Für die Belohnung brauchst du keine Rechnung."
+    );
    }
   );
 
@@ -392,14 +576,14 @@ $("startScan").onclick=async()=>{
   $("stopScan").classList.remove("hidden");
 
  }catch(e){
-  msg("staffmsg","Kamera konnte nicht starten: "+err(e));
+  msg("staffmsg","Kamera konnte nicht starten: " + err(e));
  }
 };
 
-$("stopScan").onclick=async()=>{
+$("stopScan").onclick = async()=>{
  if(scanner){
-  try{await scanner.stop();}catch{}
-  scanner=null;
+  try{await scanner.stop();}catch(e){}
+  scanner = null;
  }
 
  $("reader").replaceChildren();
@@ -407,24 +591,30 @@ $("stopScan").onclick=async()=>{
  $("stopScan").classList.add("hidden");
 };
 
-$("addStamp").onclick=async()=>{
+/* ADD STAMP: INVOICE REQUIRED */
+$("addStamp").onclick = async()=>{
  clear("staffmsg");
 
- const token=$("token").value.trim();
- const invoice=$("invoice").value.trim();
- const amount=Number($("amount").value);
+ const token = $("token").value.trim();
+ const invoice = $("invoice").value.trim();
+ const amount = Number($("amount").value);
 
- if(!token||!invoice||!Number.isFinite(amount)){
-  msg("staffmsg","QR-Code, Rechnungsnummer und Betrag ausfüllen.");
+ if(!token){
+  msg("staffmsg","Bitte zuerst den QR-Code des Kunden scannen.");
   return;
  }
 
- if(amount<=30){
+ if(!invoice){
+  msg("staffmsg","Bitte Rechnungsnummer eingeben.");
+  return;
+ }
+
+ if(!Number.isFinite(amount) || amount <= 30){
   msg("staffmsg","Der Rechnungsbetrag muss über 30,00 € liegen.");
   return;
  }
 
- const {data,error}=await db.rpc("staff_add_loyalty_stamp",{
+ const {data,error} = await db.rpc("staff_add_loyalty_stamp",{
   p_qr_token:token,
   p_invoice_number:invoice,
   p_invoice_amount:amount,
@@ -436,28 +626,34 @@ $("addStamp").onclick=async()=>{
   return;
  }
 
- msg("staffmsg",`Stempel hinzugefügt: ${data.stamp_count} von ${data.stamps_required}. ${data.reward_ready?"Belohnung ist verfügbar!":""}`);
+ msg("staffmsg",
+  `Stempel hinzugefügt: ${data.stamp_count} von ${data.stamps_required}. ` +
+  (data.reward_ready ? "Belohnung ist verfügbar!" : "")
+ );
 
- $("invoice").value="";
- $("amount").value="";
- $("token").value="";
+ $("invoice").value = "";
+ $("amount").value = "";
+ $("token").value = "";
 };
 
-$("redeem").onclick=async()=>{
+/* REDEEM: QR ONLY, NO INVOICE */
+$("redeem").onclick = async()=>{
  clear("staffmsg");
 
- const token=$("token").value.trim();
+ const token = $("token").value.trim();
 
  if(!token){
-  msg("staffmsg","Zuerst Kunden-QR scannen.");
+  msg("staffmsg","Bitte zuerst den QR-Code des Kunden scannen.");
   return;
  }
 
- if(!confirm("Wurden Pizza und Softdrink tatsächlich übergeben?")){
+ if(!confirm(
+  "Wurden Pizza und Softdrink tatsächlich übergeben? Die Karte wird danach auf 0 von 6 zurückgesetzt."
+ )){
   return;
  }
 
- const {data,error}=await db.rpc("staff_redeem_loyalty_reward",{
+ const {data,error} = await db.rpc("staff_redeem_loyalty_reward",{
   p_qr_token:token
  });
 
@@ -466,12 +662,18 @@ $("redeem").onclick=async()=>{
   return;
  }
 
- msg("staffmsg","Belohnung erfasst. Karte auf 0 von 6 zurückgesetzt.");
- $("token").value="";
+ msg("staffmsg",
+  "Belohnung erfolgreich erfasst. Die Karte wurde auf 0 von 6 zurückgesetzt."
+ );
+
+ $("token").value = "";
+ $("invoice").value = "";
+ $("amount").value = "";
 };
 
+/* INITIAL SESSION */
 (async()=>{
- const {data:{session}}=await db.auth.getSession();
+ const {data:{session}} = await db.auth.getSession();
 
  if(session){
   await load();
@@ -480,7 +682,9 @@ $("redeem").onclick=async()=>{
  }
 
  db.auth.onAuthStateChange((event)=>{
-  if(event==="SIGNED_OUT")show("auth");
+  if(event === "SIGNED_OUT"){
+   show("auth");
+  }
  });
 })();
 </script>
