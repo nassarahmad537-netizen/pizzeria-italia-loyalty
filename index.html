@@ -1,87 +1,570 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101412">
+<title>Pizzeria Italia – Treuekarte</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+:root{color-scheme:dark;--bg:#101412;--panel:#1c2720;--gold:#c5a765;--muted:#c5c9c4}
+*{box-sizing:border-box}
+body{margin:0;padding:16px 13px;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:520px;margin:auto}
+header{text-align:center;padding:16px 0 22px}
+.flag{display:flex;width:62px;height:7px;margin:0 auto 15px}
+.flag i{flex:1}
+.flag i:nth-child(1){background:#159447}
+.flag i:nth-child(2){background:#fff}
+.flag i:nth-child(3){background:#d63b35}
+h1{font:30px Georgia;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 13px}
+.sub{color:var(--muted);font-size:12px;letter-spacing:2px}
+.panel,.card{background:linear-gradient(145deg,#222d26,#111714 65%,#26342b);border:1px solid #927b49;border-radius:18px;padding:19px;margin-bottom:15px;box-shadow:0 12px 30px #0005}
+p{line-height:1.5}
+input,button{width:100%;padding:13px;border-radius:10px;font-size:15px;margin:6px 0}
+input{background:#101412;border:1px solid #59645b;color:white}
+button{border:0;background:var(--gold);color:#172019;font-weight:bold;cursor:pointer}
+button.secondary{background:#303a33;color:white;border:1px solid #667166}
+button.danger{background:#713c35;color:white}
+button:disabled{opacity:.55}
+.small{font-size:13px;color:#c6c9c4;line-height:1.65}
+.hidden{display:none!important}
+.status{padding:12px;border-radius:9px;background:#26342b;color:#f0dfb5;margin:12px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.top{display:flex;justify-content:space-between;color:#d9bd7a;font-size:12px}
+.progress{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:22px 0}
+.stamp{aspect-ratio:1;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:20px}
+.stamp.done{background:var(--gold);color:#172019}
+.count{text-align:center;color:#e3cc91;margin:15px 0}
+.reward{background:var(--gold);color:#172019;padding:14px;border-radius:12px;text-align:center;font-weight:bold;line-height:1.6}
+#qr{background:#fff;width:150px;min-height:150px;margin:20px auto 10px;padding:8px;display:grid;place-items:center;border-radius:8px}
+#qr img,#qr canvas{max-width:100%}
+.note{text-align:center;color:#aaa;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#101814;border:1px solid #465348;border-radius:12px;padding:12px}
+.stat b{display:block;color:#e4cc91;font-size:23px;margin-top:5px}
+.staffrow{border:1px solid #465348;border-radius:10px;padding:11px;margin:9px 0;overflow-wrap:anywhere}
+.staffrow button{margin-bottom:0}
+hr{border:0;border-top:1px solid #59645b;margin:20px 0}
+#reader{width:100%;overflow:hidden;border-radius:12px}
+#reader video{border-radius:10px}
+footer{text-align:center;color:#777;font-size:11px;padding:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
 
-CREATE OR REPLACE FUNCTION public.staff_redeem_loyalty_reward(
-    p_qr_token text
-)
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public, auth
-AS $function$
-DECLARE
-    v_uid uuid := auth.uid();
-    v_shop uuid;
-    v_required integer;
-    v_desc text;
-    v_card public.loyalty_cards%rowtype;
-    v_email text;
-BEGIN
-    IF v_uid IS NULL THEN
-        RAISE EXCEPTION 'LOGIN_REQUIRED';
-    END IF;
+<header>
+<div class="flag"><i></i><i></i><i></i></div>
+<h1>Pizzeria Italia</h1>
+<div class="sub">AUGUSTFEHN · TREUEKARTE</div>
+</header>
 
-    SELECT lower(email::text)
-    INTO v_email
-    FROM auth.users
-    WHERE id = v_uid;
+<section id="auth" class="panel">
+<h2>Willkommen!</h2>
+<p class="small">Erstelle dein Konto oder melde dich an, um deine digitale Treuekarte zu öffnen.</p>
+<input id="name" autocomplete="name" placeholder="Vollständiger Name">
+<input id="email" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
+<input id="password" type="password" autocomplete="current-password" placeholder="Passwort (mind. 6 Zeichen)">
+<button id="signup">Konto erstellen</button>
+<button id="login" class="secondary">Anmelden</button>
+<button id="forgot" class="secondary">Passwort vergessen?</button>
 
-    SELECT id, stamps_required, reward_description
-    INTO v_shop, v_required, v_desc
-    FROM public.shops
-    WHERE slug = 'pizzeria-italia-augustfehn';
+<div id="recoveryBox" class="hidden">
+<input id="newPassword" type="password" autocomplete="new-password" placeholder="Neues Passwort (mind. 6 Zeichen)">
+<button id="saveNewPassword">Neues Passwort speichern</button>
+</div>
 
-    IF v_shop IS NULL THEN
-        RAISE EXCEPTION 'SHOP_NOT_FOUND';
-    END IF;
+<div id="authmsg" class="status hidden"></div>
+</section>
 
-    IF COALESCE(v_email, '') <> 'pizzanassar@gmail.com'
-       AND NOT EXISTS (
-           SELECT 1
-           FROM public.staff_memberships
-           WHERE shop_id = v_shop
-             AND user_id = v_uid
-             AND active = true
-       )
-    THEN
-        RAISE EXCEPTION 'STAFF_ACCESS_REQUIRED';
-    END IF;
+<section id="customerView" class="hidden">
+<div class="card">
+<div class="top"><span>ITALIA REWARDS</span><span>DIGITALE KARTE</span></div>
+<div class="small" style="margin-top:18px">Deine persönliche Treuekarte</div>
+<div class="progress" id="progress"></div>
+<div class="count" id="count">0 von 6 Stempeln</div>
+<div class="reward">DEINE BELOHNUNG<br>1 Pizza nach Wahl + 1 Softdrink GRATIS</div>
+<div id="qr"></div>
+<div class="note">Dein persönlicher QR-Code</div>
+</div>
 
-    SELECT *
-    INTO v_card
-    FROM public.loyalty_cards
-    WHERE shop_id = v_shop
-      AND qr_token::text = trim(p_qr_token)
-    FOR UPDATE;
+<div class="panel">
+<h2>So funktioniert's</h2>
+<p class="small">Bei einem Einkauf vor Ort über 30,00 € erhältst du einen Stempel. Pro Rechnung gibt es maximal einen Stempel. Nach 6 Stempeln bekommst du eine Pizza nach Wahl und einen Softdrink gratis.</p>
+</div>
 
-    IF v_card.id IS NULL THEN
-        RAISE EXCEPTION 'CARD_NOT_FOUND';
-    END IF;
+<button id="refresh" class="secondary">Karte aktualisieren</button>
+<button id="logoutCustomer" class="secondary">Abmelden</button>
+</section>
 
-    IF v_card.stamp_count < v_required THEN
-        RAISE EXCEPTION 'NOT_ENOUGH_STAMPS';
-    END IF;
+<section id="staffView" class="panel hidden">
+<h2 id="staffTitle">Mitarbeiterbereich</h2>
+<div id="managerStats" class="stats hidden"></div>
 
-    INSERT INTO public.reward_redemptions (
-        card_id,
-        shop_id,
-        redeemed_by,
-        reward_description
-    )
-    VALUES (
-        v_card.id,
-        v_shop,
-        v_uid,
-        v_desc
-    );
+<div id="managerArea" class="hidden">
+<hr>
+<h2>Mitarbeiter verwalten</h2>
+<p class="small">أضف موظفاً باستخدام بريده الإلكتروني. يجب أن يكون قد أنشأ حساباً في الموقع أولاً.</p>
+<input id="staffEmail" type="email" placeholder="E-Mail-Adresse des Mitarbeiters">
+<button id="addStaff">+ Mitarbeiter aktivieren</button>
+<div id="staffList"></div>
+</div>
 
-    UPDATE public.loyalty_cards
-    SET stamp_count = 0,
-        total_rewards = total_rewards + 1
-    WHERE id = v_card.id;
+<hr>
+<h2>QR-Code scannen</h2>
+<p class="small">وجّه كاميرا الهاتف إلى QR الخاص بالزبون.</p>
+<div id="reader"></div>
+<button id="startScan">Kamera starten / QR scannen</button>
+<button id="stopScan" class="secondary hidden">Kamera schließen</button>
 
-    RETURN jsonb_build_object(
-        'success', true,
-        'reward_description', v_desc,
-        'stamp_count', 0
-    );
-END;
-$function$;
+<label class="small" for="token">QR-Token</label>
+<input id="token" placeholder="Wird nach dem Scan automatisch eingetragen">
+
+<label class="small" for="invoice">Rechnungsnummer</label>
+<input id="invoice" placeholder="Rechnungsnummer (Pflichtfeld)">
+
+<label class="small" for="amount">Rechnungsbetrag (€)</label>
+<input id="amount" type="number" step="0.01" min="30.01" placeholder="z. B. 35,50">
+
+<button id="addStamp">Stempel hinzufügen</button>
+
+<hr>
+<h2>Belohnung auszahlen</h2>
+<p class="small">Nur bestätigen, wenn Pizza und Softdrink tatsächlich übergeben wurden.</p>
+<button id="redeem" class="secondary">Belohnung übergeben und Karte zurücksetzen</button>
+<div id="staffmsg" class="status hidden"></div>
+<button id="logoutStaff" class="secondary">Abmelden</button>
+</section>
+
+<footer>Pizzeria Italia Augustfehn · Treue lohnt sich.</footer>
+</div>
+
+<script>
+"use strict";
+
+const SUPABASE_URL="https://mebwfbcreoaavwfeqhmg.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_dtahj85y1-jDsgAtLTOW9Q_2kAZcpeO";
+const EMAIL_REDIRECT="https://nassarahmad537-netizen.github.io/pizzeria-italia-loyalty/";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+ auth:{
+  persistSession:true,
+  autoRefreshToken:true,
+  detectSessionInUrl:true
+ }
+});
+
+const $=id=>document.getElementById(id);
+let card=null;
+let scanner=null;
+let isManager=false;
+
+const views=["auth","customerView","staffView"];
+
+function show(id){
+ views.forEach(v=>$(v).classList.toggle("hidden",v!==id));
+}
+
+function msg(id,t){
+ $(id).textContent=t;
+ $(id).classList.remove("hidden");
+}
+
+function clear(id){
+ $(id).textContent="";
+ $(id).classList.add("hidden");
+}
+
+function err(e){
+ const s=e?.message||String(e);
+ const m={
+ "Invalid login credentials":"E-Mail-Adresse oder Passwort ist falsch.",
+ "Email not confirmed":"Bitte bestätige zuerst deine E-Mail-Adresse.",
+ "User already registered":"Konto existiert bereits. Bitte anmelden.",
+ "STAFF_ACCESS_REQUIRED":"Keine Mitarbeiterberechtigung.",
+ "MANAGER_ACCESS_REQUIRED":"Nur der Manager darf diese Aktion ausführen.",
+ "USER_NOT_REGISTERED":"Dieses Konto muss sich zuerst registrieren.",
+ "INVOICE_ALREADY_USED":"Diese Rechnungsnummer wurde bereits verwendet.",
+ "INVOICE_MUST_EXCEED_MINIMUM":"Der Betrag muss über 30,00 € liegen.",
+ "NOT_ENOUGH_STAMPS":"Die Karte hat noch keine 6 Stempel.",
+ "CARD_NOT_FOUND":"Kundenkarte nicht gefunden.",
+ "INVOICE_NUMBER_REQUIRED":"Rechnungsnummer ist erforderlich.",
+ "CANNOT_CHANGE_MANAGER":"Manager-Konto kann nicht geändert werden.",
+ "Invalid API key":"Supabase API-Key ungültig. Bitte den Publishable Key des richtigen Projekts prüfen."
+ };
+ return m[s]||s;
+}
+
+async function load(){
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError)throw userError;
+
+ if(!user){
+  show("auth");
+  return;
+ }
+
+ const {data,error}=await db.rpc("get_my_loyalty_dashboard");
+ if(error)throw error;
+
+ if(data?.is_staff){
+  isManager=!!data.is_manager;
+  show("staffView");
+
+  $("staffTitle").textContent=isManager?"Managerbereich":"Mitarbeiterbereich";
+  $("managerArea").classList.toggle("hidden",!isManager);
+  $("managerStats").classList.toggle("hidden",!isManager);
+
+  if(isManager){
+   const s=data.stats||{};
+   $("managerStats").innerHTML=`
+   <div class="stat">Kunden<b>${s.customers||0}</b></div>
+   <div class="stat">Stempel<b>${s.stamps||0}</b></div>
+   <div class="stat">Belohnungen<b>${s.rewards||0}</b></div>
+   <div class="stat">Rechnungen<b>${s.invoices||0}</b></div>`;
+   renderStaff(data.staff||[]);
+  }
+  return;
+ }
+
+ card=data.card;
+
+ if(!card){
+  show("auth");
+  msg("authmsg","Kundenkarte fehlt. Bitte Betreiber kontaktieren.");
+  return;
+ }
+
+ const count=Math.max(0,Math.min(6,Number(card.stamp_count)||0));
+ $("count").textContent=`${count} von 6 Stempeln gesammelt`;
+ $("progress").replaceChildren();
+
+ for(let i=0;i<6;i++){
+  const el=document.createElement("div");
+  el.className="stamp"+(i<count?" done":"");
+  el.textContent="★";
+  $("progress").appendChild(el);
+ }
+
+ $("qr").replaceChildren();
+ new QRCode($("qr"),{
+  text:card.qr_token,
+  width:130,
+  height:130,
+  correctLevel:QRCode.CorrectLevel.M
+ });
+
+ show("customerView");
+}
+
+function renderStaff(list){
+ $("staffList").replaceChildren();
+
+ if(!list.length){
+  $("staffList").innerHTML='<p class="small">Noch keine Mitarbeiter.</p>';
+  return;
+ }
+
+ list.forEach(x=>{
+  const d=document.createElement("div");
+  d.className="staffrow";
+
+  const t=document.createElement("div");
+  t.textContent=(x.full_name||x.email||x.user_id)+" · "+x.email+" · "+(x.active?"Aktiv":"Inaktiv");
+  d.appendChild(t);
+
+  const b=document.createElement("button");
+  b.className=x.active?"danger":"secondary";
+  b.textContent=x.active?"Mitarbeiter deaktivieren":"Mitarbeiter aktivieren";
+  b.onclick=()=>manageStaff(x.email,!x.active);
+
+  d.appendChild(b);
+  $("staffList").appendChild(d);
+ });
+}
+
+async function manageStaff(email,active){
+ try{
+  const {error}=await db.rpc("admin_manage_staff",{
+   p_email:email,
+   p_active:active
+  });
+
+  if(error)throw error;
+
+  msg("staffmsg",active?"Mitarbeiter aktiviert.":"Mitarbeiter deaktiviert.");
+  await load();
+ }catch(e){
+  msg("staffmsg",err(e));
+ }
+}
+
+$("addStaff").onclick=async()=>{
+ const email=$("staffEmail").value.trim();
+
+ if(!email){
+  msg("staffmsg","Bitte E-Mail-Adresse eingeben.");
+  return;
+ }
+
+ await manageStaff(email,true);
+ $("staffEmail").value="";
+};
+
+$("signup").onclick=async()=>{
+ clear("authmsg");
+
+ const full_name=$("name").value.trim();
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!full_name||!email||password.length<6){
+  msg("authmsg","Name, E-Mail und Passwort (mindestens 6 Zeichen) eingeben.");
+  return;
+ }
+
+ const {data,error}=await db.auth.signUp({
+  email,
+  password,
+  options:{
+   data:{full_name},
+   emailRedirectTo:EMAIL_REDIRECT
+  }
+ });
+
+ if(error){
+  msg("authmsg",err(error));
+  return;
+ }
+
+ if(data.session){
+  try{await load();}
+  catch(e){msg("authmsg",err(e));}
+ }else{
+  msg("authmsg","Registrierung erfolgreich. Bitte E-Mail einmalig bestätigen und danach anmelden.");
+ }
+};
+
+$("login").onclick=async()=>{
+ clear("authmsg");
+
+ const {error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+
+ if(error){
+  msg("authmsg",err(error));
+  return;
+ }
+
+ try{await load();}
+ catch(e){msg("authmsg",err(e));}
+};
+
+$("forgot").onclick=async()=>{
+ clear("authmsg");
+ const email=$("email").value.trim();
+
+ if(!email){
+  msg("authmsg","Bitte zuerst deine E-Mail-Adresse eingeben.");
+  return;
+ }
+
+ const {error}=await db.auth.resetPasswordForEmail(email,{
+  redirectTo:EMAIL_REDIRECT
+ });
+
+ if(error){
+  msg("authmsg",err(error));
+  return;
+ }
+
+ msg("authmsg","Wenn ein Konto zu dieser Adresse gehört, wurde ein Link zum Zurücksetzen des Passworts gesendet. Bitte auch den Spam-Ordner prüfen.");
+};
+
+$("saveNewPassword").onclick=async()=>{
+ const password=$("newPassword").value;
+
+ if(password.length<6){
+  msg("authmsg","Das neue Passwort muss mindestens 6 Zeichen haben.");
+  return;
+ }
+
+ const {error}=await db.auth.updateUser({password});
+
+ if(error){
+  msg("authmsg",err(error));
+  return;
+ }
+
+ $("newPassword").value="";
+ $("recoveryBox").classList.add("hidden");
+ msg("authmsg","Passwort erfolgreich geändert. Du kannst dich jetzt anmelden.");
+};
+
+async function logout(){
+ if(scanner){
+  try{await scanner.stop();}
+  catch{}
+  scanner=null;
+ }
+
+ await db.auth.signOut();
+ card=null;
+ show("auth");
+}
+
+$("logoutCustomer").onclick=logout;
+$("logoutStaff").onclick=logout;
+$("refresh").onclick=async()=>{
+ try{await load();}
+ catch(e){msg("staffmsg",err(e));}
+};
+
+$("startScan").onclick=async()=>{
+ try{
+  if(!window.Html5Qrcode){
+   throw new Error("QR-Scanner-Bibliothek konnte nicht geladen werden.");
+  }
+
+  if(scanner){
+   try{await scanner.stop();}
+   catch{}
+   scanner=null;
+  }
+
+  scanner=new Html5Qrcode("reader");
+
+  await scanner.start(
+   {facingMode:"environment"},
+   {fps:10,qrbox:{width:230,height:230}},
+   async text=>{
+    $("token").value=text;
+
+    try{await scanner.stop();}
+    catch{}
+    scanner=null;
+
+    $("reader").replaceChildren();
+    $("startScan").classList.remove("hidden");
+    $("stopScan").classList.add("hidden");
+
+    msg("staffmsg","QR erkannt. اختر العملية: إضافة ختم أو صرف مكافأة.");
+   }
+  );
+
+  $("startScan").classList.add("hidden");
+  $("stopScan").classList.remove("hidden");
+
+ }catch(e){
+  msg("staffmsg","Kamera konnte nicht starten: "+err(e));
+ }
+};
+
+$("stopScan").onclick=async()=>{
+ if(scanner){
+  try{await scanner.stop();}
+  catch{}
+  scanner=null;
+ }
+
+ $("reader").replaceChildren();
+ $("startScan").classList.remove("hidden");
+ $("stopScan").classList.add("hidden");
+};
+
+$("addStamp").onclick=async()=>{
+ clear("staffmsg");
+
+ const token=$("token").value.trim();
+ const invoice=$("invoice").value.trim();
+ const amount=Number($("amount").value);
+
+ if(!token||!invoice||!Number.isFinite(amount)){
+  msg("staffmsg","QR-Code, Rechnungsnummer und Betrag ausfüllen.");
+  return;
+ }
+
+ if(amount<=30){
+  msg("staffmsg","Der Rechnungsbetrag muss über 30,00 € liegen.");
+  return;
+ }
+
+ const {data,error}=await db.rpc("staff_add_loyalty_stamp",{
+  p_qr_token:token,
+  p_invoice_number:invoice,
+  p_invoice_amount:amount,
+  p_purchase_type:"in_person"
+ });
+
+ if(error){
+  msg("staffmsg",err(error));
+  return;
+ }
+
+ msg("staffmsg",`Stempel hinzugefügt: ${data.stamp_count} von ${data.stamps_required}. ${data.reward_ready?"Belohnung ist verfügbar!":""}`);
+
+ $("invoice").value="";
+ $("amount").value="";
+};
+
+$("redeem").onclick=async()=>{
+ clear("staffmsg");
+
+ const token=$("token").value.trim();
+
+ if(!token){
+  msg("staffmsg","Zuerst Kunden-QR scannen oder Token eingeben.");
+  return;
+ }
+
+ if(!confirm("Wurden Pizza und Softdrink tatsächlich übergeben?")){
+  return;
+ }
+
+ const {data,error}=await db.rpc("staff_redeem_loyalty_reward",{
+  p_qr_token:token
+ });
+
+ if(error){
+  msg("staffmsg",err(error));
+  return;
+ }
+
+ msg("staffmsg","Belohnung erfasst. Karte auf 0 von 6 zurückgesetzt.");
+ $("token").value="";
+};
+
+(async()=>{
+ try{
+  const {data:{session},error}=await db.auth.getSession();
+  if(error)throw error;
+
+  if(session)await load();
+  else show("auth");
+
+ }catch(e){
+  show("auth");
+  msg("authmsg",err(e));
+ }
+
+ db.auth.onAuthStateChange((event)=>{
+  if(event==="SIGNED_OUT"){
+   card=null;
+   show("auth");
+  }
+
+  if(event==="PASSWORD_RECOVERY"){
+   show("auth");
+   $("recoveryBox").classList.remove("hidden");
+   msg("authmsg","Gib jetzt dein neues Passwort ein.");
+  }
+ });
+})();
+</script>
+</body>
+</html>
