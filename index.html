@@ -4,29 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101412">
-<title>Pizzeria Italia – Treuekarte</title>
+<meta name="description" content="Sammle digitale Stempel bei Pizzeria Italia und sichere dir eine kostenlose Pizza mit Softdrink.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pizzeria Italia">
+<meta property="og:title" content="Pizzeria Italia – Deine digitale Treuekarte">
+<meta property="og:description" content="Sammle digitale Stempel und sichere dir eine kostenlose Pizza mit Softdrink.">
+<meta property="og:url" content="https://pizzeria-italia-treue.de/">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://pizzeria-italia-treue.de/">
+<title>Pizzeria Italia – Digitale Treuekarte</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode"></script>
 <style>
 :root{color-scheme:dark;--bg:#101412;--panel:#1c2720;--gold:#c5a765;--muted:#c5c9c4}
 *{box-sizing:border-box}
-body{margin:0;padding:16px 13px;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
-.wrap{max-width:520px;margin:auto}
-header{text-align:center;padding:16px 0 22px}
+body{margin:0;padding:20px 14px 28px;background:radial-gradient(ellipse at 50% -15%,#344638 0%,var(--bg) 48%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+.wrap{max-width:520px;margin:auto;width:100%}
+header{text-align:center;padding:18px 0 25px}
 .flag{display:flex;width:62px;height:7px;margin:0 auto 15px}
 .flag i{flex:1}
 .flag i:nth-child(1){background:#159447}
 .flag i:nth-child(2){background:#fff}
 .flag i:nth-child(3){background:#d63b35}
-h1{font:30px Georgia;margin:0 0 8px}
+h1{font:clamp(29px,7vw,36px) Georgia,serif;letter-spacing:.2px;margin:0 0 8px}
 h2{font-size:19px;margin:0 0 13px}
 .sub{color:var(--muted);font-size:12px;letter-spacing:2px}
-.panel,.card{background:linear-gradient(145deg,#222d26,#111714 65%,#26342b);border:1px solid #927b49;border-radius:18px;padding:19px;margin-bottom:15px;box-shadow:0 12px 30px #0005}
+.panel,.card{background:linear-gradient(145deg,rgba(38,52,43,.98),rgba(17,23,20,.98) 65%,rgba(38,52,43,.98));border:1px solid rgba(197,167,101,.72);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 16px 38px #0006}
 p{line-height:1.5}
-input,button{width:100%;padding:13px;border-radius:10px;font-size:15px;margin:6px 0}
+input,button{width:100%;min-height:48px;padding:13px 14px;border-radius:12px;font-size:15px;margin:6px 0}
 input{background:#101412;border:1px solid #59645b;color:white}
-button{border:0;background:var(--gold);color:#172019;font-weight:bold;cursor:pointer}
+button{border:0;background:linear-gradient(135deg,#dfc27e,#b89550);color:#172019;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}
+button:active{transform:scale(.985)}
+button:focus-visible,input:focus-visible{outline:2px solid #f0d99f;outline-offset:2px}
 button.secondary{background:#303a33;color:white;border:1px solid #667166}
 button.danger{background:#713c35;color:white}
 button:disabled{opacity:.55}
@@ -34,13 +44,13 @@ button:disabled{opacity:.55}
 .hidden{display:none!important}
 .status{padding:12px;border-radius:9px;background:#26342b;color:#f0dfb5;margin:12px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .top{display:flex;justify-content:space-between;color:#d9bd7a;font-size:12px}
-.progress{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:22px 0}
-.stamp{aspect-ratio:1;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:20px}
+.progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,2vw,10px);margin:22px 0}
+.stamp{aspect-ratio:1;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:clamp(16px,4vw,22px);background:#101712}
 .stamp.done{background:var(--gold);color:#172019}
 .count{text-align:center;color:#e3cc91;margin:15px 0}
 .reward{background:var(--gold);color:#172019;padding:14px;border-radius:12px;text-align:center;font-weight:bold;line-height:1.6}
-#qr{background:#fff;width:150px;min-height:150px;margin:20px auto 10px;padding:8px;display:grid;place-items:center;border-radius:8px}
-#qr img,#qr canvas{max-width:100%}
+#qr{background:#fff;width:164px;min-height:164px;margin:20px auto 10px;padding:10px;display:grid;place-items:center;border-radius:14px;box-shadow:0 5px 18px #0005}
+#qr img,#qr canvas{max-width:100%;height:auto!important}
 .note{text-align:center;color:#aaa;font-size:12px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .stat{background:#101814;border:1px solid #465348;border-radius:12px;padding:12px}
@@ -50,7 +60,11 @@ button:disabled{opacity:.55}
 hr{border:0;border-top:1px solid #59645b;margin:20px 0}
 #reader{width:100%;overflow:hidden;border-radius:12px}
 #reader video{border-radius:10px}
-footer{text-align:center;color:#777;font-size:11px;padding:18px}
+footer{text-align:center;color:#92988f;font-size:11px;padding:20px 8px}
+button.secondary{background:#303a33}
+.card .top{letter-spacing:1.3px;font-weight:700}
+.card .reward{box-shadow:0 5px 18px #0003}
+@media(max-width:360px){body{padding:12px 10px}.panel,.card{padding:16px}.progress{gap:5px}}
 </style>
 </head>
 <body>
@@ -96,6 +110,7 @@ footer{text-align:center;color:#777;font-size:11px;padding:18px}
 <p class="small">Bei einem Einkauf vor Ort über 30,00 € erhältst du einen Stempel. Pro Rechnung gibt es maximal einen Stempel. Nach 6 Stempeln bekommst du eine Pizza nach Wahl und einen Softdrink gratis.</p>
 </div>
 
+<button id="shareCard">Treuekarte teilen</button>
 <button id="refresh" class="secondary">Karte aktualisieren</button>
 <button id="logoutCustomer" class="secondary">Abmelden</button>
 </section>
@@ -147,7 +162,7 @@ footer{text-align:center;color:#777;font-size:11px;padding:18px}
 
 const SUPABASE_URL="https://mebwfbcreoaavwfeqhmg.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_dtahj85y1-jDsgAtLTOW9Q_2kAZcpeO";
-const EMAIL_REDIRECT="https://nassarahmad537-netizen.github.io/pizzeria-italia-loyalty/";
+const EMAIL_REDIRECT="https://pizzeria-italia-treue.de/";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
  auth:{
@@ -406,6 +421,23 @@ $("saveNewPassword").onclick=async()=>{
  msg("authmsg","Passwort erfolgreich geändert. Du kannst dich jetzt anmelden.");
 };
 
+$("shareCard").onclick=async()=>{
+ const shareData={
+  title:"Pizzeria Italia – Deine Treuekarte",
+  text:"Meine digitale Treuekarte von Pizzeria Italia. Sammle Stempel und sichere dir deine Belohnung!",
+  url:"https://pizzeria-italia-treue.de/"
+ };
+ try{
+  if(navigator.share){await navigator.share(shareData);}
+  else if(navigator.clipboard?.writeText){
+   await navigator.clipboard.writeText(shareData.url);
+   msg("authmsg","Link kopiert.");
+  }else{
+   window.prompt("Treuekarten-Link kopieren:",shareData.url);
+  }
+ }catch(e){if(e?.name!=="AbortError")msg("authmsg","Teilen derzeit nicht möglich.");}
+};
+
 async function logout(){
  if(scanner){
   try{await scanner.stop();}
@@ -422,7 +454,7 @@ $("logoutCustomer").onclick=logout;
 $("logoutStaff").onclick=logout;
 $("refresh").onclick=async()=>{
  try{await load();}
- catch(e){msg("staffmsg",err(e));}
+ catch(e){msg("authmsg",err(e));}
 };
 
 $("startScan").onclick=async()=>{
