@@ -16,7 +16,13 @@ if(!window.supabase?.createClient){
  document.body.innerHTML='<div style="max-width:520px;margin:60px auto;padding:24px;font:16px system-ui;color:#f2ead8">Die Supabase-Bibliothek konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.</div>';
  throw new Error("Supabase-Bibliothek fehlt");
 }
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+// Eigene, dauerhafte Sitzung für das Dashboard (getrennt von der Kunden-Treuekarte):
+// An-/Abmelden auf der Treuekarte (z. B. mit einem Testkunden) beendet die
+// Verwaltungs-Sitzung nicht mehr. Gespeichert wird nur das von Supabase ausgegebene,
+// kurzlebige Zugriffstoken samt rotierendem Refresh-Token – nie das Passwort.
+const AUTH_KEY="pi-admin-auth";
+const EMAIL_KEY="pi-admin-email";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:AUTH_KEY}});
 
 /* ---------------- Zustand ---------------- */
 const S={
@@ -436,30 +442,60 @@ $("lForgot").onclick=()=>busy($("lForgot"),async()=>{
 async function signOut(reason){
  if(typeof stopScanner==="function")await stopScanner();
  clearInterval(pollT);
- try{await db.auth.signOut();}catch{}
+ // Nur dieses Gerät abmelden (andere Geräte bleiben angemeldet; „Überall abmelden“ unter Einstellungen).
+ try{await db.auth.signOut({scope:"local"});}catch{}
  S.user=null;S.dash=null;S.mgr=false;S.staff=false;S.view=null;
- $("app").classList.add("hidden");$("login").classList.remove("hidden");
+ showLogin();
  loginMsg(reason||"",reason?"bad":"");
 }
 $("logoutBtn").onclick=()=>signOut();
-// Kein Zugang: Dashboard ausblenden, die (Kunden-)Sitzung aber NICHT beenden,
-// damit die Treuekarte auf diesem Gerät angemeldet bleibt.
+// Kein Zugang: nur die Dashboard-Sitzung dieses Geräts beenden. Die Treuekarte hat
+// eine eigene Sitzung und bleibt auf diesem Gerät angemeldet.
 function denyAccess(reason){
  if(typeof stopScanner==="function")stopScanner();
  clearInterval(pollT);
  S.user=null;S.dash=null;S.mgr=false;S.staff=false;S.view=null;
- $("app").classList.add("hidden");$("login").classList.remove("hidden");
+ db.auth.signOut({scope:"local"}).catch(()=>{});
+ showLogin();
  loginMsg(reason,"bad");
 }
 
-let pollT=null;
+// Anmeldemaske zeigen; zuletzt verwendete E-Mail vorausfüllen (nie das Passwort).
+function showLogin(){
+ $("app").classList.add("hidden");$("login").classList.remove("hidden");
+ let m="";try{m=localStorage.getItem(EMAIL_KEY)||"";}catch{}
+ const e=$("lEmail");if(m&&!e.value)e.value=m;
+}
+// Netzwerkfehler (offline, Funkloch) von einer wirklich ungültigen Sitzung unterscheiden
+const isNetErr=e=>!!e&&(window.supabase.isAuthRetryableFetchError?.(e)||e.name==="AuthRetryableFetchError"||e.status===0||/fetch|network|load failed|offline/i.test(e.message||""));
+
+let pollT=null,bootRetryT=null,bootTries=0;
+function retryBoot(){
+ clearTimeout(bootRetryT);
+ bootRetryT=setTimeout(()=>{if(!S.user)boot();},Math.min(30000,2000*2**Math.min(bootTries++,4)));
+}
+window.addEventListener("online",()=>{if(!S.user&&bootTries)boot();});
 async function boot(){
- const {data:{user}}=await db.auth.getUser().catch(()=>({data:{user:null}}));
- if(!user){$("login").classList.remove("hidden");$("app").classList.add("hidden");return;}
+ // Gespeicherte Sitzung lokal lesen (wird bei Bedarf automatisch verlängert)
+ const {data:{session}}=await db.auth.getSession().catch(e=>({data:{session:null},error:e}));
+ if(!session){showLogin();return;}
+ const {data:{user},error:uErr}=await db.auth.getUser().catch(e=>({data:{user:null},error:e}));
+ if(!user){
+  // Kurz offline: angemeldet bleiben und automatisch erneut versuchen statt neu anmelden zu lassen
+  if(isNetErr(uErr)){showLogin();loginMsg("Keine Verbindung – Sie bleiben angemeldet. Neuer Versuch läuft automatisch …","");retryBoot();return;}
+  showLogin();return;
+ }
  S.user=user;
  try{await loadDash();}
- catch(e){$("login").classList.remove("hidden");loginMsg(errText(e),"bad");return;}
+ catch(e){
+  S.user=null;showLogin();
+  if(isNetErr(e)){loginMsg("Keine Verbindung – Sie bleiben angemeldet. Neuer Versuch läuft automatisch …","");retryBoot();}
+  else loginMsg(errText(e),"bad");
+  return;
+ }
+ bootTries=0;clearTimeout(bootRetryT);
  if(!S.staff){denyAccess(`Kein Zugang für ${user.email}: Dieses Konto ist kein freigeschalteter Mitarbeiter. Ihre Anmeldung in der Treuekarte bleibt bestehen – für die Verwaltung bitte mit einem Mitarbeiter-Konto anmelden.`);return;}
+ try{if(user.email)localStorage.setItem(EMAIL_KEY,user.email);}catch{}
  logEv("info","Anmeldung",`${user.email} (${S.mgr?"Manager":"Mitarbeiter"})`);
  $("login").classList.add("hidden");$("app").classList.remove("hidden");
  $("meName").textContent=user.user_metadata?.full_name||user.email;
@@ -475,5 +511,5 @@ async function boot(){
  pollT=setInterval(()=>{if(!document.hidden&&S.user)refreshAll(true);},90000);
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.user&&S.loadedAt&&Date.now()-S.loadedAt>60000)refreshAll(true);});
-db.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&S.user){S.user=null;$("app").classList.add("hidden");$("login").classList.remove("hidden");}});
+db.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&S.user){S.user=null;clearInterval(pollT);showLogin();}});
 window.addEventListener("DOMContentLoaded",()=>boot());
