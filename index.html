@@ -8,7 +8,7 @@
 <meta name="application-name" content="Pizzeria Italia Loyalty">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Italia Loyalty">
+<meta name="apple-mobile-web-app-title" content="Pizzeria Italia Loyalty">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pizzeria Italia Loyalty">
@@ -22,6 +22,12 @@
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180">
+<link rel="apple-touch-startup-image" href="/icons/splash-750x1334.jpg" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/icons/splash-828x1792.jpg" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/icons/splash-1125x2436.jpg" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/icons/splash-1170x2532.jpg" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/icons/splash-1179x2556.jpg" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="/icons/splash-1290x2796.jpg" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <title>Pizzeria Italia Loyalty</title>
 <script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("standalone");</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -118,13 +124,72 @@ button.logout{background:transparent;color:#f0dfb5;border:1px solid rgba(197,167
 #splash img{width:128px;height:128px;border-radius:50%;box-shadow:0 10px 30px #0008;margin-bottom:10px}
 #splash strong{font:26px Georgia,serif;color:#fff}
 #splash span{font-size:12px;letter-spacing:3px;color:var(--gold)}
+
+/* CRM: Profil, Kundenverwaltung, Angebote, Benachrichtigungen */
+textarea,select{width:100%;min-height:48px;padding:13px 14px;border-radius:12px;font:15px Arial,sans-serif;margin:6px 0;background:#101412;border:1px solid #59645b;color:#fff}
+textarea{resize:vertical}
+select:focus-visible,textarea:focus-visible{outline:2px solid #f0d99f;outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+@media(max-width:380px){.row2{grid-template-columns:1fr}}
+.switch{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;margin:8px 0;cursor:pointer}
+.switch input{width:20px;min-height:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#c5a765}
+.avatar{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--gold);background:#101712 center/cover no-repeat;display:grid;place-items:center;color:#e4cc91;font:bold 17px Georgia,serif;overflow:hidden}
+.avatar.big{width:76px;height:76px;font-size:26px}
+.cardhead{display:flex;align-items:center;gap:12px;margin-top:16px}
+.cardhead b{display:block;color:#f1e3bd;font:17px Georgia,serif;overflow-wrap:anywhere}
+.cardhead .small{font-size:12px}
+.profilehead{display:flex;align-items:center;gap:14px;margin-bottom:8px;overflow-wrap:anywhere}
+.profilehead b{color:#f1e3bd;font-size:15px}
+.badge{display:inline-block;min-width:22px;padding:2px 7px;border-radius:11px;background:#d63b35;color:#fff;font:bold 12px Arial;text-align:center}
+.item{border:1px solid #465348;border-radius:12px;padding:11px 12px;margin:8px 0;background:#121a15;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.item.unread{border-color:var(--gold)}
+.item small{display:block;color:#9aa198;font-size:12px}
+.item .tag{float:right;font-size:11px;color:#172019;background:var(--gold);border-radius:8px;padding:1px 7px;margin-left:6px}
+.item .tag.svc{background:#2b5b3c;color:#fff}
+.promo{border:1px solid rgba(197,167,101,.6);border-radius:14px;overflow:hidden;margin:10px 0;background:#121a15}
+.promo img{display:block;width:100%;max-height:220px;object-fit:cover}
+.promo div{padding:12px 14px}
+.promo b{display:block;font:18px Georgia,serif;color:#f1e3bd;margin-bottom:4px}
+.promo p{margin:4px 0;font-size:14px;white-space:pre-line}
+.promoimg img{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin:6px 0}
+details.hist{margin-top:16px}
+details.hist summary{cursor:pointer;color:#e4cc91;font-weight:bold;padding:8px 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px -4px 0;padding:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{width:auto;flex:none;min-height:40px;margin:0;padding:8px 13px;font-size:13px;background:#202a23;color:#e8e2cf;border:1px solid #465348;border-radius:20px}
+.tabs button.on{background:linear-gradient(135deg,#dfc27e,#b89550);color:#172019;border-color:transparent}
+.tabhide{display:none!important}
+.crow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#121a15;color:#fff;border:1px solid #465348;border-radius:12px;padding:10px 12px;margin:7px 0;font-weight:normal;min-height:0}
+.crow .ci{flex:1;min-width:0}
+.crow .ci b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .ci small{display:block;color:#9aa198;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .cs{flex:none;text-align:right;font-size:12px;color:#e4cc91;width:78px}
+.bar{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:5px}
+.bar i{height:6px;border-radius:3px;background:#2c362f}
+.bar i.on{background:var(--gold)}
+.mini{margin:16px 0 6px;font-size:13px;color:#d9bd7a;letter-spacing:.4px;text-transform:uppercase}
+.list li{margin:5px 0;font-size:14px;overflow-wrap:anywhere}
+.list{padding-left:20px;margin:4px 0}
+.list button{width:auto;min-height:32px;padding:5px 10px;margin:4px 0 0;font-size:12px}
+.detail{position:fixed;inset:0;z-index:60;overflow-y:auto;background:radial-gradient(ellipse at 50% -15%,#344638 0%,var(--bg) 48%);padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
+table.h{width:100%;border-collapse:collapse;font-size:13px}
+table.h td,table.h th{padding:7px 4px;border-bottom:1px solid #2e3a31;text-align:left;vertical-align:top}
+table.h th{color:#d9bd7a;font-weight:normal;font-size:12px}
+table.h td.r,table.h th.r{text-align:right;white-space:nowrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:10px 0;overflow-wrap:anywhere}
+.kv span{color:#9aa198}
+a.btn{display:block;text-align:center;text-decoration:none;min-height:48px;padding:13px 14px;border-radius:12px;font-size:15px;margin:6px 0;font-weight:700;background:linear-gradient(135deg,#dfc27e,#b89550);color:#172019}
+a.btn.secondary{background:#303a33;color:#fff;border:1px solid #667166}
+#splash img{border-radius:28px}
+#splash i{width:120px;height:3px;margin-top:18px;border-radius:2px;background:linear-gradient(90deg,#159447 33%,#fff 33% 66%,#d63b35 66%);opacity:.9}
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
 <img src="/icons/icon-512.png" alt="">
 <strong>Pizzeria Italia</strong>
-<span>LOYALTY</span>
+<span>LOYALTY · AUGUSTFEHN</span>
+<i></i>
 </div>
 <div class="wrap">
 
@@ -163,7 +228,7 @@ button.logout{background:transparent;color:#f0dfb5;border:1px solid rgba(197,167
 <section id="customerView" class="hidden">
 <div class="card">
 <div class="top"><span>ITALIA REWARDS</span><span>DIGITALE KARTE</span></div>
-<div class="small" style="margin-top:18px">Deine persönliche Treuekarte</div>
+<div class="cardhead"><span class="avatar" id="cardAvatar" aria-hidden="true"></span><div><b id="cardName">Deine persönliche Treuekarte</b><span id="cardSince" class="small"></span></div></div>
 <div class="progress" id="progress"></div>
 <div class="count" id="count">0 von 6 Stempeln</div>
 <div class="reward">DEINE BELOHNUNG<br>1 Pizza nach Wahl + 1 Softdrink GRATIS</div>
@@ -177,6 +242,43 @@ button.logout{background:transparent;color:#f0dfb5;border:1px solid rgba(197,167
 <p class="small">Bei einem Einkauf vor Ort über 30,00 € erhältst du einen Stempel. Pro Rechnung gibt es maximal einen Stempel. Nach 6 Stempeln bekommst du eine Pizza nach Wahl und einen Softdrink gratis.</p>
 </div>
 
+<div id="promoBox" class="panel hidden">
+<h2>Angebote &amp; Aktionen</h2>
+<div id="promoList"></div>
+</div>
+
+<div id="notifBox" class="panel hidden">
+<h2>Benachrichtigungen <span id="notifCount" class="badge hidden"></span></h2>
+<div id="notifList"></div>
+<button id="notifRead" class="secondary hidden">Alle als gelesen markieren</button>
+</div>
+
+<div id="profileBox" class="panel hidden">
+<h2>Mein Profil</h2>
+<div class="profilehead">
+<span class="avatar big" id="profAvatar"></span>
+<div class="small"><b id="profName"></b><br><span id="profEmail"></span><br>Kunde seit <span id="profSince"></span></div>
+</div>
+<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+<div class="row2">
+<button id="avatarPick" class="secondary">Foto hochladen</button>
+<button id="avatarDel" class="secondary hidden">Foto löschen</button>
+</div>
+<p class="small">JPG, PNG oder WebP, max. 8 MB. Das Foto wird verkleinert und ist nur für dich und das Pizzeria-Team sichtbar.</p>
+<label class="small" for="birthday">Geburtstag (freiwillig)</label>
+<input id="birthday" type="date">
+<p class="small" style="margin:14px 0 4px;color:#d9bd7a">Service-Nachrichten in der App</p>
+<label class="switch"><input id="nStamps" type="checkbox"> Neuer Stempel</label>
+<label class="switch"><input id="nRewards" type="checkbox"> Belohnung verfügbar</label>
+<p class="small" style="margin:14px 0 4px;color:#d9bd7a">Werbung (freiwillig)</p>
+<label class="switch"><input id="nOffers" type="checkbox"> Ja, ich möchte über neue Angebote &amp; Aktionen informiert werden.</label>
+<p class="small">Die Einwilligung ist freiwillig und jederzeit hier widerrufbar. Ohne sie erhältst du nur Nachrichten zu deinem Konto und deiner Treuekarte.</p>
+<button id="browserNotif" class="secondary hidden">Browser-Benachrichtigungen erlauben</button>
+<button id="saveProfile">Profil speichern</button>
+<div id="profmsg" class="status hidden" aria-live="polite"></div>
+<details class="hist"><summary>Mein Verlauf</summary><div id="myHistory"></div></details>
+</div>
+
 <button id="shareCard">Treuekarte teilen</button>
 <div id="sharemsg" class="status hidden" aria-live="polite"></div>
 <button id="refresh" class="secondary">Karte aktualisieren</button>
@@ -187,7 +289,74 @@ button.logout{background:transparent;color:#f0dfb5;border:1px solid rgba(197,167
 <h2 id="staffTitle">Mitarbeiterbereich</h2>
 <div id="managerStats" class="stats hidden"></div>
 
-<div id="managerArea" class="hidden">
+<nav id="mgrTabs" class="tabs hidden" aria-label="Managerbereich">
+<button data-tab="scan" class="on">Scanner</button>
+<button data-tab="customers">Kundenverwaltung</button>
+<button data-tab="stats">Statistik</button>
+<button data-tab="offers">Angebote &amp; Aktionen</button>
+<button data-tab="team">Team</button>
+</nav>
+
+<div id="tabCustomers" class="tabpane tabhide">
+<hr>
+<h2>Kundenverwaltung</h2>
+<input id="custSearch" type="search" placeholder="Suche nach Name oder E-Mail">
+<div class="row2">
+<select id="custFilter" aria-label="Filter">
+<option value="all">Alle Kunden</option>
+<option value="active">Aktiv (letzte 30 Tage)</option>
+<option value="inactive">Lange nicht da (30+ Tage)</option>
+<option value="close">Kurz vor Belohnung (4–5)</option>
+<option value="ready">Belohnung bereit</option>
+<option value="birthday">Geburtstag in 30 Tagen</option>
+</select>
+<select id="custSort" aria-label="Sortierung">
+<option value="last">Letzter Besuch</option>
+<option value="visits">Aktivität (Besuche)</option>
+<option value="stamps">Stempel</option>
+<option value="new">Registrierung (neueste)</option>
+<option value="old">Registrierung (älteste)</option>
+<option value="name">Name A–Z</option>
+</select>
+</div>
+<div id="custInfo" class="small"></div>
+<div id="custList"></div>
+</div>
+
+<div id="tabStats" class="tabpane tabhide">
+<hr>
+<h2>Kundenstatistik</h2>
+<div id="crmStats" class="stats"></div>
+<div id="crmLists"></div>
+</div>
+
+<div id="tabOffers" class="tabpane tabhide">
+<hr>
+<h2>Angebote &amp; Aktionen</h2>
+<input id="pTitle" maxlength="120" placeholder="Titel (z. B. Pizza-Woche)">
+<textarea id="pDesc" maxlength="1000" rows="3" placeholder="Beschreibung"></textarea>
+<div class="row2">
+<div><label class="small" for="pStart">Start</label><input id="pStart" type="date"></div>
+<div><label class="small" for="pEnd">Ende</label><input id="pEnd" type="date"></div>
+</div>
+<input id="pFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+<div id="pImgPrev" class="promoimg hidden"></div>
+<div class="row2">
+<button id="pImgPick" class="secondary">Bild wählen (optional)</button>
+<button id="pImgDel" class="secondary hidden">Bild entfernen</button>
+</div>
+<label class="switch"><input id="pActive" type="checkbox"> Aktiv (für Kunden sichtbar)</label>
+<p class="small">Beim Aktivieren erhalten nur Kunden mit Werbe-Einwilligung eine In-App-Nachricht. Es werden keine E-Mails versendet.</p>
+<div class="row2">
+<button id="pSave">Angebot speichern</button>
+<button id="pCancel" class="secondary hidden">Bearbeitung abbrechen</button>
+</div>
+<div id="promoMsg" class="status hidden"></div>
+<div id="mgrPromoList"></div>
+<button id="pCleanup" class="danger">Abgelaufene Angebote entfernen</button>
+</div>
+
+<div id="managerArea" class="tabpane hidden" data-pane="team">
 <hr>
 <h2>Mitarbeiter verwalten</h2>
 <p class="small" lang="ar" dir="rtl">أضف موظفاً باستخدام بريده الإلكتروني. يجب أن يكون قد أنشأ حساباً في الموقع أولاً.</p>
@@ -196,6 +365,7 @@ button.logout{background:transparent;color:#f0dfb5;border:1px solid rgba(197,167
 <div id="staffList"></div>
 </div>
 
+<div id="tabScan" class="tabpane">
 <hr>
 <h2>QR-Code scannen</h2>
 <p class="small" lang="ar" dir="rtl">وجّه كاميرا الهاتف إلى QR الخاص بالزبون.</p>
@@ -218,6 +388,7 @@ button.logout{background:transparent;color:#f0dfb5;border:1px solid rgba(197,167
 <h2>Belohnung auszahlen</h2>
 <p class="small">Nur bestätigen, wenn Pizza und Softdrink tatsächlich übergeben wurden.</p>
 <button id="redeem" class="secondary">Belohnung übergeben und Karte zurücksetzen</button>
+</div>
 <div id="staffmsg" class="status hidden"></div>
 <button id="logoutStaff" class="secondary">Abmelden</button>
 </section>
@@ -230,6 +401,13 @@ button.logout{background:transparent;color:#f0dfb5;border:1px solid rgba(197,167
 </div>
 <div>Pizzeria Italia Loyalty · Treue lohnt sich.</div>
 </footer>
+</div>
+
+<div id="custDetail" class="detail hidden" role="dialog" aria-modal="true" aria-labelledby="dName">
+<div class="wrap">
+<button id="dClose" class="secondary">← Zurück zur Kundenliste</button>
+<div class="panel" id="dBody"></div>
+</div>
 </div>
 
 <div id="installBox" class="install hidden" role="dialog" aria-labelledby="installTitle">
@@ -404,6 +582,7 @@ async function load(){
    <div class="stat">Rechnungen<b>${n(s.invoices)}</b></div>`;
    renderStaff(data.staff||[]);
   }
+  crmManager();
   return;
  }
 
@@ -442,6 +621,7 @@ async function load(){
 
  clear("sharemsg");
  show("customerView");
+ crmCustomer();
 }
 
 function renderStaff(list){
@@ -634,6 +814,7 @@ async function logout(){
  isManager=false;
  ["staffmsg","sharemsg","authmsg"].forEach(clear);
  $("token").value="";
+ crmReset();
  show("auth");
 }
 
@@ -760,6 +941,453 @@ $("redeem").onclick=()=>busy($("redeem"),async()=>{
  }catch(e){msg("staffmsg",err(e));}
 });
 
+// ===================== CRM-Erweiterung =====================
+// Alle Daten kommen aus Supabase-RPC-Funktionen mit serverseitiger Rechteprüfung
+// (siehe supabase/migration-crm.sql). Ist die Migration noch nicht ausgeführt,
+// bleiben die neuen Bereiche ausgeblendet und die Treuekarte funktioniert wie bisher.
+const AVATAR_BUCKET="customer-avatars";
+const PROMO_BUCKET="promotion-images";
+const IMG_TYPES=["image/jpeg","image/png","image/webp"];
+const MAX_UPLOAD=8*1024*1024;
+let crmOk=null;          // null = unbekannt, false = Migration fehlt
+let prof=null;           // eigenes Profil (Kunde)
+let customers=[];        // Kundenliste (Manager)
+let avatarUrls={};       // Pfad -> signierte URL
+let promos=[];           // Angebote (Manager)
+let editPromo=null;      // Angebot in Bearbeitung
+let promoImg={path:null,file:null};
+let notifTimer=null;
+let tab="scan";
+
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtD=v=>{if(!v)return "–";const d=new Date(String(v).length===10?v+"T12:00:00":v);return isNaN(d)?"–":d.toLocaleDateString("de-DE");};
+const fmtDT=v=>{if(!v)return "–";const d=new Date(v);return isNaN(d)?"–":d.toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"});};
+const eur=v=>v==null||v===""||isNaN(Number(v))?"–":Number(v).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const daysSince=v=>v?Math.floor((Date.now()-new Date(v))/864e5):null;
+const initials=n=>(String(n||"?").trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2)||"?").toUpperCase();
+const today=()=>new Date().toISOString().slice(0,10);
+
+function missingFn(e){return e&&(e.code==="PGRST202"||e.code==="42883"||/Could not find the function|does not exist/i.test(e.message||""));}
+async function rpc(name,args){
+ const {data,error}=await db.rpc(name,args||{});
+ if(error){if(missingFn(error))crmOk=false;throw error;}
+ crmOk=true;
+ return data;
+}
+function crmErr(e){
+ const m={"INVALID_BIRTHDAY":"Bitte ein gültiges Geburtsdatum eingeben.","INVALID_AVATAR_PATH":"Ungültiger Bildpfad.","TITLE_REQUIRED":"Bitte einen Titel eingeben.","PROMOTION_NOT_FOUND":"Angebot nicht gefunden.","Payload too large":"Datei ist zu groß.","mime type":"Dateityp nicht erlaubt."};
+ const s=e?.message||String(e);const k=Object.keys(m).find(x=>s.includes(x));
+ return k?m[k]:err(e);
+}
+
+function setAvatar(el,url,name){
+ el.style.backgroundImage=url?`url("${url}")`:"";
+ el.textContent=url?"":initials(name);
+}
+async function signedUrls(paths){
+ const need=[...new Set(paths.filter(p=>p&&!avatarUrls[p]))];
+ if(!need.length)return;
+ try{
+  const {data}=await db.storage.from(AVATAR_BUCKET).createSignedUrls(need,3600);
+  (data||[]).forEach(x=>{if(x.signedUrl&&x.path)avatarUrls[x.path]=x.signedUrl;});
+ }catch{}
+}
+const promoUrl=p=>p?db.storage.from(PROMO_BUCKET).getPublicUrl(p).data.publicUrl:"";
+
+// Bild prüfen, verkleinern (max. Kante) und als JPEG liefern
+async function shrink(file,max){
+ if(!file||!IMG_TYPES.includes(file.type))throw new Error("Nur JPG, PNG oder WebP erlaubt.");
+ if(file.size>MAX_UPLOAD)throw new Error("Das Bild ist größer als 8 MB.");
+ const bmp=await createImageBitmap(file);
+ const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+ const c=document.createElement("canvas");
+ c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+ c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+ const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+ if(!blob||blob.size>2*1024*1024)throw new Error("Bild konnte nicht verkleinert werden.");
+ return blob;
+}
+
+// ---------- Kundenansicht ----------
+async function crmCustomer(){
+ const hasCard=!!card;
+ $("cardName").textContent="Deine persönliche Treuekarte";
+ $("cardSince").textContent="";
+ setAvatar($("cardAvatar"),null,"PI");
+ if(!hasCard){["profileBox","notifBox"].forEach(id=>$(id).classList.add("hidden"));}
+ try{
+  const list=await rpc("get_active_promotions");
+  renderPromos(list||[]);
+  if(!hasCard)return;
+  prof=await rpc("get_my_profile");
+  if(!prof)return;
+  await renderProfile();
+  loadNotifs();
+  clearInterval(notifTimer);
+  notifTimer=setInterval(()=>{if(currentView==="customerView"&&!document.hidden)loadNotifs();},60000);
+ }catch(e){
+  if(crmOk!==false)console.warn(e);
+  ["profileBox","notifBox","promoBox"].forEach(id=>$(id).classList.add("hidden"));
+ }
+}
+
+async function renderProfile(){
+ const p=prof;
+ if(p.avatar_path)await signedUrls([p.avatar_path]);
+ const url=avatarUrls[p.avatar_path]||null;
+ $("cardName").textContent=p.name||"Deine persönliche Treuekarte";
+ $("cardSince").textContent=p.registered_at?"Mitglied seit "+fmtD(p.registered_at):"";
+ setAvatar($("cardAvatar"),url,p.name);
+ setAvatar($("profAvatar"),url,p.name);
+ $("profName").textContent=p.name||"–";
+ $("profEmail").textContent=p.email||"";
+ $("profSince").textContent=fmtD(p.registered_at);
+ $("avatarDel").classList.toggle("hidden",!p.avatar_path);
+ $("avatarPick").textContent=p.avatar_path?"Foto ändern":"Foto hochladen";
+ $("birthday").value=p.birthday||"";
+ $("birthday").max=today();
+ $("nStamps").checked=p.notify_stamps!==false;
+ $("nRewards").checked=p.notify_rewards!==false;
+ $("nOffers").checked=!!p.marketing_consent;
+ $("browserNotif").classList.toggle("hidden",!("Notification" in window)||Notification.permission!=="default");
+ $("profileBox").classList.remove("hidden");
+ try{renderHistory($("myHistory"),await rpc("get_my_history")||[]);}catch{}
+}
+
+function renderPromos(list){
+ $("promoBox").classList.toggle("hidden",!list.length);
+ $("promoList").innerHTML=list.map(p=>`<article class="promo">${p.image_path?`<img src="${esc(promoUrl(p.image_path))}" alt="" loading="lazy">`:""}<div><b>${esc(p.title)}</b>${p.description?`<p>${esc(p.description)}</p>`:""}<small class="small">${p.ends_on?"Gültig bis "+fmtD(p.ends_on):"Solange der Vorrat reicht"}</small></div></article>`).join("");
+}
+
+const NOTIF_SEEN="pi-notif-seen";
+async function loadNotifs(){
+ let list;
+ try{list=await rpc("get_my_notifications")||[];}catch{return;}
+ const unread=list.filter(n=>!n.read_at);
+ $("notifBox").classList.remove("hidden");
+ $("notifCount").textContent=unread.length;
+ $("notifCount").classList.toggle("hidden",!unread.length);
+ $("notifRead").classList.toggle("hidden",!unread.length);
+ $("notifList").innerHTML=list.length?list.slice(0,10).map(n=>`<div class="item${n.read_at?"":" unread"}"><span class="tag${n.kind==="offer"?"":" svc"}">${n.kind==="offer"?"Angebot":"Service"}</span><b>${esc(n.title)}</b><br>${esc(n.body)}<small>${fmtDT(n.created_at)}</small></div>`).join(""):'<p class="small">Noch keine Benachrichtigungen.</p>';
+ // System-Benachrichtigung nur mit ausdrücklicher Browser-Erlaubnis
+ let seen=0;try{seen=Number(localStorage.getItem(NOTIF_SEEN))||0;}catch{}
+ const fresh=unread.filter(n=>n.id>seen);
+ if(fresh.length){
+  try{localStorage.setItem(NOTIF_SEEN,Math.max(...fresh.map(n=>n.id)));}catch{}
+  if(seen&&"Notification" in window&&Notification.permission==="granted"&&navigator.serviceWorker){
+   const reg=await navigator.serviceWorker.ready.catch(()=>null);
+   fresh.slice(0,3).forEach(n=>reg?.showNotification(n.title,{body:n.body||"",icon:"/icons/icon-192.png",badge:"/icons/icon-192.png",tag:"pi-"+n.id}));
+  }
+ }
+}
+$("notifRead").onclick=()=>busy($("notifRead"),async()=>{try{await rpc("mark_my_notifications_read");await loadNotifs();}catch{}});
+
+$("browserNotif").onclick=()=>busy($("browserNotif"),async()=>{
+ try{
+  const r=await Notification.requestPermission();
+  msg("profmsg",r==="granted"?"Browser-Benachrichtigungen sind aktiv, solange die App geöffnet ist.":"Browser-Benachrichtigungen wurden nicht erlaubt.");
+ }catch{}
+ $("browserNotif").classList.add("hidden");
+});
+
+$("saveProfile").onclick=()=>busy($("saveProfile"),async()=>{
+ clear("profmsg");
+ try{
+  prof=await rpc("update_my_profile",{p_birthday:$("birthday").value||null,p_notify_stamps:$("nStamps").checked,p_notify_rewards:$("nRewards").checked,p_marketing_consent:$("nOffers").checked});
+  msg("profmsg","Profil gespeichert.");
+ }catch(e){msg("profmsg",crmErr(e));}
+});
+
+$("avatarPick").onclick=()=>$("avatarFile").click();
+$("avatarFile").onchange=()=>busy($("avatarPick"),async()=>{
+ const f=$("avatarFile").files[0];$("avatarFile").value="";
+ if(!f||!prof)return;
+ clear("profmsg");
+ try{
+  const blob=await shrink(f,512);
+  const old=prof.avatar_path;
+  const path=`${prof.user_id}/avatar-${Date.now()}.jpg`;
+  const {error}=await db.storage.from(AVATAR_BUCKET).upload(path,blob,{contentType:"image/jpeg",upsert:false});
+  if(error)throw error;
+  prof=await rpc("set_my_avatar",{p_path:path});
+  if(old)db.storage.from(AVATAR_BUCKET).remove([old]).catch(()=>{});
+  await renderProfile();
+  msg("profmsg","Profilfoto gespeichert.");
+ }catch(e){msg("profmsg",crmErr(e));}
+});
+$("avatarDel").onclick=()=>busy($("avatarDel"),async()=>{
+ if(!prof?.avatar_path||!confirm("Profilfoto wirklich löschen?"))return;
+ try{
+  await db.storage.from(AVATAR_BUCKET).remove([prof.avatar_path]);
+  prof=await rpc("set_my_avatar",{p_path:null});
+  await renderProfile();
+  msg("profmsg","Profilfoto gelöscht.");
+ }catch(e){msg("profmsg",crmErr(e));}
+});
+
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&currentView==="customerView"&&prof)loadNotifs();});
+
+// ---------- Verlauf (Kunde und Manager) ----------
+function renderHistory(el,h){
+ const inv=h.filter(x=>x.src==="invoice");
+ const ev=h.filter(x=>x.src==="event");
+ const rd=h.filter(x=>x.src==="redemption");
+ const purchases=inv.length?inv:ev.filter(x=>!/redeem|reset|reward/i.test(x.type||""));
+ let html=`<div class="mini">Einkäufe &amp; Stempel (${purchases.length})</div>`;
+ html+=purchases.length?`<table class="h"><tr><th>Datum</th><th>Rechnung</th><th class="r">Betrag</th><th class="r">Stempel</th></tr>${purchases.map(x=>`<tr><td>${fmtDT(x.at)}</td><td>${esc(x.invoice||"–")}</td><td class="r">${eur(x.amount)}</td><td class="r">${x.delta&&String(x.delta).startsWith("-")?esc(x.delta):"+1"}</td></tr>`).join("")}</table>`:'<p class="small">Noch keine Einkäufe erfasst.</p>';
+ html+=`<div class="mini">Eingelöste Belohnungen (${rd.length})</div>`;
+ html+=rd.length?`<table class="h"><tr><th>Eingelöst am</th><th>Belohnung</th></tr>${rd.map(x=>`<tr><td>${fmtDT(x.at)}</td><td>Pizza + Softdrink</td></tr>`).join("")}</table>`:'<p class="small">Noch keine Belohnung eingelöst.</p>';
+ if(inv.length&&ev.length)html+=`<details><summary class="small">Alle Kartenereignisse (${ev.length})</summary><table class="h">${ev.map(x=>`<tr><td>${fmtDT(x.at)}</td><td>${esc(x.type||"Ereignis")}</td><td class="r">${esc(x.delta||"")}</td></tr>`).join("")}</table></details>`;
+ el.innerHTML=html;
+}
+
+// ---------- Managerbereich ----------
+function setTab(t){
+ tab=t;
+ document.querySelectorAll("#mgrTabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+ const map={scan:"tabScan",customers:"tabCustomers",stats:"tabStats",offers:"tabOffers",team:"managerArea"};
+ Object.entries(map).forEach(([k,id])=>$(id).classList.toggle("tabhide",k!==t));
+ if(t!=="scan")stopScanner();
+}
+document.querySelectorAll("#mgrTabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+function tabsOff(){
+ $("mgrTabs").classList.add("tabhide");
+ ["tabCustomers","tabStats","tabOffers"].forEach(id=>$(id).classList.add("tabhide"));
+ ["tabScan","managerArea"].forEach(id=>$(id).classList.remove("tabhide"));
+}
+
+async function crmManager(){
+ if(!isManager){tabsOff();return;}
+ try{
+  customers=await rpc("manager_list_customers")||[];
+ }catch(e){
+  tabsOff();
+  if(crmOk!==false)msg("staffmsg","Kundenverwaltung: "+crmErr(e));
+  return;
+ }
+ $("mgrTabs").classList.remove("hidden","tabhide");
+ setTab(tab);
+ await signedUrls(customers.map(c=>c.avatar_path));
+ renderCustomers();renderStats();
+ loadMgrPromos();
+}
+
+function nextBirthday(b){
+ if(!b)return null;
+ const [y,m,d]=b.split("-").map(Number);const now=new Date();now.setHours(0,0,0,0);
+ let n=new Date(now.getFullYear(),m-1,d);if(n<now)n=new Date(now.getFullYear()+1,m-1,d);
+ return {days:Math.round((n-now)/864e5),date:n,age:n.getFullYear()-y};
+}
+const bar=n=>`<div class="bar">${[0,1,2,3,4,5].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>`;
+
+function renderCustomers(){
+ const q=$("custSearch").value.trim().toLowerCase();
+ const f=$("custFilter").value, so=$("custSort").value;
+ let l=customers.filter(c=>!q||(c.name||"").toLowerCase().includes(q)||(c.email||"").toLowerCase().includes(q));
+ l=l.filter(c=>{
+  const ds=daysSince(c.last_visit);
+  if(f==="active")return ds!=null&&ds<=30;
+  if(f==="inactive")return ds==null?daysSince(c.registered_at)>30:ds>30;
+  if(f==="close")return c.stamp_count>=4&&c.stamp_count<6;
+  if(f==="ready")return c.stamp_count>=6;
+  if(f==="birthday"){const nb=nextBirthday(c.birthday);return nb&&nb.days<=30;}
+  return true;
+ });
+ const t=v=>v?new Date(v).getTime():0;
+ const cmp={last:(a,b)=>t(b.last_visit)-t(a.last_visit),visits:(a,b)=>b.visits_90d-a.visits_90d||b.visits-a.visits,stamps:(a,b)=>b.stamp_count-a.stamp_count,new:(a,b)=>t(b.registered_at)-t(a.registered_at),old:(a,b)=>t(a.registered_at)-t(b.registered_at),name:(a,b)=>(a.name||"").localeCompare(b.name||"","de")}[so];
+ l.sort(cmp);
+ $("custInfo").textContent=`${l.length} von ${customers.length} Kunden`;
+ $("custList").replaceChildren(...l.slice(0,200).map(c=>{
+  const b=document.createElement("button");
+  b.className="crow";
+  b.innerHTML=`<span class="avatar"></span><span class="ci"><b>${esc(c.name||"Ohne Namen")}</b><small>${esc(c.email||"")}</small><small>Letzter Besuch: ${c.last_visit?fmtD(c.last_visit):"noch keiner"}</small></span><span class="cs">${c.stamp_count>=6?"🎁 bereit":c.stamp_count+" / 6"}${bar(c.stamp_count)}</span>`;
+  setAvatar(b.querySelector(".avatar"),avatarUrls[c.avatar_path],c.name);
+  b.onclick=()=>openCustomer(c.customer_id);
+  return b;
+ }));
+}
+["custSearch","custFilter","custSort"].forEach(id=>$(id).addEventListener(id==="custSearch"?"input":"change",renderCustomers));
+
+function renderStats(){
+ const c=customers;
+ const sum=k=>c.reduce((a,x)=>a+(Number(x[k])||0),0);
+ const inactive=c.filter(x=>{const d=daysSince(x.last_visit);return d==null?daysSince(x.registered_at)>30:d>30;});
+ const close=c.filter(x=>x.stamp_count>=4&&x.stamp_count<6);
+ $("crmStats").innerHTML=[
+  ["Registrierte Kunden",c.length],["Stempel vergeben",sum("visits")],["Belohnungen eingelöst",sum("redeemed")],
+  ["Belohnung bereit",c.filter(x=>x.stamp_count>=6).length],["Kurz vor Belohnung",close.length],["30+ Tage nicht da",inactive.length],
+  ["Werbe-Einwilligung",c.filter(x=>x.marketing_consent).length],["Aktiv (30 Tage)",c.filter(x=>{const d=daysSince(x.last_visit);return d!=null&&d<=30;}).length]
+ ].map(([k,v])=>`<div class="stat">${k}<b>${v}</b></div>`).join("");
+ const li=(arr,fn)=>arr.length?`<ol class="list">${arr.map(x=>`<li>${fn(x)}</li>`).join("")}</ol>`:'<p class="small">Keine Daten.</p>';
+ const nm=x=>`<a href="#" data-c="${esc(x.customer_id)}" style="color:#f0dfb5">${esc(x.name||x.email||"Kunde")}</a>`;
+ const active=[...c].filter(x=>x.visits_90d>0).sort((a,b)=>b.visits_90d-a.visits_90d).slice(0,5);
+ const top=[...c].filter(x=>x.stamp_count>0).sort((a,b)=>b.stamp_count-a.stamp_count).slice(0,5);
+ const inac=[...inactive].sort((a,b)=>(a.last_visit?new Date(a.last_visit):0)-(b.last_visit?new Date(b.last_visit):0)).slice(0,10);
+ const bdays=c.map(x=>({x,nb:nextBirthday(x.birthday)})).filter(o=>o.nb&&o.nb.days<=30).sort((a,b)=>a.nb.days-b.nb.days);
+ $("crmLists").innerHTML=
+  `<div class="mini">Aktivste Kunden (90 Tage)</div>${li(active,x=>`${nm(x)} – ${x.visits_90d} Besuche`)}`+
+  `<div class="mini">Meiste Stempel</div>${li(top,x=>`${nm(x)} – ${x.stamp_count} / 6`)}`+
+  `<div class="mini">Kurz vor der Belohnung</div>${li(close,x=>`${nm(x)} – ${x.stamp_count} / 6`)}`+
+  `<div class="mini">Lange nicht besucht (30+ Tage)</div>${li(inac,x=>`${nm(x)} – ${x.last_visit?"zuletzt "+fmtD(x.last_visit):"noch kein Besuch"}`)}`+
+  `<div class="mini">Geburtstage in den nächsten 30 Tagen</div>${li(bdays,o=>`${nm(o.x)} – ${o.nb.date.toLocaleDateString("de-DE",{day:"2-digit",month:"long"})} (${o.nb.days===0?"heute":"in "+o.nb.days+" Tagen"})<br><button class="secondary" data-bday="${esc(o.x.customer_id)}">Geburtstagsangebot vorbereiten</button>`)}`+
+  `<p class="small">Alle Werte stammen direkt aus der Datenbank. Geburtstage nur von Kunden, die ihn freiwillig angegeben haben.</p>`;
+}
+$("crmLists").onclick=e=>{
+ const a=e.target.closest("[data-c]");if(a){e.preventDefault();openCustomer(a.dataset.c);return;}
+ const b=e.target.closest("[data-bday]");if(b)prepareBirthday();
+};
+
+function prepareBirthday(){
+ resetPromoForm();
+ $("pTitle").value="Geburtstags-Special 🎂";
+ $("pDesc").value="Alles Gute zum Geburtstag! Zeige an deinem Geburtstag deine Treuekarte und erhalte ein kleines Geschenk von Pizzeria Italia.";
+ const d=new Date();$("pStart").value=today();d.setDate(d.getDate()+30);$("pEnd").value=d.toISOString().slice(0,10);
+ $("pActive").checked=false;
+ $("pCancel").classList.remove("hidden");
+ setTab("offers");
+ msg("promoMsg","Entwurf vorbereitet – bitte prüfen, anpassen und speichern. Es wird nichts automatisch versendet.");
+ window.scrollTo(0,$("tabOffers").offsetTop);
+}
+
+async function openCustomer(id){
+ let c;
+ try{c=await rpc("manager_get_customer",{p_customer_id:id});}
+ catch(e){msg("staffmsg",crmErr(e));return;}
+ await signedUrls([c.avatar_path]);
+ const nb=nextBirthday(c.birthday);
+ const subj=encodeURIComponent("Pizzeria Italia – Deine Treuekarte");
+ const hi=encodeURIComponent(`Hallo ${c.name||""},\n\n`);
+ const sig=encodeURIComponent("\n\nViele Grüße\nPizzeria Italia\nHauptstraße 461, 26689 Augustfehn\nTel. 04489 / 404 64 50");
+ const promoMail=c.marketing_consent?`<a class="btn secondary" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Pizzeria Italia – Ein Angebot für dich")}&body=${hi}${sig}">Angebots-E-Mail schreiben</a>`:"";
+ const bdayMail=c.marketing_consent&&nb&&nb.days<=30?`<a class="btn secondary" href="mailto:${esc(c.email)}?subject=${encodeURIComponent("Alles Gute zum Geburtstag von Pizzeria Italia 🎂")}&body=${hi}${encodeURIComponent("wir wünschen dir alles Gute zum Geburtstag! Als Dankeschön für deine Treue haben wir eine kleine Überraschung für dich: ")}${sig}">Geburtstags-E-Mail vorbereiten</a>`:"";
+ $("dBody").innerHTML=`
+ <div class="profilehead"><span class="avatar big" id="dAvatar"></span><div><h2 id="dName" style="margin:0">${esc(c.name||"Ohne Namen")}</h2><span class="small">${esc(c.email||"")}</span></div></div>
+ <div class="kv"><span>Registriert</span><b>${fmtD(c.registered_at)}</b><span>Geburtstag</span><b>${c.birthday?fmtD(c.birthday)+(nb&&nb.days<=30?` (in ${nb.days} Tagen)`:""):"nicht angegeben"}</b><span>Werbung</span><b>${c.marketing_consent?"Einwilligung seit "+fmtD(c.marketing_consent_at):"keine Einwilligung"}</b></div>
+ <div class="card" style="margin:12px 0"><div class="top"><span>ITALIA REWARDS</span><span>${c.stamp_count} / 6</span></div>
+ <div class="progress">${[0,1,2,3,4,5].map(i=>`<div class="stamp${i<c.stamp_count?" done":""}">★</div>`).join("")}</div>
+ <div class="kv"><span>Verfügbare Belohnungen</span><b>${c.stamp_count>=6?"1 (Pizza + Softdrink)":"0"}</b><span>Eingelöste Belohnungen</span><b>${(c.history||[]).filter(x=>x.src==="redemption").length}</b></div></div>
+ <div id="dHist"></div>
+ <div class="mini">Kontakt</div>
+ <a class="btn" href="mailto:${esc(c.email)}?subject=${subj}&body=${hi}${sig}">Service-E-Mail schreiben</a>
+ ${promoMail}${bdayMail}
+ <p class="small">${c.marketing_consent?"Service-E-Mails betreffen nur Konto und Treuekarte. Werbung nur, solange die Einwilligung besteht.":"Ohne Werbe-Einwilligung nur Service-Nachrichten zu Konto und Treuekarte (keine Angebote)."} E-Mails werden aus deinem eigenen E-Mail-Programm gesendet, nichts automatisch.</p>`;
+ setAvatar($("dAvatar"),avatarUrls[c.avatar_path],c.name);
+ renderHistory($("dHist"),c.history||[]);
+ $("custDetail").classList.remove("hidden");
+ $("custDetail").scrollTop=0;
+ document.body.style.overflow="hidden";
+}
+function closeCustomer(){$("custDetail").classList.add("hidden");document.body.style.overflow="";}
+$("dClose").onclick=closeCustomer;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("custDetail").classList.contains("hidden"))closeCustomer();});
+
+// ---------- Angebote & Aktionen (Manager) ----------
+function promoState(p){
+ const t=today();
+ if(p.ends_on&&p.ends_on<t)return "Abgelaufen";
+ if(!p.active)return "Inaktiv";
+ if(p.starts_on&&p.starts_on>t)return "Geplant";
+ return "Aktiv";
+}
+async function loadMgrPromos(){
+ try{promos=await rpc("manager_list_promotions")||[];}catch(e){msg("promoMsg",crmErr(e));return;}
+ $("mgrPromoList").innerHTML=promos.length?promos.map(p=>{const st=promoState(p);return `<div class="item"><span class="tag${st==="Aktiv"?"":" svc"}">${st}</span><b>${esc(p.title)}</b><small>${p.starts_on?fmtD(p.starts_on):"sofort"} – ${p.ends_on?fmtD(p.ends_on):"unbegrenzt"}</small>${p.image_path?`<img src="${esc(promoUrl(p.image_path))}" alt="" style="width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin:6px 0">`:""}<div class="row2"><button class="secondary" data-edit="${p.id}">Bearbeiten</button><button class="${p.active?"secondary":"green"}" data-toggle="${p.id}">${p.active?"Deaktivieren":"Aktivieren"}</button></div><button class="danger" data-del="${p.id}">Löschen</button></div>`;}).join(""):'<p class="small">Noch keine Angebote.</p>';
+ $("pCleanup").classList.toggle("hidden",!promos.some(p=>promoState(p)==="Abgelaufen"));
+}
+function resetPromoForm(){
+ editPromo=null;promoImg={path:null,file:null};
+ ["pTitle","pDesc","pStart","pEnd"].forEach(id=>$(id).value="");
+ $("pActive").checked=true;
+ $("pCancel").classList.add("hidden");
+ $("pSave").textContent="Angebot speichern";
+ showPromoImg();clear("promoMsg");
+}
+function showPromoImg(){
+ const src=promoImg.file?URL.createObjectURL(promoImg.file):promoUrl(promoImg.path);
+ $("pImgPrev").innerHTML=src?`<img src="${esc(src)}" alt="">`:"";
+ $("pImgPrev").classList.toggle("hidden",!src);
+ $("pImgDel").classList.toggle("hidden",!src);
+}
+async function savePromo(p,overrides){
+ const v={...p,...overrides};
+ return rpc("manager_save_promotion",{p_id:v.id||null,p_title:v.title,p_description:v.description||null,p_image_path:v.image_path||null,p_starts_on:v.starts_on||null,p_ends_on:v.ends_on||null,p_active:!!v.active});
+}
+$("mgrPromoList").onclick=e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const p=promos.find(x=>x.id===(b.dataset.edit||b.dataset.toggle||b.dataset.del));if(!p)return;
+ if(b.dataset.edit){
+  editPromo=p;promoImg={path:p.image_path,file:null};
+  $("pTitle").value=p.title||"";$("pDesc").value=p.description||"";$("pStart").value=p.starts_on||"";$("pEnd").value=p.ends_on||"";$("pActive").checked=!!p.active;
+  $("pCancel").classList.remove("hidden");$("pSave").textContent="Änderungen speichern";showPromoImg();
+  window.scrollTo(0,$("tabOffers").offsetTop);return;
+ }
+ busy(b,async()=>{
+  try{
+   if(b.dataset.toggle){await savePromo(p,{active:!p.active});msg("promoMsg",p.active?"Angebot deaktiviert.":"Angebot aktiviert.");}
+   else{
+    if(!confirm(`Angebot „${p.title}“ löschen?`))return;
+    await rpc("manager_delete_promotion",{p_id:p.id});
+    if(p.image_path)db.storage.from(PROMO_BUCKET).remove([p.image_path]).catch(()=>{});
+    if(editPromo?.id===p.id)resetPromoForm();
+    msg("promoMsg","Angebot gelöscht.");
+   }
+   await loadMgrPromos();
+  }catch(e){msg("promoMsg",crmErr(e));}
+ });
+};
+$("pImgPick").onclick=()=>$("pFile").click();
+$("pFile").onchange=()=>{const f=$("pFile").files[0];$("pFile").value="";if(!f)return;
+ if(!IMG_TYPES.includes(f.type)||f.size>MAX_UPLOAD){msg("promoMsg","Bitte JPG, PNG oder WebP bis 8 MB wählen.");return;}
+ promoImg.file=f;showPromoImg();};
+$("pImgDel").onclick=()=>{promoImg={path:null,file:null};showPromoImg();};
+$("pCancel").onclick=resetPromoForm;
+$("pSave").onclick=()=>busy($("pSave"),async()=>{
+ clear("promoMsg");
+ const title=$("pTitle").value.trim();
+ if(!title){msg("promoMsg","Bitte einen Titel eingeben.");return;}
+ if($("pStart").value&&$("pEnd").value&&$("pEnd").value<$("pStart").value){msg("promoMsg","Das Enddatum liegt vor dem Startdatum.");return;}
+ try{
+  const oldPath=editPromo?.image_path||null;
+  let path=promoImg.path;
+  if(promoImg.file){
+   const blob=await shrink(promoImg.file,1200);
+   path=`promo-${Date.now()}.jpg`;
+   const {error}=await db.storage.from(PROMO_BUCKET).upload(path,blob,{contentType:"image/jpeg",upsert:false});
+   if(error)throw error;
+  }
+  await savePromo(editPromo||{},{title,description:$("pDesc").value.trim(),image_path:path,starts_on:$("pStart").value,ends_on:$("pEnd").value,active:$("pActive").checked});
+  if(oldPath&&oldPath!==path)db.storage.from(PROMO_BUCKET).remove([oldPath]).catch(()=>{});
+  resetPromoForm();
+  msg("promoMsg","Angebot gespeichert.");
+  await loadMgrPromos();
+ }catch(e){msg("promoMsg",crmErr(e));}
+});
+$("pCleanup").onclick=()=>busy($("pCleanup"),async()=>{
+ const exp=promos.filter(p=>promoState(p)==="Abgelaufen");
+ if(!exp.length||!confirm(`${exp.length} abgelaufene(s) Angebot(e) entfernen?`))return;
+ try{
+  const n=await rpc("manager_delete_expired_promotions");
+  const imgs=exp.map(p=>p.image_path).filter(Boolean);
+  if(imgs.length)db.storage.from(PROMO_BUCKET).remove(imgs).catch(()=>{});
+  msg("promoMsg",`${n} abgelaufene(s) Angebot(e) entfernt.`);
+  await loadMgrPromos();
+ }catch(e){msg("promoMsg",crmErr(e));}
+});
+
+function crmReset(){
+ clearInterval(notifTimer);
+ prof=null;customers=[];promos=[];avatarUrls={};tab="scan";
+ closeCustomer();
+ ["profileBox","notifBox","promoBox"].forEach(id=>$(id).classList.add("hidden"));
+ setAvatar($("cardAvatar"),null,"PI");
+ tabsOff();
+ $("mgrTabs").classList.add("hidden");
+ clear("profmsg");clear("promoMsg");
+}
+crmReset();
+// =================== Ende CRM-Erweiterung ===================
+
 function showRecovery(){
  recovering=true;
  show("auth");
@@ -769,6 +1397,7 @@ function showRecovery(){
 
 db.auth.onAuthStateChange(event=>{
  if(event==="SIGNED_OUT"){
+  crmReset();
   card=null;
   dash=null;
   viewAsCustomer=false;
