@@ -911,7 +911,8 @@ $("shareCard").onclick=async()=>{
 async function logout(){
  $("qrZoom").classList.add("hidden");
  await stopScanner();
- try{await db.auth.signOut();}catch{}
+ // Nur dieses Gerät abmelden – andere Geräte und das Management-Dashboard bleiben angemeldet
+ try{await db.auth.signOut({scope:"local"});}catch{}
  card=null;
  dash=null;
  viewAsCustomer=false;
