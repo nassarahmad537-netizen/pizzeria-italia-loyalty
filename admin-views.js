@@ -247,7 +247,7 @@ let scanner=null;
 async function stopScanner(){
  const s=scanner;scanner=null;
  if(s){try{await s.stop();}catch{}try{s.clear();}catch{}}
- const r=$("reader");if(r)r.replaceChildren();
+ const r=$("reader");if(r){r.replaceChildren();r.classList.remove("live");}
  if($("scanStart")){$("scanStart").classList.remove("hidden");$("scanStop").classList.add("hidden");$("scanIdle").classList.remove("hidden");}
 }
 function scanMsg(t,cls=""){const m=$("scanMsg");if(!m)return;m.textContent=t;m.className="note "+cls;m.classList.toggle("hidden",!t);}
@@ -288,12 +288,23 @@ async function startScan(){
  try{
   if(!window.Html5Qrcode)throw new Error("QR-Scanner-Bibliothek konnte nicht geladen werden.");
   await stopScanner();scanMsg("");
+  // Erst den Scan-Bereich sichtbar machen, dann die Bibliothek starten – sie misst dabei die Breite (iOS Safari: sonst 0 px Video).
+  $("scanIdle").classList.add("hidden");$("reader").classList.add("live");
   const s=new Html5Qrcode("reader");scanner=s;let handled=false;
-  $("scanIdle").classList.add("hidden");
-  await s.start({facingMode:"environment"},{fps:10,qrbox:(w,h)=>{const q=Math.max(150,Math.min(240,Math.floor(Math.min(w,h)*.8)));return {width:q,height:q};}},
+  const kick=setInterval(iosVideoFix,400);
+  try{await s.start({facingMode:"environment"},{fps:10,qrbox:(w,h)=>{const q=Math.max(150,Math.min(240,Math.floor(Math.min(w,h)*.8)));return {width:q,height:q};}},
    async text=>{if(handled)return;handled=true;$("tok").value=String(text).trim();await stopScanner();scanMsg("QR-Code erkannt. Jetzt Rechnung eintragen und Stempel hinzufügen – oder Belohnung übergeben.","ok");$("inv").focus();},()=>{});
+  }finally{clearInterval(kick);}
+  iosVideoFix();
   $("scanStart").classList.add("hidden");$("scanStop").classList.remove("hidden");
  }catch(e){await stopScanner();scanMsg("Kamera konnte nicht starten: "+errText(e),"bad");logEv("error","Scanner",errText(e));}
+}
+// iOS Safari spielt Kamera-Videos nur inline und stumm zuverlässig ab – Attribute explizit setzen und Wiedergabe anstoßen.
+function iosVideoFix(){
+ const v=$("reader")?.querySelector("video");if(!v)return;
+ v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.setAttribute("muted","");v.setAttribute("autoplay","");
+ v.muted=true;v.playsInline=true;
+ if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{});}
 }
 async function addStamp(){
  scanMsg("");
