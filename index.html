@@ -2,19 +2,28 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101412">
-<meta name="description" content="Sammle digitale Stempel bei Pizzeria Italia und sichere dir eine kostenlose Pizza mit Softdrink.">
+<meta name="description" content="Pizzeria Italia Loyalty – sammle digitale Stempel bei Pizzeria Italia und sichere dir eine kostenlose Pizza mit Softdrink.">
+<meta name="application-name" content="Pizzeria Italia Loyalty">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Italia Loyalty">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Pizzeria Italia">
-<meta property="og:title" content="Pizzeria Italia – Deine digitale Treuekarte">
+<meta property="og:site_name" content="Pizzeria Italia Loyalty">
+<meta property="og:title" content="Pizzeria Italia Loyalty – Deine digitale Treuekarte">
 <meta property="og:description" content="Sammle digitale Stempel und sichere dir eine kostenlose Pizza mit Softdrink.">
 <meta property="og:url" content="https://pizzeria-italia-treue.de/">
+<meta property="og:image" content="https://pizzeria-italia-treue.de/icons/icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://pizzeria-italia-treue.de/">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/logo.png">
-<title>Pizzeria Italia – Digitale Treuekarte</title>
+<link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180">
+<title>Pizzeria Italia Loyalty</title>
+<script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("standalone");</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -80,16 +89,58 @@ footer{margin-top:10px}
 .contact a{color:#f0dfb5;text-decoration:none;padding:3px 0}
 .contact a:hover{text-decoration:underline}
 @media(min-width:700px){.wrap{max-width:560px}}
+
+/* App-Navigation, Installation, Startbildschirm */
+body{padding:calc(20px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+h1 em{display:block;font-size:.5em;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-top:4px}
+.accountbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 14px;padding:10px 12px;border:1px solid rgba(197,167,101,.4);border-radius:14px;background:rgba(16,20,18,.75)}
+.accountbar .who{flex:1 1 150px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.accountbar .who b{display:block;color:#e4cc91;font-size:13px}
+.accountbar .acts{display:flex;gap:8px;flex:1 1 230px}
+.accountbar button{flex:1;width:auto;min-height:42px;margin:0;padding:9px 12px;font-size:14px}
+button.green{background:linear-gradient(135deg,#1ba653,#117a3b);color:#fff}
+button.logout{background:transparent;color:#f0dfb5;border:1px solid rgba(197,167,101,.75)}
+.preview{text-align:center;color:#f0dfb5;font-size:12px;margin-top:10px}
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;max-width:496px;margin:0 auto;padding:16px;border:1px solid var(--gold);border-radius:18px;background:linear-gradient(150deg,#26342b,#121914 70%);box-shadow:0 18px 44px #000a;animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.install .head{display:flex;align-items:center;gap:12px}
+.install .head img{width:52px;height:52px;border-radius:12px;flex:none}
+.install .head strong{display:block;font:17px Georgia,serif;color:#f1e3bd}
+.install .head span{font-size:12px;color:var(--muted)}
+.install .x{margin:0 0 0 auto;width:38px;min-height:38px;padding:0;flex:none;background:transparent;color:#c5c9c4;border:1px solid #59645b;border-radius:50%;font-size:18px;line-height:1}
+.install ol{margin:12px 0 4px;padding-left:22px;font-size:14px;line-height:1.75;color:#eee}
+.install ol b{color:#e4cc91}
+.install svg{width:17px;height:17px;vertical-align:-3px;fill:none;stroke:#7fb7ff;stroke-width:2}
+.install .flagline{height:4px;border-radius:2px;margin:0 0 12px;background:linear-gradient(90deg,#159447 33%,#fff 33% 66%,#d63b35 66%)}
+#splash{position:fixed;inset:0;z-index:100;display:none;place-content:center;justify-items:center;gap:6px;background:radial-gradient(ellipse at 50% 20%,#344638 0%,#101412 60%);transition:opacity .4s}
+.standalone #splash{display:grid}
+#splash.gone{opacity:0;pointer-events:none}
+#splash img{width:128px;height:128px;border-radius:50%;box-shadow:0 10px 30px #0008;margin-bottom:10px}
+#splash strong{font:26px Georgia,serif;color:#fff}
+#splash span{font-size:12px;letter-spacing:3px;color:var(--gold)}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+<img src="/icons/icon-512.png" alt="">
+<strong>Pizzeria Italia</strong>
+<span>LOYALTY</span>
+</div>
 <div class="wrap">
 
 <header>
 <img class="logo" src="/logo.svg" width="84" height="84" alt="Pizzeria Italia Logo">
-<h1>Pizzeria Italia</h1>
+<h1>Pizzeria Italia <em>Loyalty</em></h1>
 <div class="sub">AUGUSTFEHN · TREUEKARTE</div>
 </header>
+
+<nav id="accountBar" class="accountbar hidden" aria-label="Konto">
+<div class="who"><b id="whoRole">Angemeldet</b><span id="whoEmail"></span></div>
+<div class="acts">
+<button id="switchView" class="green hidden"></button>
+<button id="logoutTop" class="logout">Abmelden</button>
+</div>
+</nav>
 
 <section id="auth" class="panel">
 <h2>Willkommen!</h2>
@@ -118,6 +169,7 @@ footer{margin-top:10px}
 <div class="reward">DEINE BELOHNUNG<br>1 Pizza nach Wahl + 1 Softdrink GRATIS</div>
 <div id="qr"></div>
 <div class="note">Dein persönlicher QR-Code</div>
+<div id="previewNote" class="preview hidden">Vorschau: Für dieses Mitarbeiterkonto gibt es keine eigene Kundenkarte.</div>
 </div>
 
 <div class="panel">
@@ -176,8 +228,26 @@ footer{margin-top:10px}
 <a href="https://maps.google.com/?q=Hauptstra%C3%9Fe+461,+26689+Augustfehn" target="_blank" rel="noopener">Hauptstraße 461, 26689 Augustfehn</a>
 <a href="tel:+4944894046450">Tel. 04489 / 404 64 50</a>
 </div>
-<div>Treue lohnt sich.</div>
+<div>Pizzeria Italia Loyalty · Treue lohnt sich.</div>
 </footer>
+</div>
+
+<div id="installBox" class="install hidden" role="dialog" aria-labelledby="installTitle">
+<div class="flagline"></div>
+<div class="head">
+<img src="/icons/apple-touch-icon.png" alt="">
+<div><strong id="installTitle">Pizzeria Italia Loyalty</strong><span>Deine Treuekarte als App – mit einem Tipp geöffnet.</span></div>
+<button id="installClose" class="x" aria-label="Schließen">×</button>
+</div>
+<div id="installIos" class="hidden">
+<ol>
+<li>Tippe in <b>Safari</b> auf <b>Teilen</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9"/></svg> <span class="small">(ggf. zuerst auf „…“)</span></li>
+<li>Wähle <b>„Zum Home-Bildschirm“</b></li>
+<li>Tippe auf <b>„Hinzufügen“</b></li>
+</ol>
+</div>
+<p id="installIosOther" class="small hidden">Öffne diese Seite in <b>Safari</b>, um die Treuekarte zum Home-Bildschirm hinzuzufügen.</p>
+<button id="installBtn" class="hidden">App installieren</button>
 </div>
 
 <script>
@@ -206,12 +276,39 @@ let card=null;
 let scanner=null;
 let isManager=false;
 let recovering=false;
+let dash=null;           // letzte Antwort von get_my_loyalty_dashboard
+let viewAsCustomer=false; // Mitarbeiter/Manager schaut sich die Kundenansicht an
 
 const views=["auth","customerView","staffView"];
+let currentView=null;
 
 function show(id){
+ currentView=id;
  views.forEach(v=>$(v).classList.toggle("hidden",v!==id));
+ updateAccountBar();
+ hideSplash();
+ maybeShowInstall();
 }
+
+// Konto-Leiste: Rolle, E-Mail, Ansicht wechseln (nur für Mitarbeiter laut Server), Abmelden
+function updateAccountBar(){
+ const loggedIn=!!dash&&currentView!=="auth";
+ $("accountBar").classList.toggle("hidden",!loggedIn);
+ if(!loggedIn)return;
+ const staff=!!dash.is_staff;
+ $("whoRole").textContent=staff?(isManager?"Manager":"Mitarbeiter"):"Kundenkonto";
+ const sw=$("switchView");
+ sw.classList.toggle("hidden",!staff);
+ sw.textContent=currentView==="staffView"?"Zur Kundenansicht":(isManager?"Zum Managerbereich":"Zum Mitarbeiterbereich");
+}
+
+function hideSplash(){
+ const el=$("splash");
+ if(!el||el.classList.contains("gone"))return;
+ el.classList.add("gone");
+ setTimeout(()=>el.remove(),450);
+}
+setTimeout(hideSplash,4000);
 
 function msg(id,t){
  $(id).textContent=t;
@@ -277,6 +374,7 @@ async function load(){
  if(userError)throw userError;
 
  if(!user){
+  dash=null;
   show("auth");
   return;
  }
@@ -284,8 +382,12 @@ async function load(){
  const {data,error}=await db.rpc("get_my_loyalty_dashboard");
  if(error)throw error;
 
- if(data?.is_staff){
-  isManager=!!data.is_manager;
+ dash=data||{};
+ isManager=!!(dash.is_staff&&dash.is_manager);
+ $("whoEmail").textContent=user.email||"";
+ if(!dash.is_staff)viewAsCustomer=false;
+
+ if(dash.is_staff&&!viewAsCustomer){
   show("staffView");
 
   $("staffTitle").textContent=isManager?"Managerbereich":"Mitarbeiterbereich";
@@ -305,15 +407,19 @@ async function load(){
   return;
  }
 
- card=data.card;
+ card=dash.card||null;
 
- if(!card){
+ if(!card&&!dash.is_staff){
+  dash=null;
   show("auth");
   msg("authmsg","Kundenkarte fehlt. Bitte Betreiber kontaktieren.");
   return;
  }
 
- const count=Math.max(0,Math.min(6,Number(card.stamp_count)||0));
+ // Mitarbeiter ohne eigene Karte sehen eine leere Vorschau der Kundenkarte
+ $("previewNote").classList.toggle("hidden",!!card);
+
+ const count=card?Math.max(0,Math.min(6,Number(card.stamp_count)||0)):0;
  $("count").textContent=`${count} von 6 Stempeln gesammelt`;
  $("progress").replaceChildren();
 
@@ -325,8 +431,8 @@ async function load(){
  }
 
  $("qr").replaceChildren();
- if(!window.QRCode||!card.qr_token){
-  $("qr").textContent="QR-Code nicht verfügbar";
+ if(!window.QRCode||!card?.qr_token){
+  $("qr").textContent=card?"QR-Code nicht verfügbar":"Kein QR-Code (Vorschau)";
  }else new QRCode($("qr"),{
   text:String(card.qr_token),
   width:130,
@@ -504,7 +610,7 @@ $("saveNewPassword").onclick=()=>busy($("saveNewPassword"),async()=>{
 
 $("shareCard").onclick=async()=>{
  const shareData={
-  title:"Pizzeria Italia – Deine Treuekarte",
+  title:"Pizzeria Italia Loyalty – Deine Treuekarte",
   text:"Meine digitale Treuekarte von Pizzeria Italia. Sammle Stempel und sichere dir deine Belohnung!",
   url:"https://pizzeria-italia-treue.de/"
  };
@@ -523,6 +629,8 @@ async function logout(){
  await stopScanner();
  try{await db.auth.signOut();}catch{}
  card=null;
+ dash=null;
+ viewAsCustomer=false;
  isManager=false;
  ["staffmsg","sharemsg","authmsg"].forEach(clear);
  $("token").value="";
@@ -531,6 +639,19 @@ async function logout(){
 
 $("logoutCustomer").onclick=logout;
 $("logoutStaff").onclick=logout;
+$("logoutTop").onclick=logout;
+
+// Wechsel zwischen Kundenansicht und Manager-/Mitarbeiterbereich ohne Abmelden.
+// Die Rechte prüft weiterhin der Server (RPC-Funktionen); Kunden sehen den Button nie.
+$("switchView").onclick=()=>busy($("switchView"),async()=>{
+ if(!dash?.is_staff)return;
+ const toCustomer=currentView==="staffView";
+ if(toCustomer)await stopScanner();
+ viewAsCustomer=toCustomer;
+ ["staffmsg","sharemsg"].forEach(clear);
+ try{await load();window.scrollTo(0,0);}
+ catch(e){msg(toCustomer?"staffmsg":"sharemsg",err(e));}
+});
 $("refresh").onclick=()=>busy($("refresh"),async()=>{
  clear("sharemsg");
  try{await load();}
@@ -649,10 +770,74 @@ function showRecovery(){
 db.auth.onAuthStateChange(event=>{
  if(event==="SIGNED_OUT"){
   card=null;
+  dash=null;
+  viewAsCustomer=false;
   if(!recovering)show("auth");
  }
  if(event==="PASSWORD_RECOVERY")setTimeout(showRecovery,0);
 });
+
+// ---- App-Installation (PWA) ----
+const INSTALL_KEY="pi-loyalty-install";
+const ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/i.test(ua);
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+let installEvent=null;
+let installTimer=null;
+
+function installDone(){try{return !!localStorage.getItem(INSTALL_KEY);}catch{return false;}}
+function setInstallDone(v){try{localStorage.setItem(INSTALL_KEY,v);}catch{}}
+
+function maybeShowInstall(){
+ const box=$("installBox");
+ // Nicht im Mitarbeiterbereich, nicht in der installierten App, nicht nach Schließen/Installation
+ if(currentView==="staffView"||isStandalone()||installDone()){box.classList.add("hidden");return;}
+ if(!box.classList.contains("hidden")||installTimer)return;
+ const canIOS=isIOS;
+ const canAndroid=isAndroid&&installEvent;
+ if(!canIOS&&!canAndroid)return;
+ installTimer=setTimeout(()=>{
+  installTimer=null;
+  if(currentView==="staffView"||isStandalone()||installDone())return;
+  const safari=isIOS&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+  $("installIos").classList.toggle("hidden",!(isIOS&&safari));
+  $("installIosOther").classList.toggle("hidden",!(isIOS&&!safari));
+  $("installBtn").classList.toggle("hidden",!(isAndroid&&installEvent));
+  box.classList.remove("hidden");
+ },2500);
+}
+
+window.addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();
+ installEvent=e;
+ maybeShowInstall();
+});
+window.addEventListener("appinstalled",()=>{
+ setInstallDone("installed");
+ $("installBox").classList.add("hidden");
+});
+$("installClose").onclick=()=>{
+ setInstallDone("dismissed");
+ $("installBox").classList.add("hidden");
+};
+$("installBtn").onclick=async()=>{
+ if(!installEvent)return;
+ const ev=installEvent;
+ installEvent=null;
+ try{
+  await ev.prompt();
+  const choice=await ev.userChoice;
+  setInstallDone(choice?.outcome==="accepted"?"installed":"dismissed");
+ }catch{}
+ $("installBox").classList.add("hidden");
+};
+
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+}
+// Start vom Home-Bildschirm: Hilfsparameter aus der Adresse entfernen
+if(location.search==="?app=1")history.replaceState(null,"",location.pathname+location.hash);
 
 (async()=>{
  try{
