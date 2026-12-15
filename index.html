@@ -13,9 +13,9 @@
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://pizzeria-italia-treue.de/">
 <title>Pizzeria Italia – Digitale Treuekarte</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#101412;--panel:#1c2720;--gold:#c5a765;--muted:#c5c9c4}
 *{box-sizing:border-box}
@@ -117,7 +117,7 @@ footer{text-align:center;color:#92988f;font-size:11px;padding:20px 8px}button.se
 <div id="managerArea" class="hidden">
 <hr>
 <h2>Mitarbeiter verwalten</h2>
-<p class="small">أضف موظفاً باستخدام بريده الإلكتروني. يجب أن يكون قد أنشأ حساباً في الموقع أولاً.</p>
+<p class="small" lang="ar" dir="rtl">أضف موظفاً باستخدام بريده الإلكتروني. يجب أن يكون قد أنشأ حساباً في الموقع أولاً.</p>
 <input id="staffEmail" type="email" placeholder="E-Mail-Adresse des Mitarbeiters">
 <button id="addStaff">+ Mitarbeiter aktivieren</button>
 <div id="staffList"></div>
@@ -125,7 +125,7 @@ footer{text-align:center;color:#92988f;font-size:11px;padding:20px 8px}button.se
 
 <hr>
 <h2>QR-Code scannen</h2>
-<p class="small">وجّه كاميرا الهاتف إلى QR الخاص بالزبون.</p>
+<p class="small" lang="ar" dir="rtl">وجّه كاميرا الهاتف إلى QR الخاص بالزبون.</p>
 <div id="reader"></div>
 <button id="startScan">Kamera starten / QR scannen</button>
 <button id="stopScan" class="secondary hidden">Kamera schließen</button>
@@ -137,7 +137,7 @@ footer{text-align:center;color:#92988f;font-size:11px;padding:20px 8px}button.se
 <input id="invoice" placeholder="Rechnungsnummer (Pflichtfeld)">
 
 <label class="small" for="amount">Rechnungsbetrag (€)</label>
-<input id="amount" type="number" step="0.01" min="30.01" placeholder="z. B. 35,50">
+<input id="amount" type="number" inputmode="decimal" step="0.01" min="30.01" placeholder="z. B. 35,50">
 
 <button id="addStamp">Stempel hinzufügen</button>
 
@@ -157,7 +157,8 @@ footer{text-align:center;color:#92988f;font-size:11px;padding:20px 8px}button.se
 
 const SUPABASE_URL="https://mebwfbcreoaavwfeqhmg.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_dtahj85y1-jDsgAtLTOW9Q_2kAZcpeO";
-const EMAIL_REDIRECT="https://pizzeria-italia-treue.de/";
+const EMAIL_REDIRECT=location.protocol==="https:"?location.origin+"/":"https://pizzeria-italia-treue.de/";
+const IS_RECOVERY=/type=recovery/.test(location.hash+location.search);
 
 if(!window.supabase?.createClient){
  document.body.innerHTML="<main style=\"max-width:520px;margin:40px auto;padding:20px;font:16px Arial;color:white;background:#101412\"><h2>Technischer Fehler</h2><p>Die Supabase-Bibliothek konnte nicht geladen werden. Bitte Internetverbindung prüfen und Seite neu laden.</p></main>";
@@ -176,6 +177,7 @@ const $=id=>document.getElementById(id);
 let card=null;
 let scanner=null;
 let isManager=false;
+let recovering=false;
 
 const views=["auth","customerView","staffView"];
 
@@ -195,6 +197,18 @@ function clear(id){
 
 function err(e){
  const s=e?.message||String(e);
+ const codes={
+ "invalid_credentials":"E-Mail-Adresse oder Passwort ist falsch.",
+ "email_not_confirmed":"Bitte bestätige zuerst deine E-Mail-Adresse.",
+ "user_already_exists":"Konto existiert bereits. Bitte anmelden.",
+ "weak_password":"Das Passwort ist zu schwach (mind. 6 Zeichen).",
+ "over_email_send_rate_limit":"Zu viele E-Mails angefordert. Bitte später erneut versuchen.",
+ "over_request_rate_limit":"Zu viele Versuche. Bitte kurz warten.",
+ "same_password":"Das neue Passwort muss sich vom alten unterscheiden."
+ };
+ if(e?.code&&codes[e.code])return codes[e.code];
+ if(/Failed to fetch|NetworkError|Load failed/i.test(s))return "Keine Verbindung zum Server. Bitte Internetverbindung prüfen.";
+ if(/JWT expired|session.*missing/i.test(s))return "Sitzung abgelaufen. Bitte erneut anmelden.";
  const m={
  "Invalid login credentials":"E-Mail-Adresse oder Passwort ist falsch.",
  "Email not confirmed":"Bitte bestätige zuerst deine E-Mail-Adresse.",
@@ -210,7 +224,24 @@ function err(e){
  "CANNOT_CHANGE_MANAGER":"Manager-Konto kann nicht geändert werden.",
  "Invalid API key":"Supabase API-Key ungültig. Bitte den Publishable Key des richtigen Projekts prüfen."
  };
- return m[s]||s;
+ const key=Object.keys(m).find(k=>s.includes(k));
+ return key?m[key]:s;
+}
+
+async function busy(btn,fn){
+ if(btn.disabled)return;
+ btn.disabled=true;
+ try{await fn();}
+ finally{btn.disabled=false;}
+}
+
+async function stopScanner(){
+ const s=scanner;
+ scanner=null;
+ if(s){try{await s.stop();}catch{}try{s.clear();}catch{}}
+ $("reader").replaceChildren();
+ $("startScan").classList.remove("hidden");
+ $("stopScan").classList.add("hidden");
 }
 
 async function load(){
@@ -235,11 +266,12 @@ async function load(){
 
   if(isManager){
    const s=data.stats||{};
+   const n=v=>Number(v)||0;
    $("managerStats").innerHTML=`
-   <div class="stat">Kunden<b>${s.customers||0}</b></div>
-   <div class="stat">Stempel<b>${s.stamps||0}</b></div>
-   <div class="stat">Belohnungen<b>${s.rewards||0}</b></div>
-   <div class="stat">Rechnungen<b>${s.invoices||0}</b></div>`;
+   <div class="stat">Kunden<b>${n(s.customers)}</b></div>
+   <div class="stat">Stempel<b>${n(s.stamps)}</b></div>
+   <div class="stat">Belohnungen<b>${n(s.rewards)}</b></div>
+   <div class="stat">Rechnungen<b>${n(s.invoices)}</b></div>`;
    renderStaff(data.staff||[]);
   }
   return;
@@ -265,13 +297,16 @@ async function load(){
  }
 
  $("qr").replaceChildren();
- new QRCode($("qr"),{
-  text:card.qr_token,
+ if(!window.QRCode||!card.qr_token){
+  $("qr").textContent="QR-Code nicht verfügbar";
+ }else new QRCode($("qr"),{
+  text:String(card.qr_token),
   width:130,
   height:130,
   correctLevel:QRCode.CorrectLevel.M
  });
 
+ clear("sharemsg");
  show("customerView");
 }
 
@@ -288,13 +323,13 @@ function renderStaff(list){
   d.className="staffrow";
 
   const t=document.createElement("div");
-  t.textContent=(x.full_name||x.email||x.user_id)+" · "+x.email+" · "+(x.active?"Aktiv":"Inaktiv");
+  t.textContent=[x.full_name,x.email||x.user_id,x.active?"Aktiv":"Inaktiv"].filter(Boolean).join(" · ");
   d.appendChild(t);
 
   const b=document.createElement("button");
   b.className=x.active?"danger":"secondary";
   b.textContent=x.active?"Mitarbeiter deaktivieren":"Mitarbeiter aktivieren";
-  b.onclick=()=>manageStaff(x.email,!x.active);
+  b.onclick=()=>busy(b,()=>manageStaff(x.email,!x.active));
 
   d.appendChild(b);
   $("staffList").appendChild(d);
@@ -312,24 +347,25 @@ async function manageStaff(email,active){
 
   msg("staffmsg",active?"Mitarbeiter aktiviert.":"Mitarbeiter deaktiviert.");
   await load();
+  return true;
  }catch(e){
   msg("staffmsg",err(e));
+  return false;
  }
 }
 
-$("addStaff").onclick=async()=>{
- const email=$("staffEmail").value.trim();
+$("addStaff").onclick=()=>busy($("addStaff"),async()=>{
+ const email=$("staffEmail").value.trim().toLowerCase();
 
  if(!email){
   msg("staffmsg","Bitte E-Mail-Adresse eingeben.");
   return;
  }
 
- await manageStaff(email,true);
- $("staffEmail").value="";
-};
+ if(await manageStaff(email,true))$("staffEmail").value="";
+});
 
-$("signup").onclick=async()=>{
+$("signup").onclick=()=>busy($("signup"),async()=>{
  clear("authmsg");
 
  const full_name=$("name").value.trim();
@@ -341,46 +377,56 @@ $("signup").onclick=async()=>{
   return;
  }
 
- const {data,error}=await db.auth.signUp({
+ let data,error;
+ try{
+  ({data,error}=await db.auth.signUp({
   email,
   password,
   options:{
    data:{full_name},
    emailRedirectTo:EMAIL_REDIRECT
   }
- });
+  }));
+ }catch(e){error=e;}
 
  if(error){
   msg("authmsg",err(error));
   return;
  }
 
- if(data.session){
+ if(data?.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
+  msg("authmsg","Konto existiert bereits. Bitte anmelden oder \"Passwort vergessen?\" nutzen.");
+  return;
+ }
+
+ if(data?.session){
   try{await load();}
   catch(e){msg("authmsg",err(e));}
  }else{
   msg("authmsg","Registrierung erfolgreich. Bitte E-Mail einmalig bestätigen und danach anmelden.");
  }
-};
+});
 
-$("login").onclick=async()=>{
+$("login").onclick=()=>busy($("login"),async()=>{
  clear("authmsg");
 
- const {error}=await db.auth.signInWithPassword({
-  email:$("email").value.trim(),
-  password:$("password").value
- });
+ const email=$("email").value.trim();
+ const password=$("password").value;
 
- if(error){
-  msg("authmsg",err(error));
+ if(!email||!password){
+  msg("authmsg","Bitte E-Mail-Adresse und Passwort eingeben.");
   return;
  }
 
- try{await load();}
- catch(e){msg("authmsg",err(e));}
-};
+ try{
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  $("password").value="";
+  await load();
+ }catch(e){msg("authmsg",err(e));}
+});
 
-$("forgot").onclick=async()=>{
+$("forgot").onclick=()=>busy($("forgot"),async()=>{
  clear("authmsg");
  const email=$("email").value.trim();
 
@@ -389,9 +435,10 @@ $("forgot").onclick=async()=>{
   return;
  }
 
- const {error}=await db.auth.resetPasswordForEmail(email,{
-  redirectTo:EMAIL_REDIRECT
- });
+ let error;
+ try{
+  ({error}=await db.auth.resetPasswordForEmail(email,{redirectTo:EMAIL_REDIRECT}));
+ }catch(e){error=e;}
 
  if(error){
   msg("authmsg",err(error));
@@ -399,9 +446,9 @@ $("forgot").onclick=async()=>{
  }
 
  msg("authmsg","Wenn ein Konto zu dieser Adresse gehört, wurde ein Link zum Zurücksetzen des Passworts gesendet. Bitte auch den Spam-Ordner prüfen.");
-};
+});
 
-$("saveNewPassword").onclick=async()=>{
+$("saveNewPassword").onclick=()=>busy($("saveNewPassword"),async()=>{
  const password=$("newPassword").value;
 
  if(password.length<6){
@@ -409,7 +456,9 @@ $("saveNewPassword").onclick=async()=>{
   return;
  }
 
- const {error}=await db.auth.updateUser({password});
+ let error;
+ try{({error}=await db.auth.updateUser({password}));}
+ catch(e){error=e;}
 
  if(error){
   msg("authmsg",err(error));
@@ -418,8 +467,12 @@ $("saveNewPassword").onclick=async()=>{
 
  $("newPassword").value="";
  $("recoveryBox").classList.add("hidden");
- msg("authmsg","Passwort erfolgreich geändert. Du kannst dich jetzt anmelden.");
-};
+ recovering=false;
+ history.replaceState(null,"",location.pathname);
+ msg("authmsg","Passwort erfolgreich geändert. Deine Karte wird geöffnet …");
+ try{await load();}
+ catch(e){msg("authmsg",err(e));}
+});
 
 $("shareCard").onclick=async()=>{
  const shareData={
@@ -439,23 +492,22 @@ $("shareCard").onclick=async()=>{
 };
 
 async function logout(){
- if(scanner){
-  try{await scanner.stop();}
-  catch{}
-  scanner=null;
- }
-
- await db.auth.signOut();
+ await stopScanner();
+ try{await db.auth.signOut();}catch{}
  card=null;
+ isManager=false;
+ ["staffmsg","sharemsg","authmsg"].forEach(clear);
+ $("token").value="";
  show("auth");
 }
 
 $("logoutCustomer").onclick=logout;
 $("logoutStaff").onclick=logout;
-$("refresh").onclick=async()=>{
+$("refresh").onclick=()=>busy($("refresh"),async()=>{
+ clear("sharemsg");
  try{await load();}
- catch(e){msg("authmsg",err(e));}
-};
+ catch(e){msg("sharemsg",err(e));}
+});
 
 $("startScan").onclick=async()=>{
  try{
@@ -463,60 +515,46 @@ $("startScan").onclick=async()=>{
    throw new Error("QR-Scanner-Bibliothek konnte nicht geladen werden.");
   }
 
-  if(scanner){
-   try{await scanner.stop();}
-   catch{}
-   scanner=null;
-  }
+  await stopScanner();
+  clear("staffmsg");
 
-  scanner=new Html5Qrcode("reader");
+  const s=new Html5Qrcode("reader");
+  scanner=s;
+  let handled=false;
 
-  await scanner.start(
+  await s.start(
    {facingMode:"environment"},
-   {fps:10,qrbox:{width:230,height:230}},
+   {fps:10,qrbox:(w,h)=>{const q=Math.max(150,Math.min(230,Math.floor(Math.min(w,h)*.8)));return {width:q,height:q};}},
    async text=>{
-    $("token").value=text;
-
-    try{await scanner.stop();}
-    catch{}
-    scanner=null;
-
-    $("reader").replaceChildren();
-    $("startScan").classList.remove("hidden");
-    $("stopScan").classList.add("hidden");
-
+    if(handled)return;
+    handled=true;
+    $("token").value=String(text).trim();
+    await stopScanner();
     msg("staffmsg","QR erkannt. اختر العملية: إضافة ختم أو صرف مكافأة.");
-   }
+   },
+   ()=>{}
   );
 
   $("startScan").classList.add("hidden");
   $("stopScan").classList.remove("hidden");
 
  }catch(e){
+  await stopScanner();
   msg("staffmsg","Kamera konnte nicht starten: "+err(e));
  }
 };
 
-$("stopScan").onclick=async()=>{
- if(scanner){
-  try{await scanner.stop();}
-  catch{}
-  scanner=null;
- }
+$("stopScan").onclick=stopScanner;
 
- $("reader").replaceChildren();
- $("startScan").classList.remove("hidden");
- $("stopScan").classList.add("hidden");
-};
-
-$("addStamp").onclick=async()=>{
+$("addStamp").onclick=()=>busy($("addStamp"),async()=>{
  clear("staffmsg");
 
  const token=$("token").value.trim();
  const invoice=$("invoice").value.trim();
- const amount=Number($("amount").value);
+ const rawAmount=$("amount").value.trim().replace(",",".");
+ const amount=Number(rawAmount);
 
- if(!token||!invoice||!Number.isFinite(amount)){
+ if(!token||!invoice||!rawAmount||!Number.isFinite(amount)){
   msg("staffmsg","QR-Code, Rechnungsnummer und Betrag ausfüllen.");
   return;
  }
@@ -526,25 +564,32 @@ $("addStamp").onclick=async()=>{
   return;
  }
 
- const {data,error}=await db.rpc("staff_add_loyalty_stamp",{
-  p_qr_token:token,
-  p_invoice_number:invoice,
-  p_invoice_amount:amount,
-  p_purchase_type:"in_person"
- });
+ let data,error;
+ try{
+  ({data,error}=await db.rpc("staff_add_loyalty_stamp",{
+   p_qr_token:token,
+   p_invoice_number:invoice,
+   p_invoice_amount:Math.round(amount*100)/100,
+   p_purchase_type:"in_person"
+  }));
+ }catch(e){error=e;}
 
  if(error){
   msg("staffmsg",err(error));
   return;
  }
 
- msg("staffmsg",`Stempel hinzugefügt: ${data.stamp_count} von ${data.stamps_required}. ${data.reward_ready?"Belohnung ist verfügbar!":""}`);
+ const r=Array.isArray(data)?data[0]:data;
+ const total=r?.stamps_required??6;
+ msg("staffmsg",r?.stamp_count!=null
+  ?`Stempel hinzugefügt: ${r.stamp_count} von ${total}. ${r.reward_ready?"Belohnung ist verfügbar!":""}`
+  :"Stempel hinzugefügt.");
 
  $("invoice").value="";
  $("amount").value="";
-};
+});
 
-$("redeem").onclick=async()=>{
+$("redeem").onclick=()=>busy($("redeem"),async()=>{
  clear("staffmsg");
 
  const token=$("token").value.trim();
@@ -559,38 +604,41 @@ $("redeem").onclick=async()=>{
  }
 
  try{
-  const {data,error}=await db.rpc("staff_redeem_loyalty_reward",{p_qr_token:token});
+  const {error}=await db.rpc("staff_redeem_loyalty_reward",{p_qr_token:token});
   if(error)throw error;
   msg("staffmsg","Belohnung erfasst. Karte auf 0 von 6 zurückgesetzt.");
   $("token").value="";
  }catch(e){msg("staffmsg",err(e));}
-};
+});
+
+function showRecovery(){
+ recovering=true;
+ show("auth");
+ $("recoveryBox").classList.remove("hidden");
+ msg("authmsg","Gib jetzt dein neues Passwort ein.");
+}
+
+db.auth.onAuthStateChange(event=>{
+ if(event==="SIGNED_OUT"){
+  card=null;
+  if(!recovering)show("auth");
+ }
+ if(event==="PASSWORD_RECOVERY")setTimeout(showRecovery,0);
+});
 
 (async()=>{
  try{
   const {data:{session},error}=await db.auth.getSession();
   if(error)throw error;
 
-  if(session)await load();
+  if(recovering||(IS_RECOVERY&&session))showRecovery();
+  else if(session)await load();
   else show("auth");
 
  }catch(e){
   show("auth");
   msg("authmsg",err(e));
  }
-
- db.auth.onAuthStateChange((event)=>{
-  if(event==="SIGNED_OUT"){
-   card=null;
-   show("auth");
-  }
-
-  if(event==="PASSWORD_RECOVERY"){
-   show("auth");
-   $("recoveryBox").classList.remove("hidden");
-   msg("authmsg","Gib jetzt dein neues Passwort ein.");
-  }
- });
 })();
 </script>
 </body>
