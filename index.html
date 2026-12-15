@@ -74,7 +74,7 @@ button:disabled{opacity:.55}
 .staffrow button{margin-bottom:0}
 hr{border:0;border-top:1px solid #59645b;margin:20px 0}
 #reader{width:100%;overflow:hidden;border-radius:12px}
-#reader video{border-radius:10px}
+#reader video{display:block;width:100%!important;max-width:100%;height:auto;object-fit:cover;border-radius:10px}
 footer{text-align:center;color:#92988f;font-size:11px;padding:20px 8px}button.secondary{background:#303a33} .card .top{letter-spacing:1.3px;font-weight:700} .card .reward{box-shadow:0 5px 18px #0003} @media(max-width:360px){body{padding:12px 10px}.panel,.card{padding:16px}.progress{gap:5px}}
 
 /* Design-Verbesserungen */
@@ -957,7 +957,8 @@ $("startScan").onclick=async()=>{
   scanner=s;
   let handled=false;
 
-  await s.start(
+  const kick=setInterval(iosVideoFix,400);
+  try{await s.start(
    {facingMode:"environment"},
    {fps:10,qrbox:(w,h)=>{const q=Math.max(150,Math.min(230,Math.floor(Math.min(w,h)*.8)));return {width:q,height:q};}},
    async text=>{
@@ -969,6 +970,8 @@ $("startScan").onclick=async()=>{
    },
    ()=>{}
   );
+  }finally{clearInterval(kick);}
+  iosVideoFix();
 
   $("startScan").classList.add("hidden");
   $("stopScan").classList.remove("hidden");
@@ -978,6 +981,14 @@ $("startScan").onclick=async()=>{
   msg("staffmsg","Kamera konnte nicht starten: "+err(e));
  }
 };
+
+// iOS Safari spielt Kamera-Videos nur inline und stumm zuverlässig ab – Attribute explizit setzen und Wiedergabe anstoßen.
+function iosVideoFix(){
+ const v=$("reader")?.querySelector("video");if(!v)return;
+ v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.setAttribute("muted","");v.setAttribute("autoplay","");
+ v.muted=true;v.playsInline=true;
+ if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{});}
+}
 
 $("stopScan").onclick=stopScanner;
 
