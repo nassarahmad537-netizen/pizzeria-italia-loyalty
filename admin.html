@@ -1,0 +1,434 @@
+
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101412">
+<title>Pizzeria Italia – Verwaltung</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#101412;--panel:#1c2720;--gold:#c5a765;--muted:#bfc7bf}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 14px;background:var(--bg);color:white;font-family:Arial,sans-serif}
+main{max-width:900px;margin:auto}
+header{text-align:center;padding:20px}
+header h1{font-family:Georgia,serif;color:#e4cc91}
+.panel{background:var(--panel);border:1px solid #78643c;border-radius:16px;padding:18px;margin:14px 0}
+h2{font-size:19px;color:#e4cc91}
+input,textarea,select,button{width:100%;padding:13px;margin:6px 0;border-radius:10px;font-size:15px}
+input,textarea,select{background:#101412;color:white;border:1px solid #59645b}
+button{border:0;background:linear-gradient(135deg,#dfc27e,#b89550);font-weight:bold;color:#172019;cursor:pointer}
+button.secondary{background:#303a33;color:white;border:1px solid #667166}
+button.danger{background:#713c35;color:white}
+.hidden{display:none!important}
+.tabs{display:flex;gap:7px;overflow-x:auto;margin:12px 0}
+.tabs button{min-width:max-content;width:auto;padding:11px 15px}
+.tabs button.active{background:#dfc27e;color:#172019}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:#101814;border:1px solid #59645b;border-radius:12px;padding:14px;font-size:13px}
+.stat b{display:block;color:#e4cc91;font-size:25px;margin-top:8px}
+.item{background:#121a15;border:1px solid #465348;border-radius:12px;padding:13px;margin:9px 0;overflow-wrap:anywhere}
+.item small{display:block;color:var(--muted);margin-top:5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.status{background:#26342b;padding:12px;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #465348}
+th{color:#e4cc91}
+@media(max-width:500px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Pizzeria Italia</h1>
+<div>MANAGEMENT · AUGUSTFEHN</div>
+</header>
+
+<section id="loginBox" class="panel">
+<h2>Manager Login</h2>
+<input id="email" type="email" placeholder="Manager E-Mail">
+<input id="password" type="password" placeholder="Passwort">
+<button id="loginBtn">Anmelden</button>
+<div id="loginMsg" class="status hidden"></div>
+</section>
+
+<section id="app" class="hidden">
+<div class="panel">
+<div id="userInfo"></div>
+<button id="logoutBtn" class="secondary">Abmelden</button>
+</div>
+
+<nav class="tabs">
+<button data-tab="dashboard" class="active">Übersicht</button>
+<button data-tab="customers">Kunden</button>
+<button data-tab="offers">Angebote</button>
+<button data-tab="team">Team</button>
+</nav>
+
+<section id="dashboard" class="page">
+<div class="panel">
+<h2>Statistik</h2>
+<div id="stats" class="stats"></div>
+</div>
+</section>
+
+<section id="customers" class="page hidden">
+<div class="panel">
+<h2>Kundenverwaltung</h2>
+<input id="search" placeholder="Name oder E-Mail suchen">
+<select id="filter">
+<option value="all">Alle Kunden</option>
+<option value="active">Aktiv (30 Tage)</option>
+<option value="inactive">30+ Tage inaktiv</option>
+<option value="close">4–5 Stempel</option>
+<option value="ready">Belohnung bereit</option>
+</select>
+<div id="customerList"></div>
+</div>
+<div id="customerDetail" class="panel hidden"></div>
+</section>
+
+<section id="offers" class="page hidden">
+<div class="panel">
+<h2>Angebot erstellen / bearbeiten</h2>
+<input id="offerTitle" maxlength="120" placeholder="Titel">
+<textarea id="offerDescription" rows="4" placeholder="Beschreibung"></textarea>
+<div class="row">
+<div><label>Startdatum</label><input id="offerStart" type="date"></div>
+<div><label>Enddatum</label><input id="offerEnd" type="date"></div>
+</div>
+<label><input id="offerActive" type="checkbox" checked style="width:auto"> Aktiv</label>
+<input id="offerImage" type="file" accept="image/jpeg,image/png,image/webp">
+<button id="saveOffer">Angebot speichern</button>
+<button id="cancelOffer" class="secondary hidden">Abbrechen</button>
+<div id="offerMsg" class="status hidden"></div>
+</div>
+<div class="panel">
+<h2>Vorhandene Angebote</h2>
+<div id="offerList"></div>
+</div>
+</section>
+
+<section id="team" class="page hidden">
+<div class="panel">
+<h2>Mitarbeiter verwalten</h2>
+<input id="staffEmail" type="email" placeholder="E-Mail des Mitarbeiters">
+<button id="addStaff">Mitarbeiter aktivieren</button>
+<div id="staffList"></div>
+</div>
+</section>
+
+<div id="message" class="status hidden"></div>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const SUPABASE_URL="https://mebwfbcreoaavwfeqhmg.supabase.co";
+const SUPABASE_KEY="sb_publishable_dtahj85y1-jDsgAtLTOW9Q_2kAZcpeO";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $=id=>document.getElementById(id);
+let customers=[];
+let offers=[];
+let staff=[];
+let editingOffer=null;
+let manager=false;
+
+function showMessage(id,text){
+ $(id).textContent=text;
+ $(id).classList.remove("hidden");
+}
+function hideMessage(id){
+ $(id).classList.add("hidden");
+}
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function date(v){
+ if(!v)return "–";
+ const d=new Date(v);
+ return isNaN(d)?"–":d.toLocaleDateString("de-DE");
+}
+function days(v){
+ return v?Math.floor((Date.now()-new Date(v))/86400000):99999;
+}
+async function rpc(name,args={}){
+ const {data,error}=await db.rpc(name,args);
+ if(error)throw error;
+ return data;
+}
+
+async function start(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){
+  $("loginBox").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  return;
+ }
+
+ try{
+  const d=await rpc("get_my_loyalty_dashboard");
+  if(!d?.is_staff||!d?.is_manager){
+   await db.auth.signOut();
+   showMessage("loginMsg","Kein Managerzugriff.");
+   return;
+  }
+  manager=true;
+  $("loginBox").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("userInfo").textContent="Angemeldet: "+user.email+" · Manager";
+  await refresh();
+ }catch(e){
+  showMessage("loginMsg",e.message);
+ }
+}
+
+$("loginBtn").onclick=async()=>{
+ hideMessage("loginMsg");
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ if(!email||!password){
+  showMessage("loginMsg","E-Mail und Passwort eingeben.");
+  return;
+ }
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){
+  showMessage("loginMsg",error.message);
+  return;
+ }
+ await start();
+};
+
+$("logoutBtn").onclick=async()=>{
+ await db.auth.signOut();
+ location.reload();
+};
+
+async function refresh(){
+ await loadStats();
+ await loadCustomers();
+ await loadOffers();
+ await loadTeam();
+}
+
+async function loadStats(){
+ const d=await rpc("get_my_loyalty_dashboard");
+ const s=d.stats||{};
+ const values=[
+  ["Kunden",s.customers],
+  ["Stempel",s.stamps],
+  ["Belohnungen",s.rewards],
+  ["Rechnungen",s.invoices]
+ ];
+ $("stats").innerHTML=values.map(([k,v])=>
+  `<div class="stat">${k}<b>${Number(v)||0}</b></div>`
+ ).join("");
+}
+
+async function loadCustomers(){
+ customers=await rpc("manager_list_customers")||[];
+ renderCustomers();
+}
+
+function renderCustomers(){
+ const q=$("search").value.trim().toLowerCase();
+ const f=$("filter").value;
+ const list=customers.filter(c=>{
+  const match=(c.name||"").toLowerCase().includes(q)||
+   (c.email||"").toLowerCase().includes(q);
+  if(!match)return false;
+  const inactive=days(c.last_visit)>30;
+  if(f==="active")return !inactive;
+  if(f==="inactive")return inactive;
+  if(f==="close")return c.stamp_count>=4&&c.stamp_count<6;
+  if(f==="ready")return c.stamp_count>=6;
+  return true;
+ });
+ $("customerList").innerHTML=list.map(c=>`
+  <button class="item" data-customer="${esc(c.customer_id)}" style="text-align:left;background:#121a15;color:white">
+   <b>${esc(c.name||"Ohne Namen")}</b>
+   <small>${esc(c.email||"")}</small>
+   <small>Stempel: ${Number(c.stamp_count)||0} / 6 · Besuche: ${Number(c.visits)||0}</small>
+   <small>Letzter Besuch: ${date(c.last_visit)}</small>
+  </button>
+ `).join("")||'<p class="status">Keine Kunden gefunden.</p>';
+}
+
+$("search").oninput=renderCustomers;
+$("filter").onchange=renderCustomers;
+
+$("customerList").onclick=async e=>{
+ const b=e.target.closest("[data-customer]");
+ if(!b)return;
+ const id=b.dataset.customer;
+ try{
+  const c=await rpc("manager_get_customer",{p_customer_id:id});
+  const h=c.history||[];
+  $("customerDetail").classList.remove("hidden");
+  $("customerDetail").innerHTML=`
+   <h2>${esc(c.name||"Kunde")}</h2>
+   <p>${esc(c.email||"")}</p>
+   <div class="stats">
+    <div class="stat">Stempel<b>${c.stamp_count||0} / 6</b></div>
+    <div class="stat">Besuche<b>${c.visits||0}</b></div>
+   </div>
+   <p>Registriert: ${date(c.registered_at)}</p>
+   <p>Geburtstag: ${date(c.birthday)}</p>
+   <p>Werbeeinwilligung: ${c.marketing_consent?"Ja":"Nein"}</p>
+   <h2>Verlauf</h2>
+   ${h.map(x=>`<div class="item">${esc(x.type||x.src||"Eintrag")}<small>${date(x.at)} · ${esc(x.invoice||"")} · ${esc(x.amount??"")}</small></div>`).join("")||"Kein Verlauf vorhanden."}
+   <button id="closeDetail" class="secondary">Schließen</button>
+  `;
+  $("closeDetail").onclick=()=>$("customerDetail").classList.add("hidden");
+ }catch(e){showMessage("message",e.message);}
+};
+
+async function loadOffers(){
+ offers=await rpc("manager_list_promotions")||[];
+ $("offerList").innerHTML=offers.map(p=>`
+  <div class="item">
+   <b>${esc(p.title)}</b>
+   <small>${date(p.starts_on)} – ${date(p.ends_on)}</small>
+   <small>Status: ${p.active?"Aktiv":"Inaktiv"}</small>
+   <button data-edit="${p.id}" class="secondary">Bearbeiten</button>
+   <button data-toggle="${p.id}" class="secondary">${p.active?"Deaktivieren":"Aktivieren"}</button>
+   <button data-delete="${p.id}" class="danger">Löschen</button>
+  </div>
+ `).join("")||"Keine Angebote vorhanden.";
+}
+
+function resetOffer(){
+ editingOffer=null;
+ $("offerTitle").value="";
+ $("offerDescription").value="";
+ $("offerStart").value="";
+ $("offerEnd").value="";
+ $("offerActive").checked=true;
+ $("offerImage").value="";
+ $("saveOffer").textContent="Angebot speichern";
+ $("cancelOffer").classList.add("hidden");
+}
+$("cancelOffer").onclick=resetOffer;
+
+$("saveOffer").onclick=async()=>{
+ hideMessage("offerMsg");
+ const title=$("offerTitle").value.trim();
+ if(!title){
+  showMessage("offerMsg","Bitte Titel eingeben.");
+  return;
+ }
+ const start=$("offerStart").value;
+ const end=$("offerEnd").value;
+ if(start&&end&&end<start){
+  showMessage("offerMsg","Das Enddatum liegt vor dem Startdatum.");
+  return;
+ }
+ try{
+  let imagePath=editingOffer?.image_path||null;
+  const file=$("offerImage").files[0];
+  if(file){
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024)
+    throw new Error("Nur JPG, PNG oder WebP bis 8 MB erlaubt.");
+   const path="promo-"+Date.now()+".jpg";
+   const {error}=await db.storage.from("promotion-images").upload(path,file,{upsert:false});
+   if(error)throw error;
+   imagePath=path;
+  }
+  await rpc("manager_save_promotion",{
+   p_id:editingOffer?.id||null,
+   p_title:title,
+   p_description:$("offerDescription").value.trim()||null,
+   p_image_path:imagePath,
+   p_starts_on:start||null,
+   p_ends_on:end||null,
+   p_active:$("offerActive").checked
+  });
+  resetOffer();
+  showMessage("offerMsg","Angebot gespeichert.");
+  await loadOffers();
+ }catch(e){showMessage("offerMsg",e.message);}
+};
+
+$("offerList").onclick=async e=>{
+ const b=e.target.closest("button");
+ if(!b)return;
+ const p=offers.find(x=>x.id===(b.dataset.edit||b.dataset.toggle||b.dataset.delete));
+ if(!p)return;
+ try{
+  if(b.dataset.edit){
+   editingOffer=p;
+   $("offerTitle").value=p.title||"";
+   $("offerDescription").value=p.description||"";
+   $("offerStart").value=p.starts_on||"";
+   $("offerEnd").value=p.ends_on||"";
+   $("offerActive").checked=!!p.active;
+   $("saveOffer").textContent="Änderungen speichern";
+   $("cancelOffer").classList.remove("hidden");
+  }else if(b.dataset.toggle){
+   await rpc("manager_save_promotion",{
+    p_id:p.id,p_title:p.title,p_description:p.description||null,
+    p_image_path:p.image_path||null,p_starts_on:p.starts_on||null,
+    p_ends_on:p.ends_on||null,p_active:!p.active
+   });
+   await loadOffers();
+  }else if(b.dataset.delete&&confirm("Angebot wirklich löschen?")){
+   await rpc("manager_delete_promotion",{p_id:p.id});
+   await loadOffers();
+  }
+ }catch(e){showMessage("message",e.message);}
+};
+
+async function loadTeam(){
+ const d=await rpc("get_my_loyalty_dashboard");
+ staff=d.staff||[];
+ $("staffList").innerHTML=staff.map(s=>`
+  <div class="item">
+   <b>${esc(s.full_name||s.email||s.user_id)}</b>
+   <small>${s.active?"Aktiv":"Inaktiv"}</small>
+   <button data-staff-email="${esc(s.email||"")}" data-active="${!s.active}" class="secondary">
+    ${s.active?"Deaktivieren":"Aktivieren"}
+   </button>
+  </div>
+ `).join("")||"Noch keine Mitarbeiter.";
+}
+
+$("addStaff").onclick=async()=>{
+ const email=$("staffEmail").value.trim().toLowerCase();
+ if(!email)return;
+ try{
+  await rpc("admin_manage_staff",{p_email:email,p_active:true});
+  $("staffEmail").value="";
+  await loadTeam();
+  showMessage("message","Mitarbeiter aktiviert.");
+ }catch(e){showMessage("message",e.message);}
+};
+
+$("staffList").onclick=async e=>{
+ const b=e.target.closest("[data-staff-email]");
+ if(!b)return;
+ try{
+  await rpc("admin_manage_staff",{
+   p_email:b.dataset.staffEmail,
+   p_active:b.dataset.active==="true"
+  });
+  await loadTeam();
+ }catch(e){showMessage("message",e.message);}
+};
+
+document.querySelectorAll(".tabs button").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+  $(b.dataset.tab).classList.remove("hidden");
+ };
+});
+
+start();
+</script>
+</body>
+</html>
