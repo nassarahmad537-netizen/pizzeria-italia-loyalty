@@ -158,6 +158,62 @@ details.hist summary{cursor:pointer;color:#e4cc91;font-weight:bold;padding:8px 0
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{width:auto;flex:none;min-height:40px;margin:0;padding:8px 13px;font-size:13px;background:#202a23;color:#e8e2cf;border:1px solid #465348;border-radius:20px}
 .tabs button.on{background:linear-gradient(135deg,#dfc27e,#b89550);color:#172019;border-color:transparent}
+
+/* Treuekarte: horizontales Premium-Design (nur Kundenkarte) */
+.lcard-wrap{container-type:inline-size;margin-bottom:16px}
+.lcard{--g1:#e9cf8a;--g2:#b8913f;position:relative;overflow:hidden;isolation:isolate;padding:4.2cqw 3.6cqw 3.6cqw;border-radius:4.4cqw;border:max(1.5px,.32cqw) solid #d4b46a;background:radial-gradient(120% 90% at 30% 0%,#1d4a2f 0%,#0f2e1c 45%,#0a2014 100%);box-shadow:0 0 0 1px #6b5424,0 18px 44px #000a,inset 0 0 6cqw #0006;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.lcard::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 15% 100%,#c5a7651a,transparent 70%)}
+.lc-flag{position:absolute;z-index:0;left:33%;top:-.6cqw;width:48%;height:8cqw;filter:drop-shadow(0 .4cqw .6cqw #0007)}
+.lc-photo{position:absolute;z-index:-1;right:0;top:0;width:36%;height:44%;background:url(/img/card-oven.jpg) right top/cover no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 45%),linear-gradient(#000 62%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 45%),linear-gradient(#000 62%,transparent);mask-composite:intersect}
+.lc-basil{position:absolute;z-index:2;right:0;bottom:0;width:15%;height:12cqw;background:url(/img/card-basil.jpg) right bottom/cover no-repeat;-webkit-mask:radial-gradient(120% 120% at 100% 100%,#000 55%,transparent 75%);mask:radial-gradient(120% 120% at 100% 100%,#000 55%,transparent 75%);pointer-events:none}
+.lc-head{position:relative;z-index:1;display:flex;align-items:center;gap:3cqw;min-height:17cqw;margin-bottom:2.6cqw}
+.lc-brand{display:flex;align-items:center;gap:.8cqw;color:#d8b45c}
+.lc-laurel{width:4.6cqw;height:12cqw;flex:none;filter:drop-shadow(0 .2cqw .3cqw #0008)}
+.lc-laurel.r{transform:scaleX(-1)}
+.lc-name{display:flex;flex-direction:column;align-items:center;line-height:1}
+.lc-hat{width:9cqw;height:5.4cqw;margin-bottom:-.6cqw}
+.lc-name strong{font:italic 700 6.1cqw/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.1cqw;white-space:nowrap;background:linear-gradient(180deg,#fff 20%,#e2d3b0 60%,#b9a37a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .25cqw .25cqw #000a)}
+.lc-city{display:flex;align-items:center;gap:1.3cqw;margin-top:1.1cqw;font-size:max(7px,1.75cqw);letter-spacing:.42em;color:#f1ead8}
+.lc-city i{display:block;width:7cqw;height:.42cqw;background:#1f8a45}
+.lc-city i:last-child{background:#c8302c}
+.lc-title{font-size:max(8px,2.3cqw);line-height:1.6;letter-spacing:.32em;color:#e9cf8a;text-shadow:0 .2cqw .4cqw #000a}
+.lc-star{display:flex;align-items:center;gap:1cqw;font-size:max(8px,1.9cqw);letter-spacing:0;margin-top:.6cqw}
+.lc-star i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#d4b46a)}
+.lc-star i:last-child{background:linear-gradient(90deg,#d4b46a,transparent)}
+.lc-panel{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 27cqw;grid-template-areas:"main side" "reward side";column-gap:4cqw;padding:2.4cqw 2.4cqw 0;border-radius:3cqw;border:1px solid #c5a76555;background:linear-gradient(180deg,#0b2a18e6,#08200fe6);box-shadow:inset 0 1px 0 #ffffff12}
+.lc-main{grid-area:main;min-width:0}
+.lc-side{grid-area:side;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqw;padding:0 0 2.4cqw;position:relative}
+.lc-side::before{content:"";position:absolute;left:-2cqw;top:2cqw;bottom:8cqw;width:1px;background:linear-gradient(transparent,#c5a765aa,transparent)}
+.lc-member{display:flex;align-items:center;gap:2.4cqw;padding:0 0 2.2cqw;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,#c5a765cc 20%,#c5a765cc 80%,transparent) 1}
+.lc-member .avatar{width:7.6cqw;height:7.6cqw;min-width:30px;min-height:30px;border-width:max(1.5px,.35cqw);border-color:#d4b46a;background-color:#0f2e1c;font-size:max(11px,2.8cqw);color:#e9cf8a}
+.lc-member .avatar:not([style*="url"]){font-size:0;background:#0f2e1c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8.5' r='4.2' fill='%23e2c06e'/%3E%3Cpath d='M3.8 21c.9-4.6 4.2-7 8.2-7s7.3 2.4 8.2 7z' fill='%23e2c06e'/%3E%3C/svg%3E") center 62%/68% no-repeat}
+.lc-member>div{min-width:0}
+.lc-member b{display:block;font:700 max(13px,3.7cqw)/1.15 Arial,Helvetica,sans-serif;color:#fff;overflow-wrap:anywhere;text-shadow:0 .2cqw .3cqw #0009}
+.lc-no{display:block;margin-top:.5cqw;font-size:max(9.5px,2.45cqw);color:#f1ead8}
+.lc-no em{display:inline-block;white-space:nowrap}
+.lc-no em{font-style:normal;font-weight:700;color:#e9cf8a;letter-spacing:.03em}
+.lc-since{display:block;font-size:max(9px,1.7cqw);color:#c5c9c4;margin-top:.3cqw}
+.lc-since:empty{display:none}
+.lcard .progress{gap:1.6cqw;margin:2.6cqw 0 1.6cqw}
+.lcard .stamp{border:max(1.5px,.38cqw) solid #d4b46a;background:radial-gradient(circle at 50% 40%,#173d25,#0b2414 70%);color:#5f8f4e;font-size:max(13px,4.2cqw);line-height:1;box-shadow:0 .3cqw .8cqw #0008,inset 0 0 1.2cqw #0007}
+.lcard .stamp.done{background:radial-gradient(circle at 40% 30%,#f6e3a8,#d4b05c 55%,#a8822f);color:#1b2a1d;border-color:#f3dc9c;box-shadow:0 0 1.8cqw #e9cf8a66,0 .3cqw .8cqw #0008}
+.lcard .count{margin:0 0 2.4cqw;font-size:max(11px,2.55cqw);color:#f4efe2}
+.lc-reward{grid-area:reward;position:relative;display:flex;align-items:center;gap:2.4cqw;margin:0 -.6cqw 2.4cqw -1.2cqw;padding:1.7cqw 5.4cqw 1.7cqw 2.6cqw;border-radius:2cqw;overflow:hidden;text-align:left;line-height:1.2;color:#2a1d08;background:linear-gradient(180deg,#f6e2a2,#e2c06e 50%,#c99f45);box-shadow:0 .6cqw 1.6cqw #0009,inset 0 1px 0 #fff8}
+.lc-reward::after{content:"";position:absolute;right:0;top:0;bottom:0;width:5cqw;background:linear-gradient(115deg,transparent 42%,#c8302c 43% 62%,#1f8a45 63% 70%,transparent 71%);pointer-events:none}
+.lc-reward svg{width:6.4cqw;height:6.4cqw;min-width:22px;min-height:22px;flex:none}
+.lc-reward b{display:block;font-size:max(11px,3.3cqw);letter-spacing:.02em;color:#2a1d08;white-space:nowrap}
+.lc-reward span{display:block;font-weight:700;font-size:max(8px,2.15cqw);margin-top:.4cqw;text-wrap:balance}
+.lc-reward div{min-width:0}
+.lc-reward.ready{animation:lcglow 1.8s ease-in-out infinite alternate}
+@keyframes lcglow{to{box-shadow:0 0 3cqw #f3dc9caa,0 .6cqw 1.6cqw #0009,inset 0 1px 0 #fff8}}
+.lcard #qr{width:100%;min-height:0;aspect-ratio:1;margin:0;padding:1.6cqw;border-radius:2.2cqw;background:#fff;box-shadow:0 .5cqw 1.6cqw #0008;display:grid;place-items:center;color:#172019;font-size:max(10px,2cqw);font-weight:400;text-align:center;cursor:zoom-in;border:0}
+.lcard #qr img,.lcard #qr canvas{width:100%!important;height:auto!important;image-rendering:pixelated}
+.lc-qrnote{display:flex;align-items:center;gap:1.6cqw;font-size:max(8.5px,2.05cqw);line-height:1.25;color:#f1ead8}
+.lc-qrnote svg{width:4.6cqw;height:4.6cqw;min-width:16px;min-height:16px;flex:none;color:#d4b46a}
+.lc-zoom{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:24px;background:#000c;cursor:zoom-out}
+.lc-zoombox{width:min(86vw,360px);padding:18px;border-radius:20px;background:#fff;border:3px solid #d4b46a;text-align:center;color:#172019;font-size:13px}
+.lc-zoombox img,.lc-zoombox canvas{display:block;width:100%;height:auto;image-rendering:pixelated;margin-bottom:10px}
+@media(max-width:420px){.lc-title{letter-spacing:.2em}.lc-panel{grid-template-columns:minmax(0,1fr) 28cqw;column-gap:3cqw}}
 .tabhide{display:none!important}
 .crow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#121a15;color:#fff;border:1px solid #465348;border-radius:12px;padding:10px 12px;margin:7px 0;font-weight:normal;min-height:0}
 .crow .ci{flex:1;min-width:0}
@@ -226,16 +282,42 @@ a.btn.secondary{background:#303a33;color:#fff;border:1px solid #667166}
 </section>
 
 <section id="customerView" class="hidden">
-<div class="card">
-<div class="top"><span>ITALIA REWARDS</span><span>DIGITALE KARTE</span></div>
-<div class="cardhead"><span class="avatar" id="cardAvatar" aria-hidden="true"></span><div><b id="cardName">Deine persönliche Treuekarte</b><span id="cardSince" class="small"></span></div></div>
+<div class="lcard-wrap">
+<div class="lcard" id="loyaltyCard">
+<svg class="lc-flag" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C90 2 170 0 250 14S360 30 400 6V18C360 42 320 34 250 26S90 16 0 46Z" fill="#1f8a45"/><path d="M0 46C90 16 170 14 250 26S360 42 400 18V30C360 54 320 46 250 38S90 30 0 58Z" fill="#f4f1ea"/><path d="M60 40C130 26 190 28 250 38S360 54 400 30V42C360 66 320 58 250 50S130 40 60 52Z" fill="#c8302c"/></svg>
+<div class="lc-photo" aria-hidden="true"></div>
+<div class="lc-basil" aria-hidden="true"></div>
+<div class="lc-head">
+<div class="lc-brand">
+<svg class="lc-laurel" viewBox="0 0 30 80" aria-hidden="true"><path d="M24 78C8 62 6 36 18 4" fill="none" stroke="currentColor" stroke-width="2"/><g id="lcLaurel" fill="currentColor"><ellipse cx="10" cy="64" rx="6" ry="2.6" transform="rotate(-40 10 64)"/><ellipse cx="7" cy="52" rx="6" ry="2.6" transform="rotate(-60 7 52)"/><ellipse cx="7" cy="40" rx="6" ry="2.6" transform="rotate(-75 7 40)"/><ellipse cx="9" cy="28" rx="6" ry="2.6" transform="rotate(-90 9 28)"/><ellipse cx="13" cy="17" rx="5.5" ry="2.4" transform="rotate(-105 13 17)"/><ellipse cx="21" cy="66" rx="6" ry="2.6" transform="rotate(40 21 66)"/><ellipse cx="17" cy="53" rx="6" ry="2.6" transform="rotate(25 17 53)"/><ellipse cx="16" cy="41" rx="6" ry="2.6" transform="rotate(10 16 41)"/><ellipse cx="17" cy="29" rx="6" ry="2.6" transform="rotate(0 17 29)"/><ellipse cx="20" cy="18" rx="5" ry="2.3" transform="rotate(-15 20 18)"/></g></svg>
+<div class="lc-name">
+<svg class="lc-hat" viewBox="0 0 64 40" aria-hidden="true"><path d="M18 34V26C8 26 4 18 8 12S20 6 24 9C26 3 38 1 42 8C48 4 58 8 57 16S50 26 46 26V34Z" fill="none" stroke="#f4ecd8" stroke-width="2.6" stroke-linejoin="round"/><path d="M18 30H46" stroke="#f4ecd8" stroke-width="2.2"/></svg>
+<strong>Pizzeria Italia</strong>
+<span class="lc-city"><i></i>AUGUSTFEHN<i></i></span>
+</div>
+<svg class="lc-laurel r" viewBox="0 0 30 80" aria-hidden="true"><path d="M24 78C8 62 6 36 18 4" fill="none" stroke="currentColor" stroke-width="2"/><use href="#lcLaurel"/></svg>
+</div>
+<div class="lc-title">LOYALTY<br>TREUEKARTE<span class="lc-star"><i></i>★<i></i></span></div>
+</div>
+<div class="lc-panel">
+<div class="lc-main">
+<div class="lc-member">
+<span class="avatar" id="cardAvatar" aria-hidden="true"></span>
+<div><b id="cardName">Deine persönliche Treuekarte</b><span class="lc-no">Mitgliedsnummer: <em id="cardNumber">–</em></span><span id="cardSince" class="lc-since"></span></div>
+</div>
 <div class="progress" id="progress"></div>
 <div class="count" id="count">0 von 6 Stempeln</div>
-<div class="reward">DEINE BELOHNUNG<br>1 Pizza nach Wahl + 1 Softdrink GRATIS</div>
-<div id="qr"></div>
-<div class="note">Dein persönlicher QR-Code</div>
-<div id="previewNote" class="preview hidden">Vorschau: Für dieses Mitarbeiterkonto gibt es keine eigene Kundenkarte.</div>
 </div>
+<div class="lc-side">
+<button type="button" id="qr" class="lc-qr" aria-label="QR-Code vergrößern"></button>
+<div class="lc-qrnote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3H8M16 3H21V8M21 16V21H16M8 21H3V16" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span>Dein persönlicher QR-Code</span></div>
+</div>
+<div class="reward lc-reward" id="cardReward"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#3a2a12"><rect x="6" y="18" width="36" height="9" rx="1.5"/><rect x="9" y="29" width="30" height="16" rx="1.5"/></g><g fill="#e9cf8a"><rect x="22" y="18" width="4" height="27"/></g><path d="M24 17C18 6 9 9 12 14S22 17 24 17ZM24 17C30 6 39 9 36 14S26 17 24 17Z" fill="none" stroke="#3a2a12" stroke-width="3.2"/></svg><div><b>DEINE BELOHNUNG</b><span>1 Pizza nach Wahl + 1 Softdrink GRATIS</span></div></div>
+</div>
+</div>
+</div>
+<div id="previewNote" class="preview hidden">Vorschau: Für dieses Mitarbeiterkonto gibt es keine eigene Kundenkarte.</div>
+<div id="qrZoom" class="lc-zoom hidden" role="dialog" aria-label="QR-Code"><div class="lc-zoombox"><div id="qrZoomImg"></div><span>Zum Scannen an der Kasse vorzeigen · Tippen zum Schließen</span></div></div>
 
 <div class="panel">
 <h2>So funktioniert's</h2>
@@ -609,13 +691,17 @@ async function load(){
   $("progress").appendChild(el);
  }
 
+ $("cardNumber").textContent=memberNo(card);
+ $("cardReward").classList.toggle("ready",count>=6);
+
  $("qr").replaceChildren();
+ $("qr").disabled=!card?.qr_token;
  if(!window.QRCode||!card?.qr_token){
   $("qr").textContent=card?"QR-Code nicht verfügbar":"Kein QR-Code (Vorschau)";
  }else new QRCode($("qr"),{
   text:String(card.qr_token),
-  width:130,
-  height:130,
+  width:240,
+  height:240,
   correctLevel:QRCode.CorrectLevel.M
  });
 
@@ -623,6 +709,23 @@ async function load(){
  show("customerView");
  crmCustomer();
 }
+
+// Mitgliedsnummer: fest aus der eindeutigen Karten-ID (loyalty_cards.id) abgeleitet –
+// bleibt für das Konto immer gleich, ohne Änderung an der Datenbank.
+function memberNo(c){
+ const hex=String(c?.id||"").replace(/[^0-9a-f]/gi,"").toUpperCase();
+ return hex.length>=8?"PI-"+hex.slice(0,8):"–";
+}
+
+$("qr").onclick=()=>{
+ const src=$("qr").querySelector("img[src^='data:']")?.src||$("qr").querySelector("canvas")?.toDataURL();
+ if(!src)return;
+ const img=new Image();img.src=src;img.alt="QR-Code";
+ $("qrZoomImg").replaceChildren(img);
+ $("qrZoom").classList.remove("hidden");
+};
+$("qrZoom").onclick=()=>$("qrZoom").classList.add("hidden");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("qrZoom").classList.add("hidden");});
 
 function renderStaff(list){
  $("staffList").replaceChildren();
@@ -806,6 +909,7 @@ $("shareCard").onclick=async()=>{
 };
 
 async function logout(){
+ $("qrZoom").classList.add("hidden");
  await stopScanner();
  try{await db.auth.signOut();}catch{}
  card=null;
