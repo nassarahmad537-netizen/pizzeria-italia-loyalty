@@ -1,8 +1,8 @@
 /* Pizzeria Italia Loyalty – minimaler Service Worker.
    Speichert nur die App-Hülle (Seite, Logo, Icons) für den Start vom Home-Bildschirm.
    Anfragen an Supabase und andere Server werden nie zwischengespeichert. */
-const CACHE="pi-loyalty-v1";
-const SHELL=["/","/logo.svg","/logo.png","/manifest.webmanifest","/icons/icon-192.png","/icons/apple-touch-icon.png"];
+const CACHE="pi-loyalty-v2";
+const SHELL=["/","/logo.svg","/logo.png","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/apple-touch-icon.png"];
 
 self.addEventListener("install",e=>{
  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -28,4 +28,13 @@ self.addEventListener("fetch",e=>{
  if(SHELL.includes(url.pathname)){
   e.respondWith(fetch(r).catch(()=>caches.match(url.pathname)));
  }
+});
+
+// Klick auf eine (lokal angezeigte) Benachrichtigung öffnet die App
+self.addEventListener("notificationclick",e=>{
+ e.notification.close();
+ e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+  const c=list.find(w=>new URL(w.url).origin===location.origin);
+  return c?c.focus():self.clients.openWindow("/");
+ }));
 });
