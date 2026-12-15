@@ -20,7 +20,8 @@ self.addEventListener("fetch",e=>{
  if(r.mode==="navigate"){
   // Immer zuerst aktuelle Seite laden, nur offline auf die gespeicherte Version zurückfallen.
   e.respondWith(fetch(r).then(res=>{
-   if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put("/",copy));}
+   // Nur die Startseite (Treuekarte) als Offline-Hülle speichern – nie /admin o. Ä.
+   if(res.ok&&url.pathname==="/"){const copy=res.clone();caches.open(CACHE).then(c=>c.put("/",copy));}
    return res;
   }).catch(()=>caches.match("/")));
   return;

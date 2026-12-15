@@ -45,3 +45,18 @@ Die Datei kann gefahrlos erneut ausgeführt werden.
 Die neuen Objekte können ohne Auswirkung auf die bestehenden Daten entfernt werden:
 `drop trigger crm_card_notify on public.loyalty_cards;` und danach die drei neuen Tabellen
 sowie die Funktionen mit Präfix `crm_`, `manager_` und die oben genannten Kundenfunktionen.
+
+---
+
+# Migration: Verwaltungs-Erweiterung (`migration-admin.sql`)
+
+Für das Management-Dashboard (`/admin`). **Bereits am 15.12.2026 im Live-Projekt angewendet**
+(Name `admin_dashboard_readonly_reports`) – nur bei einem neuen Projekt erneut ausführen.
+
+- Zwei neue, **nur lesende** Funktionen: `manager_activity(p_from, p_to, p_limit)` (Stempel,
+  Einlösungen, erreichte Belohnungen eines Zeitraums – für Aktivitäten, Berichte, CSV-Export) und
+  `manager_notification_stats(p_from, p_to)` (gesendete/gelesene In-App-Nachrichten je Angebot).
+- Beide prüfen die Managerrolle über das bestehende `crm_require_manager()`; für `anon` gesperrt.
+- Keine Tabellen, Spalten, Policies, Trigger, Buckets oder Daten werden geändert.
+- Rückgängig: `drop function public.manager_activity(timestamptz, timestamptz, integer);` und
+  `drop function public.manager_notification_stats(timestamptz, timestamptz);`
