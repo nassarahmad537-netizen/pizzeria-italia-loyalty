@@ -17,7 +17,8 @@
 
 | Datei | Zweck |
 |---|---|
-| pizzeria-italia-augustfehn-1.0.0.apk | signierte Release-APK |
+| pizzeria-italia-augustfehn-1.0.0-apkpure.apk | **bei APKPure hochladen**: gleicher Inhalt und gleicher Signaturschlüssel, Signaturformat v1 + v2 (auch für ältere Prüfwerkzeuge lesbar) |
+| pizzeria-italia-augustfehn-1.0.0.apk | ursprüngliche Release-APK, Signaturformat v1 + v2 + v3 |
 | app-icon-512.png | App-Icon, 512 × 512 |
 | feature-grafik-1024x500.png | Feature-Grafik, 1024 × 500 |
 | screenshots/1 bis 5 | Screenshots, je 1080 × 1920 (Demodaten) |
