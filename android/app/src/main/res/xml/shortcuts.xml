@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="datenschutz"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/privacy_label"
+        android:shortcutLongLabel="@string/privacy_long_label">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="de.pizzeriaitalia.treuekarte"
+            android:targetClass="com.google.androidbrowserhelper.trusted.ShortcutTrampolineActivity"
+            android:data="https://pizzeria-italia-treue.de/datenschutz" />
+    </shortcut>
+</shortcuts>

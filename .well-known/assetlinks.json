@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "de.pizzeriaitalia.treuekarte",
+      "sha256_cert_fingerprints": [
+        "FA:D4:C2:70:2E:69:5F:6B:08:E3:6F:3E:FC:1C:F0:14:38:C8:49:2B:59:4C:5C:99:57:CF:DB:11:BB:20:66:C8"
+      ]
+    }
+  }
+]
