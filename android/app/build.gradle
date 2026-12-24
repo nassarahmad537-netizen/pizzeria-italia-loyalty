@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' }
+
+// Signierung nur über Umgebungsvariablen – Schlüssel und Passwort nie ins Repository.
+def ksFile = System.getenv('ANDROID_KEYSTORE_FILE')
+
+android {
+    namespace = 'de.pizzeriaitalia.treuekarte'
+    compileSdk = 36
+    buildToolsVersion = '36.0.0'
+
+    defaultConfig {
+        applicationId = 'de.pizzeriaitalia.treuekarte'
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = '1.0.0'
+    }
+    signingConfigs {
+        if (ksFile) {
+            release {
+                storeFile = file(ksFile)
+                storeType = 'PKCS12'
+                storePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias = 'treuekarte'
+                keyPassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (ksFile) signingConfig = signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    // Offizielle Google-Bibliothek, um eine Web-App als Android-App (Trusted Web Activity) zu öffnen
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}
