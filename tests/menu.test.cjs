@@ -45,3 +45,9 @@ test("Startbestand: 137 Produkte, nur bekannte Kennzeichen",()=>{
  const prices=[...sql.split("INSERT INTO menu_prices")[1].matchAll(/\('(\d+)', ('klein'|'groß'|NULL), (\d+)\)/g)];
  assert.equal(prices.length,41*2+96);
 });
+test("Extra-Preise je Kategorie laut Betreiber",()=>{
+ const dir=path.join(__dirname,"../netlify/database/migrations"),sql=fs.readFileSync(path.join(dir,fs.readdirSync(dir).find(d=>d.endsWith("_add_extra_prices")),"migration.sql"),"utf8");
+ const got={};for(const [,c,l,n] of sql.matchAll(/^  \('([^']+)', '([^']+)', (\d+), \d\)/gm))(got[c]??={})[l]=Number(n);
+ const one={"Extra Zutaten":100},meat={...one,"Extra Zutaten: Fleisch":200};
+ assert.deepEqual(got,{"Pizza Calzone":meat,Rollos:meat,Kebab:{"Extra Zutaten":50},"Italia Grill-Spezialitäten":one,Schnitzel:one,Baguettes:one,Nudelgerichte:one,"XL-Burger":one,"Italia Spezial":one,Salate:one,Beilagen:one,"Für den kleinen Hunger":one});
+});
