@@ -46,7 +46,6 @@ V.overview=el=>{
  if(S.custErr){el.innerHTML=`<div class="view">${head(esc(dateStr),greet)}<div class="note bad">Kundendaten konnten nicht geladen werden: ${esc(errText(S.custErr))}${missingFn(S.custErr)?"<br>Die CRM-Funktionen (supabase/migration-crm.sql) fehlen in Supabase.":""}</div></div>`;return;}
  const cs=custStats(),st=S.dash?.stats||{},now=Date.now(),a=S.act;
  const s30=a?a.stamps.filter(e=>e.t>=now-30*DAY):null;
- const rev30=s30?s30.reduce((x,e)=>x+(Number(e.amount)||0),0):null;
  const red30=a?a.redemptions.filter(e=>e.t>=now-30*DAY).length:null;
  const bk=buckets(now-29*DAY,now);
  const st0=nState();
@@ -67,7 +66,7 @@ V.overview=el=>{
   ${kpi("Stempel gesamt",fmtN(st.stamps??cs.visits),s30?`<b>${s30.length}</b> in 30 Tagen`:`Rechnungen: ${fmtN(st.invoices)}`,"i-star")}
   ${kpi("Belohnungen eingelöst",fmtN(cs.redeemed),`<b>${cs.ready}</b> offen${red30!=null?` · ${red30} in 30 T.`:""}`,"i-gift")}
   ${kpi("Aktive Kunden · 30 T.",fmtN(cs.active30),`${cs.total?Math.round(cs.active30/cs.total*100):0} % mit Besuch`,"i-check")}
-  ${kpi("Rechnungsumsatz · 30 T.",rev30!=null?eur(rev30).replace(/,\d\d\s/," "):"–",rev30!=null?`aus ${s30.length} gestempelten Rechnungen`:"Aktivitätsprotokoll nötig","i-euro")}
+  ${kpi("Rechnungsumsatz seit 28.12.",S.rev?eur(S.rev.confirmed.cents/100):"–",S.rev?`aus ${plural(S.rev.confirmed.n,"bezahlter Rechnung","bezahlten Rechnungen")}`:"wird geladen","i-euro")}
  </div>
  ${S.actMissing?migNote():""}
  <div class="grid g2 stagger" style="margin-top:14px">
@@ -264,17 +263,16 @@ V.loyalty=(el,soft)=>{
    <div id="reader"></div>
    <div class="actions"><button id="scanStart">${ico("i-scan")}Kamera starten</button><button id="scanStop" class="ghost hidden">Kamera schließen</button></div>
    <label class="f" for="tok">QR-Token</label><input id="tok" autocomplete="off" placeholder="Wird nach dem Scan automatisch eingetragen">
-   <div class="row" style="grid-template-columns:1fr 1fr">
-    <div><label class="f" for="inv">Rechnungsnummer</label><input id="inv" autocomplete="off" placeholder="Pflichtfeld"></div>
-    <div><label class="f" for="amt">Betrag (€)</label><input id="amt" type="number" inputmode="decimal" step="0.01" min="30.01" placeholder="z. B. 35,50"></div>
-   </div>
+   <div id="pickBox" class="hidden"><label class="f" for="pick">Gehört zu einer Online-Bestellung?</label><select id="pick"></select></div>
+   <label class="f" for="amt">Betrag (€)</label><input id="amt" type="number" inputmode="decimal" step="0.01" min="30.01" placeholder="z. B. 35,50">
+   <p class="small">Die Rechnungsnummer wird automatisch vergeben.</p>
    <div class="actions"><button id="addStamp">${ico("i-star")}Stempel hinzufügen</button><button id="redeem" class="ghost">${ico("i-gift")}Belohnung übergeben</button></div>
    <div id="scanMsg" class="note hidden" role="status"></div>
    <div class="mini">Vorgänge dieser Sitzung</div><div id="scanLog" class="list"></div>
   </section>
   <section class="card">
    <header><h3>${ico("i-info")}Treueregeln</h3><span class="badge ${S.rules?.live?"ok":"plain"}">${S.rules?.live?"live aus Datenbank":"serverseitig"}</span></header>
-   <div class="kv" style="margin-top:0"><span>Stempel bis zur Belohnung</span><b>${R().required}</b><span>Mindestbetrag je Rechnung</span><b>über ${eur(R().min)}</b><span>Rechnungsnummer</span><b>Pflicht, nur einmal verwendbar</b><span>Belohnung</span><b>${esc(R().reward)}</b><span>Nach Einlösung</span><b>Karte startet bei 0 / ${R().required}</b><span>Einkaufsart</span><b>nur vor Ort</b></div>
+   <div class="kv" style="margin-top:0"><span>Stempel bis zur Belohnung</span><b>${R().required}</b><span>Mindestbetrag je Rechnung</span><b>über ${eur(R().min)}</b><span>Rechnungsnummer</span><b>automatisch, jede nur einmal</b><span>Belohnung</span><b>${esc(R().reward)}</b><span>Nach Einlösung</span><b>Karte startet bei 0 / ${R().required}</b><span>Einkaufsart</span><b>nur vor Ort</b></div>
    <p class="small">Die Werte stammen aus der bestehenden Shop-Einstellung in Supabase und werden von <i>staff_add_loyalty_stamp</i> und <i>staff_redeem_loyalty_reward</i> bei jedem Vorgang serverseitig geprüft – identisch für die Kunden-App. Sie werden hier angezeigt, aber bewusst nicht geändert, damit die laufende Treuekarte unverändert bleibt.</p>
   </section>
  </div>
@@ -282,6 +280,8 @@ V.loyalty=(el,soft)=>{
  $("scanStart").onclick=startScan;$("scanStop").onclick=stopScanner;
  $("addStamp").onclick=()=>busy($("addStamp"),addStamp);
  $("redeem").onclick=()=>busy($("redeem"),redeemReward);
+ $("pick").onchange=()=>{$("amt").disabled=!!$("pick").value;};
+ PiInvoice.pickups(db,$("pick"),$("pickBox"));
  renderScanLog();renderLoyMgr();
 };
 async function startScan(){
@@ -291,7 +291,7 @@ async function startScan(){
   // Erst den Scan-Bereich sichtbar machen, dann die Bibliothek starten – sie misst dabei die Breite (iOS Safari: sonst 0 px Video).
   $("scanIdle").classList.add("hidden");$("reader").classList.add("live");
   const s=new Html5Qrcode("reader",window.PiScan?.options);scanner=s;let handled=false;
-  const onText=async text=>{if(handled)return;handled=true;$("tok").value=String(text).trim();await stopScanner();scanMsg("QR-Code erkannt. Jetzt Rechnung eintragen und Stempel hinzufügen – oder Belohnung übergeben.","ok");$("inv").focus();};
+  const onText=async text=>{if(handled)return;handled=true;$("tok").value=String(text).trim();await stopScanner();scanMsg("QR-Code erkannt. Jetzt Betrag eintragen und Stempel hinzufügen – oder Belohnung übergeben.","ok");$("amt").focus();};
   const kick=setInterval(iosVideoFix,400);
   try{await s.start({facingMode:"environment"},{fps:10,qrbox:(w,h)=>{const q=Math.max(150,Math.min(240,Math.floor(Math.min(w,h)*.8)));return {width:q,height:q};}},
    onText,()=>{});
@@ -310,19 +310,19 @@ function iosVideoFix(){
 }
 async function addStamp(){
  scanMsg("");
- const token=$("tok").value.trim(),invoice=$("inv").value.trim(),raw=$("amt").value.trim().replace(",","."),amount=Number(raw);
- if(!token||!invoice||!raw||!Number.isFinite(amount)){scanMsg("QR-Code, Rechnungsnummer und Betrag ausfüllen.","bad");return;}
- if(amount<=R().min){scanMsg(`Der Rechnungsbetrag muss über ${eur(R().min)} liegen.`,"bad");return;}
+ const token=$("tok").value.trim(),raw=$("amt").value.trim().replace(",","."),amount=Number(raw),orderId=Number($("pick").value)||null;
+ if(!token||(!orderId&&(!raw||!Number.isFinite(amount)))){scanMsg("QR-Code und Betrag ausfüllen.","bad");return;}
+ if(!orderId&&amount<=R().min){scanMsg(`Der Rechnungsbetrag muss über ${eur(R().min)} liegen.`,"bad");return;}
  try{
-  const data=await rpc("staff_add_loyalty_stamp",{p_qr_token:token,p_invoice_number:invoice,p_invoice_amount:Math.round(amount*100)/100,p_purchase_type:"in_person"});
-  const r=Array.isArray(data)?data[0]:data;const total=r?.stamps_required??STAMPS_REQUIRED;
+  // Rechnungsnummer und Stempel in einem Schritt (scan-invoice.js)
+  const {number,amountCents,card:r}=await PiInvoice.stamp(db,{token,amount,orderId});const total=r?.stamps_required??STAMPS_REQUIRED;
   const t=r?.stamp_count!=null?`Stempel hinzugefügt: ${r.stamp_count} von ${total}.${r.reward_ready?" Belohnung ist verfügbar!":""}`:"Stempel hinzugefügt.";
-  scanMsg(t,"ok");toast(t);
-  S.scanLog.unshift({at:new Date().toISOString(),ok:true,kind:"stamp",text:`${t} · Rechnung ${invoice} · ${eur(amount)} · Karte ${maskTok(token)}`});
-  logEv("info","Stempel",`Rechnung ${invoice}, ${eur(amount)}`);
-  $("inv").value="";$("amt").value="";
+  scanMsg(`Rechnung ${number} gespeichert. ${t}`,"ok");toast(t);
+  S.scanLog.unshift({at:new Date().toISOString(),ok:true,kind:"stamp",text:`${t} · Rechnung ${number} · ${eur(amountCents/100)} · Karte ${maskTok(token)}`});
+  logEv("info","Stempel",`Rechnung ${number}, ${eur(amountCents/100)}`);
+  $("amt").value="";PiInvoice.pickups(db,$("pick"),$("pickBox"));
   if(S.mgr)setTimeout(()=>refreshAll(true),700);
- }catch(e){const m=errText(e);scanMsg(m,"bad");S.scanLog.unshift({at:new Date().toISOString(),ok:false,kind:"stamp",text:`Fehler: ${m} · Rechnung ${invoice}`});}
+ }catch(e){const m=errText(e);scanMsg(m,"bad");S.scanLog.unshift({at:new Date().toISOString(),ok:false,kind:"stamp",text:`Fehler: ${m}${amount?` · ${eur(amount)}`:""}`});}
  renderScanLog();
 }
 async function redeemReward(){
@@ -671,8 +671,8 @@ V.reports=async(el,soft)=>{
   ${kpi("Vergebene Stempel",a?fmtN(stamps.length):"–",a?`${fmtN(activeC)} verschiedene Kunden`:"Aktivitätsprotokoll nötig","i-star")}
   ${kpi("Belohnungen erreicht",a?fmtN(ready.length):"–",a?"6 von 6 Stempeln":"–","i-gift")}
   ${kpi("Belohnungen eingelöst",a?fmtN(reds.length):"–",a?"Pizza + Softdrink":"–","i-check")}
-  ${kpi("Rechnungsumsatz",a?eur(rev):"–",a?`${fmtN(withAmt)} Rechnungen mit Betrag`:"–","i-euro")}
-  ${kpi("Ø Rechnung",a&&withAmt?eur(rev/withAmt):"–",a?"je gestempelter Rechnung":"–","i-euro")}
+  ${kpi("Käufe mit Treuekarte",a?eur(rev):"–",a?`${fmtN(withAmt)} Käufe, auch vor dem 28.12.2026`:"–","i-euro")}
+  ${kpi("Ø Kauf",a&&withAmt?eur(rev/withAmt):"–",a?"je gestempeltem Kauf":"–","i-euro")}
  </div>
  ${aErr?(missingFn(aErr)?migNote():`<div class="note bad">${esc(errText(aErr))}</div>`):""}
  ${a?.truncated?`<div class="note">Der Zeitraum enthält sehr viele Ereignisse; es wurden die neuesten ${fmtN(a.limit)} ausgewertet.</div>`:""}
@@ -680,7 +680,7 @@ V.reports=async(el,soft)=>{
   <section class="card"><header><h3>${ico("i-users")}Kundenwachstum</h3><span class="badge mute plain">${unitTxt}</span></header><div id="rc1"></div></section>
   <section class="card"><header><h3>${ico("i-star")}Stempel</h3><span class="badge mute plain">${unitTxt}</span></header><div id="rc2"></div></section>
   <section class="card"><header><h3>${ico("i-gift")}Eingelöste Belohnungen</h3><span class="badge mute plain">${unitTxt}</span></header><div id="rc3"></div></section>
-  <section class="card"><header><h3>${ico("i-euro")}Rechnungsumsatz (gestempelt)</h3><span class="badge mute plain">${unitTxt}</span></header><div id="rc4"></div></section>
+  <section class="card"><header><h3>${ico("i-euro")}Käufe mit Treuekarte</h3><span class="badge mute plain">${unitTxt}</span></header><div id="rc4"></div></section>
  </div>
  <div class="grid g2" style="margin-top:14px">
   <section class="card"><header><h3>${ico("i-users")}Aktivste Kunden im Zeitraum</h3></header>${a?(top.length?`<div class="tscroll"><table class="tbl"><tr><th>#</th><th>Kunde</th><th class="r">Stempel</th><th class="r">Aktuell</th></tr>${top.map(([id,n],i)=>`<tr><td>${i+1}</td><td><a href="#" data-cust="${esc(id)}">${esc(cname(id))}</a></td><td class="r num">${n}</td><td class="r num">${S.cmap.get(String(id))?.stamp_count??"–"} / ${STAMPS_REQUIRED}</td></tr>`).join("")}</table></div>`:emptyBox("Keine Stempel im Zeitraum.")):emptyBox("Aktivitätsprotokoll erforderlich.")}</section>
@@ -716,7 +716,7 @@ V.team=(el,soft)=>{
    </section>
    <section class="card"><header><h3>${ico("i-info")}Rollen &amp; Rechte</h3></header>
     <div class="tscroll"><table class="tbl"><tr><th>Funktion</th><th>Mitarbeiter</th><th>Manager</th></tr>
-    ${[["QR scannen, Stempel vergeben","✓","✓"],["Belohnung einlösen","✓","✓"],["Kunden, Verlauf, Berichte","–","✓"],["Aktionen &amp; E-Mails","–","✓"],["Restaurant-Einstellungen","–","✓"],["Mitarbeiter verwalten","–","✓"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table></div>
+    ${[["QR scannen, Stempel vergeben","✓","✓"],["Belohnung einlösen","✓","✓"],["Online-Bestellungen bearbeiten","✓","✓"],["Bestellhistorie, Rechnungen, Umsatz","–","✓"],["Kunden, Verlauf, Berichte","–","✓"],["Aktionen &amp; E-Mails","–","✓"],["Speisekarte und Preise","–","✓"],["Restaurant-Einstellungen","–","✓"],["Mitarbeiter verwalten","–","✓"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table></div>
     <p class="small" style="margin-top:10px">Die Rolle „Manager“ ist im System festgelegt und kann nicht über das Dashboard vergeben oder entzogen werden.</p>
    </section>
   </div>

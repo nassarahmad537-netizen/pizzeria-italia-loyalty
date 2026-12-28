@@ -9,6 +9,8 @@ const h=n=>n*60;
 const TZ="Europe/Berlin";
 const DAYS=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
 
+const LEAD={open:30,delivery:45}; // Vorlauf für Bestellungen in Minuten
+
 const DATA={
  phone:"04489 / 404 64 50",
  phoneHref:"tel:+4944894046450",
@@ -128,6 +130,26 @@ function closureNotice(now=new Date()){
   :one?`Am ${f(c.from)} geschlossen.`:c.to?`Vom ${f(c.from)} bis ${f(c.to)} geschlossen.`:`Ab ${f(c.from)} bis auf Weiteres geschlossen.`;
  return {active,text:head+(c.note?" "+c.note:"")};
 }
+// Zeitpunkt aus deutschem Datum ("2026-12-29") und Minuten seit Mitternacht
+function instant(date,min){
+ const [y,m,d]=date.split("-").map(Number),want=Date.UTC(y,m-1,d,0,min);
+ let t=want;
+ for(let i=0;i<2;i++){const b=berlin(new Date(t));t+=want-Date.UTC(b.y,b.m-1,b.d,0,b.min);}
+ return new Date(t);
+}
+// Wählbare Bestellzeiten für heute und die nächsten zwei Tage im Abstand von 15 Minuten.
+// lead: Vorlauf in Minuten, auch nach der Öffnung. kind: "open" = Abholung, "delivery" = Lieferung.
+function slots(kind,now=new Date(),lead=LEAD[kind]){
+ const min=berlin(now).min,t=today(now),out=[];
+ for(let i=0;i<3;i++){
+  const dt=plus(t,i),r=hoursOn(dt,kind),o=hoursOn(dt,"open");
+  if(!r)continue;
+  const from=Math.max(r[0],o[0]+lead,i?0:min+lead),times=[];
+  for(let m=Math.ceil(from/15)*15;m<=r[1];m+=15)times.push(m);
+  if(times.length)out.push({date:key(dt),label:["Heute","Morgen"][i]||DAYS[dt.getUTCDay()],times});
+ }
+ return out;
+}
 const weekday=(now=new Date())=>today(now).getUTCDay();
 const dateKey=(now=new Date())=>key(today(now));
 
@@ -209,7 +231,7 @@ function configure(raw){
  try{Object.assign(DATA,check(raw||{}));return true;}catch{return false;}
 }
 
-const api={DATA,KEYS,DAYS,HOLIDAYS,TZ,time,status,holiday,upcomingHolidays,closureNotice,weekday,dateKey,findZones,quote,check,configure};
+const api={DATA,KEYS,DAYS,HOLIDAYS,TZ,time,status,holiday,upcomingHolidays,closureNotice,weekday,dateKey,instant,slots,LEAD,findZones,quote,check,configure};
 root.PiRestaurant=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(globalThis);
