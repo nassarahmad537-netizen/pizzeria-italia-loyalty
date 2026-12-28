@@ -1,5 +1,7 @@
-/* Feste Angaben der Pizzeria Italia: Öffnungszeiten, Lieferzeiten, Liefergebiet, Mindestbestellwert.
-   Einzige Stelle für diese Werte – Startseite, Infoseite und später das Bestellsystem lesen von hier.
+/* Angaben der Pizzeria Italia: Öffnungszeiten, Lieferzeiten, Liefergebiet, Mindestbestellwert.
+   Die Werte unten sind die Startwerte. Gepflegt werden sie im Admin-Panel unter „Restaurant-Einstellungen“;
+   gespeicherte Einstellungen kommen über configure() dazu. Startseite, Infoseite, Admin-Panel und die
+   Schnittstelle netlify/functions/restaurant-settings.mts nutzen dieselben Regeln von hier.
    Alle Beträge in Cent, alle Uhrzeiten in Minuten seit Mitternacht, immer deutsche Zeit. */
 (root=>{
 "use strict";
@@ -14,7 +16,11 @@ const DATA={
  // Index = Wochentag (0 = Sonntag), null = geschlossen bzw. keine Lieferung
  open:    [[h(12),h(22)],null,[h(16),h(22)],[h(16),h(22)],[h(16),h(22)],[h(16),h(22)],[h(12),h(22)]],
  delivery:[[h(12),h(22)],null,[h(17),h(22)],[h(17),h(22)],[h(17),h(22)],[h(17),h(22)],[h(12),h(22)]],
- holidayOpen:[h(12),h(22)],
+ holidayOpen:[h(12),h(22)],   // gilt an allen gesetzlichen Feiertagen, null = geschlossen
+ holidayDelivery:"weekday",    // "weekday" = wie am Wochentag, null = keine Lieferung, sonst eigene Zeit
+ holidays:{},                  // Ausnahmen je Feiertag: {"1. Weihnachtstag":null,"Silvester":[720,960]}
+ override:null,                // von Hand: {mode:"open"|"closed",day:"2027-01-12"|null}, null = nach Plan
+ closure:null,                 // vorübergehend zu: {from:"2027-01-03",to:"2027-01-10"|null,note:""}
  minOrder:1500,
  zones:[
   {name:"Augustfehn",plz:"26689",fee:200},
@@ -27,6 +33,10 @@ const DATA={
   {name:"Godensholt",plz:"26689",fee:300}
  ]
 };
+const KEYS=["open","delivery","holidayOpen","holidayDelivery","holidays","override","closure","minOrder","zones"];
+const DEFAULTS=JSON.parse(JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,DATA[k]]))));
+const HOLIDAYS=["Neujahr","Karfreitag","Ostermontag","Tag der Arbeit","Christi Himmelfahrt","Pfingstmontag",
+ "Tag der Deutschen Einheit","Reformationstag","Heiligabend","1. Weihnachtstag","2. Weihnachtstag","Silvester"];
 
 // ---- Datum ----
 const fmt=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
@@ -55,33 +65,71 @@ function holiday(dt){
   [key(day(y,12,25))]:"1. Weihnachtstag",[key(day(y,12,26))]:"2. Weihnachtstag"
  }[key(dt)]||null;
 }
-// kind: "open" oder "delivery". Für Feiertage sind nur Öffnungszeiten festgelegt;
-// geliefert wird dann nach dem normalen Wochentag.
+// Keine gesetzlichen Feiertage: zählen nur, wenn dafür eigene Zeiten gespeichert sind
+const eve=dt=>({"12-24":"Heiligabend","12-31":"Silvester"})[key(dt).slice(5)]||null;
+const own=n=>!!n&&Object.prototype.hasOwnProperty.call(DATA.holidays,n);
+const specialDay=dt=>holiday(dt)||(own(eve(dt))?eve(dt):null);
+
+const manual=(mode,dt)=>{const o=DATA.override;return !!o&&o.mode===mode&&(!o.day||o.day===key(dt));};
+const inClosure=dt=>{const c=DATA.closure,k=key(dt);return !!c&&k>=c.from&&(!c.to||k<=c.to);};
+
+function openPlan(dt){
+ const n=specialDay(dt);
+ if(own(n))return DATA.holidays[n];
+ return n?DATA.holidayOpen:DATA.open[dt.getUTCDay()];
+}
+// kind: "open" oder "delivery". Geliefert wird nur innerhalb der Öffnungszeit des Tages.
 function hoursOn(dt,kind){
- if(kind==="open"&&holiday(dt))return DATA.holidayOpen;
- return DATA[kind][dt.getUTCDay()];
+ if(manual("closed",dt)||(inClosure(dt)&&!manual("open",dt)))return null;
+ const o=openPlan(dt);
+ if(kind==="open"||!o)return o;
+ const d=holiday(dt)&&DATA.holidayDelivery!=="weekday"?DATA.holidayDelivery:DATA.delivery[dt.getUTCDay()];
+ if(!d)return null;
+ const a=Math.max(o[0],d[0]),b=Math.min(o[1],d[1]);
+ return a<b?[a,b]:null;
 }
 
 const time=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
 
-// {on:true,until:"22:00"} oder {on:false,day:"heute"|"morgen"|Wochentag,from:"16:00"}
+const short=dt=>`${dt.getUTCDate()}.${dt.getUTCMonth()+1}.`;
+const today=now=>{const b=berlin(now);return day(b.y,b.m,b.d);};
+// {on:true,until:"22:00"} oder {on:false,day:"heute"|"morgen"|Wochentag,from:"16:00"}.
+// Von Hand geöffnet: until fehlt außerhalb der normalen Zeit. {on:false} allein = kein Termin bekannt.
 function status(kind,now=new Date()){
- const b=berlin(now),t=day(b.y,b.m,b.d);
- for(let i=0;i<=7;i++){
+ const min=berlin(now).min,t=today(now);
+ if(kind==="open"&&manual("open",t)){
+  const r=openPlan(t);
+  return r&&min>=r[0]&&min<r[1]?{on:true,until:time(r[1])}:{on:true};
+ }
+ for(let i=0;i<=400;i++){
   const dt=plus(t,i),r=hoursOn(dt,kind);
   if(!r)continue;
-  if(i===0&&b.min>=r[0]&&b.min<r[1])return {on:true,until:time(r[1])};
-  if(i>0||b.min<r[0])return {on:false,day:["heute","morgen"][i]||DAYS[dt.getUTCDay()],from:time(r[0])};
+  if(i===0&&min>=r[0]&&min<r[1])return {on:true,until:time(r[1])};
+  if(i>0||min<r[0])return {on:false,day:["heute","morgen"][i]||(i<7?DAYS[dt.getUTCDay()]:`${DAYS[dt.getUTCDay()]}, ${short(dt)}`),from:time(r[0])};
  }
  return {on:false};
 }
-// Feiertage der nächsten n Tage
+// Feiertage der nächsten n Tage mit ihren Öffnungszeiten (null = geschlossen)
 function upcomingHolidays(now=new Date(),n=14){
- const b=berlin(now),t=day(b.y,b.m,b.d),out=[];
- for(let i=0;i<n;i++){const dt=plus(t,i),name=holiday(dt);if(name)out.push({name,date:key(dt),weekday:DAYS[dt.getUTCDay()]});}
+ const t=today(now),out=[];
+ for(let i=0;i<n;i++){
+  const dt=plus(t,i),name=specialDay(dt);
+  if(name&&!inClosure(dt))out.push({name,date:key(dt),weekday:DAYS[dt.getUTCDay()],in:i,hours:hoursOn(dt,"open")});
+ }
  return out;
 }
-const weekday=(now=new Date())=>{const b=berlin(now);return day(b.y,b.m,b.d).getUTCDay();};
+// Hinweis zur vorübergehenden Schließung: läuft gerade oder beginnt in den nächsten 14 Tagen
+function closureNotice(now=new Date()){
+ const c=DATA.closure,t=today(now),k=key(t);
+ if(!c||(c.to&&c.to<k)||c.from>key(plus(t,14))||(c.from<=k&&manual("open",t)))return null;
+ const f=x=>{const [y,m,d]=x.split("-").map(Number);return `${d}.${m}.${y}`;};
+ const active=c.from<=k,one=c.to===c.from;
+ const head=active?(one?"Heute vorübergehend geschlossen.":`Vorübergehend geschlossen ${c.to?`bis einschließlich ${f(c.to)}`:"bis auf Weiteres"}.`)
+  :one?`Am ${f(c.from)} geschlossen.`:c.to?`Vom ${f(c.from)} bis ${f(c.to)} geschlossen.`:`Ab ${f(c.from)} bis auf Weiteres geschlossen.`;
+ return {active,text:head+(c.note?" "+c.note:"")};
+}
+const weekday=(now=new Date())=>today(now).getUTCDay();
+const dateKey=(now=new Date())=>key(today(now));
 
 // ---- Lieferung ----
 const norm=s=>String(s).toLowerCase().replace(/ß/g,"ss").replace(/[^a-zäöü ]/g," ").replace(/\s+/g," ").trim();
@@ -101,7 +149,67 @@ function quote(zoneName,goods){
  return {zone:z.name,fee:z.fee,goods,total:goods+z.fee,ok:goods>=DATA.minOrder,missing:Math.max(0,DATA.minOrder-goods)};
 }
 
-const api={DATA,DAYS,TZ,time,status,holiday,upcomingHolidays,weekday,findZones,quote};
+// ---- Gespeicherte Einstellungen ----
+// Prüft Einstellungen vollständig und liefert eine bereinigte Kopie; sonst Fehler mit deutschem Text.
+function check(raw){
+ const fail=t=>{throw Object.assign(new Error(t),{code:"INVALID_SETTINGS"});};
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))fail("Die Einstellungen sind unvollständig.");
+ const s={...DEFAULTS,...raw};
+ const int=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
+ const range=(r,l)=>{
+  if(r===null)return null;
+  if(!Array.isArray(r)||r.length!==2||!int(r[0],1440)||!int(r[1],1440))fail(`${l}: Bitte Beginn und Ende eintragen.`);
+  if(r[0]>=r[1])fail(`${l}: Das Ende muss nach dem Beginn liegen.`);
+  return [r[0],r[1]];
+ };
+ const inside=(d,o,l)=>{if(d&&o&&(d[0]<o[0]||d[1]>o[1]))fail(`${l}: Die Lieferzeit muss innerhalb der Öffnungszeit ${time(o[0])}–${time(o[1])} liegen.`);};
+ const date=(v,l)=>{
+  const d=typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)?new Date(v+"T00:00:00Z"):null;
+  if(!d||isNaN(d)||key(d)!==v)fail(`${l}: Bitte ein gültiges Datum eintragen.`);
+  return v;
+ };
+ for(const k of ["open","delivery"])if(!Array.isArray(s[k])||s[k].length!==7)fail("Bitte Zeiten für alle sieben Wochentage angeben.");
+ const open=s.open.map((r,i)=>range(r,DAYS[i]));
+ const delivery=s.delivery.map((r,i)=>{if(!open[i])return null;const d=range(r,`Lieferung ${DAYS[i]}`);inside(d,open[i],DAYS[i]);return d;});
+ const holidayOpen=range(s.holidayOpen,"Feiertage");
+ const holidayDelivery=s.holidayDelivery==="weekday"?"weekday":range(s.holidayDelivery,"Lieferung an Feiertagen");
+ if(holidayDelivery!=="weekday")inside(holidayDelivery,holidayOpen,"Feiertage");
+ if(!s.holidays||typeof s.holidays!=="object"||Array.isArray(s.holidays))fail("Die Feiertage sind unvollständig.");
+ const holidays={};
+ for(const [n,r] of Object.entries(s.holidays)){if(!HOLIDAYS.includes(n))fail(`Unbekannter Feiertag: ${n}`);holidays[n]=range(r,n);}
+ let override=null;
+ if(s.override){
+  if(!["open","closed"].includes(s.override.mode))fail("Bitte „Geöffnet“ oder „Geschlossen“ wählen.");
+  override={mode:s.override.mode,day:s.override.day==null?null:date(s.override.day,"Manueller Status")};
+ }
+ let closure=null;
+ if(s.closure){
+  const from=date(s.closure.from,"Schließung von"),to=s.closure.to?date(s.closure.to,"Schließung bis"):null;
+  if(to&&to<from)fail("Schließung: Das Ende muss nach dem Beginn liegen.");
+  const note=String(s.closure.note||"").replace(/\s+/g," ").trim();
+  if(note.length>140)fail("Der Hinweistext darf höchstens 140 Zeichen haben.");
+  closure={from,to,note};
+ }
+ if(!int(s.minOrder,50000))fail("Mindestbestellwert: Bitte einen Betrag zwischen 0 und 500 € eintragen.");
+ if(!Array.isArray(s.zones)||!s.zones.length||s.zones.length>40)fail("Bitte mindestens ein Liefergebiet (höchstens 40) angeben.");
+ const seen=new Set();
+ const zones=s.zones.map(z=>{
+  const name=String(z?.name||"").replace(/\s+/g," ").trim(),plz=String(z?.plz||"").trim();
+  if(name.length>40||norm(name).length<2)fail("Liefergebiet: Bitte einen Ortsnamen mit 2 bis 40 Zeichen eintragen.");
+  if(!/^\d{5}$/.test(plz))fail(`${name}: Die Postleitzahl muss fünf Ziffern haben.`);
+  if(!int(z.fee,5000))fail(`${name}: Bitte eine Liefergebühr zwischen 0 und 50 € eintragen.`);
+  if(seen.has(norm(name)))fail(`${name} ist doppelt eingetragen.`);
+  seen.add(norm(name));
+  return {name,plz,fee:z.fee};
+ });
+ return {open,delivery,holidayOpen,holidayDelivery,holidays,override,closure,minOrder:s.minOrder,zones};
+}
+// Gespeicherte Einstellungen übernehmen (null = Startwerte). Ungültiges ändert nichts.
+function configure(raw){
+ try{Object.assign(DATA,check(raw||{}));return true;}catch{return false;}
+}
+
+const api={DATA,KEYS,DAYS,HOLIDAYS,TZ,time,status,holiday,upcomingHolidays,closureNotice,weekday,dateKey,findZones,quote,check,configure};
 root.PiRestaurant=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(globalThis);

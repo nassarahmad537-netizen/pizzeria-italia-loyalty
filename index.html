@@ -316,8 +316,8 @@ header{position:relative}
 <div class="hero-img"><img src="/img/card-oven.jpg" width="1000" height="800" alt="Pizza mit Basilikum vor dem brennenden Ofen" fetchpriority="high"></div>
 <div class="hero-txt">
 <h1>Pizzeria Italia</h1>
-<p class="hero-sub">Pizza, Pasta und mehr in Augustfehn. Zum Abholen oder zu dir geliefert.</p>
 <p class="open" data-status="open"></p>
+<p class="notice hidden" data-notice="home"></p>
 <div class="hero-acts">
 <a class="btn" href="tel:+4944894046450">Anrufen &amp; bestellen</a>
 <a class="btn secondary" href="#info">Lieferung &amp; Zeiten</a>
@@ -347,7 +347,7 @@ header{position:relative}
 
 <section class="facts" aria-label="Auf einen Blick">
 <a href="#info"><b>Geöffnet</b><span data-today="open"></span></a>
-<a href="#info"><b>Lieferung</b><span data-today="delivery"></span></a>
+<a href="#info"><b>Lieferung</b><span><span data-today="delivery"></span><small id="homeFees"></small></span></a>
 <a href="https://maps.google.com/?q=Hauptstra%C3%9Fe+461,+26689+Augustfehn" target="_blank" rel="noopener"><b>Adresse</b><span>Hauptstraße 461, Augustfehn</span></a>
 </section>
 </main>
@@ -358,6 +358,7 @@ header{position:relative}
 <section class="block">
 <h2>Öffnungszeiten</h2>
 <p class="open" data-status="open"></p>
+<p class="notice hidden" data-notice="info"></p>
 <table class="hours" id="hoursOpen"></table>
 <p id="holidayNote" class="small hidden"></p>
 </section>
@@ -365,6 +366,7 @@ header{position:relative}
 <section class="block">
 <h2>Lieferung</h2>
 <p class="open" data-status="delivery"></p>
+<p class="notice hidden" data-notice="info"></p>
 <table class="hours" id="hoursDelivery"></table>
 <table class="hours fees" id="feeTable"></table>
 <p class="small">Mindestbestellwert <span id="minOrder"></span> ohne Liefergebühr. Bezahlt wird bar: bei Abholung im Restaurant, bei Lieferung an der Haustür.</p>
@@ -373,11 +375,11 @@ header{position:relative}
 <section class="block calc">
 <h2>Liefern wir zu dir?</h2>
 <form id="calcForm" novalidate>
-<label class="small" for="calcPlace">Ort oder Postleitzahl</label>
-<input id="calcPlace" autocomplete="off" enterkeyhint="done" maxlength="60" placeholder="z. B. Westerstede">
+<div><label class="small" for="calcPlace">Ort oder Postleitzahl</label>
+<input id="calcPlace" autocomplete="off" enterkeyhint="done" maxlength="60" placeholder="z. B. Westerstede"></div>
 <div id="calcChoice" class="choice hidden"></div>
-<label class="small" for="calcGoods">Bestellwert in € (freiwillig)</label>
-<input id="calcGoods" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="8" placeholder="z. B. 24,50">
+<div><label class="small" for="calcGoods">Bestellwert in € (freiwillig)</label>
+<input id="calcGoods" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="8" placeholder="z. B. 24,50"></div>
 </form>
 <div id="calcOut" class="calc-out" aria-live="polite"></div>
 </section>

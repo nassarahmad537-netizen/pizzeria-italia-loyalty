@@ -377,6 +377,7 @@ const VIEWS=[
  {id:"customers",label:"Kunden",icon:"i-users",mgr:true},
  {id:"loyalty",label:"Treue & Scanner",short:"Scanner",icon:"i-scan",mgr:false},
  {id:"promotions",label:"Aktionen",icon:"i-tag",mgr:true},
+ {id:"restaurant",label:"Restaurant-Einstellungen",icon:"i-clock",mgr:true},
  {id:"notifications",label:"Benachrichtigungen",short:"Hinweise",icon:"i-bell",mgr:true,sec:"Kommunikation"},
  {id:"email",label:"E-Mail",icon:"i-mail",mgr:true},
  {id:"reports",label:"Berichte",icon:"i-chart",mgr:true,sec:"Verwaltung"},
