@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101412">
-<meta name="description" content="Pizzeria Italia Loyalty – sammle digitale Stempel bei Pizzeria Italia und sichere dir eine kostenlose Pizza mit Softdrink.">
+<meta name="description" content="Pizzeria Italia in Augustfehn: Öffnungszeiten, Lieferung, Kontakt und deine digitale Treuekarte mit Gratis-Pizza nach 6 Stempeln.">
 <meta name="application-name" content="Pizzeria Italia Loyalty">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,7 +28,7 @@
 <link rel="apple-touch-startup-image" href="/icons/splash-1170x2532.jpg" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="/icons/splash-1179x2556.jpg" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="/icons/splash-1290x2796.jpg" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-<title>Pizzeria Italia Loyalty</title>
+<title>Pizzeria Italia Augustfehn</title>
 <script>try{if(localStorage.getItem("pi-theme")==="light"){document.documentElement.classList.add("light");document.querySelector("meta[name=theme-color]").content="#f6f1e6";}}catch{}</script>
 <script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("standalone");</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -280,6 +280,8 @@ header{position:relative}
 .light .install svg{stroke:#1f66b8}
 .light .themebtn{background:#fffdf8;color:#775614;border-color:rgba(160,125,55,.55)}
 </style>
+<link rel="preload" href="/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/app.css">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -290,11 +292,15 @@ header{position:relative}
 </div>
 <div class="wrap">
 
-<header>
+<header class="topbar">
+<a class="brand" href="#start"><img src="/logo.svg" width="44" height="44" alt=""><span><b>Pizzeria Italia</b><small>Augustfehn</small></span></a>
+<nav id="tabbar" class="tabbar" aria-label="Hauptbereiche">
+<a href="#start" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.8 12 3.8l8.5 7"/><path d="M5.5 9.6V20h13V9.6"/><path d="M9.8 20v-5.6h4.4V20"/></svg><span>Start</span></a>
+<a href="#karte" data-page="card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="5" width="18.4" height="14" rx="2.6"/><path d="m12 8.4 1.1 2.3 2.5.3-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.3z"/></svg><span>Treuekarte</span></a>
+<a href="#info" data-page="info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2s7-6 7-11.4a7 7 0 0 0-14 0c0 5.4 7 11.4 7 11.4z"/><circle cx="12" cy="9.8" r="2.5"/></svg><span>Info</span></a>
+<a href="#konto" data-page="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.2 20.4c.9-4 4-6 7.8-6s6.9 2 7.8 6"/></svg><span>Konto</span><i id="navBadge" class="navbadge hidden"></i></a>
+</nav>
 <button type="button" id="themeBtn" class="themebtn"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></g><path class="moon" d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z"/></svg></button>
-<img class="logo" src="/logo.svg" width="84" height="84" alt="Pizzeria Italia Logo">
-<h1>Pizzeria Italia <em>Loyalty</em></h1>
-<div class="sub">AUGUSTFEHN · TREUEKARTE</div>
 </header>
 
 <nav id="accountBar" class="accountbar hidden" aria-label="Konto">
@@ -305,14 +311,99 @@ header{position:relative}
 </div>
 </nav>
 
-<section id="auth" class="panel">
-<h2>Willkommen!</h2>
-<p class="small">Erstelle dein Konto oder melde dich an, um deine digitale Treuekarte zu öffnen.</p>
+<main id="homeView" class="page">
+<section class="hero">
+<div class="hero-img"><img src="/img/card-oven.jpg" width="1000" height="800" alt="Pizza mit Basilikum vor dem brennenden Ofen" fetchpriority="high"></div>
+<div class="hero-txt">
+<h1>Pizzeria Italia</h1>
+<p class="hero-sub">Pizza, Pasta und mehr in Augustfehn. Zum Abholen oder zu dir geliefert.</p>
+<p class="open" data-status="open"></p>
+<div class="hero-acts">
+<a class="btn" href="tel:+4944894046450">Anrufen &amp; bestellen</a>
+<a class="btn secondary" href="#info">Lieferung &amp; Zeiten</a>
+</div>
+</div>
+</section>
+
+<section id="homeLoyalty" class="loy" aria-live="polite">
+<div data-loy="wait" class="loy-wait"><i></i><i></i><i></i></div>
+<div data-loy="guest" class="hidden">
+<h2>6 Stempel, 1 Pizza gratis</h2>
+<p>Für jeden Einkauf vor Ort über 30 € gibt es einen Stempel. Mit 6 Stempeln bekommst du eine Pizza nach Wahl und einen Softdrink geschenkt.</p>
+<div class="loy-acts"><button type="button" id="homeLogin">Anmelden</button><button type="button" id="homeSignup" class="secondary">Konto erstellen</button></div>
+</div>
+<div data-loy="member" class="hidden">
+<h2 id="homeHello">Deine Treuekarte</h2>
+<div id="homeStamps" class="loy-stamps" role="img"></div>
+<p id="homeCount"></p>
+<div class="loy-acts"><button type="button" id="homeQr">QR-Code zeigen</button><a class="btn secondary" href="#karte">Zur Treuekarte</a></div>
+</div>
+</section>
+
+<div id="promoBox" class="panel hidden">
+<h2>Angebote &amp; Aktionen</h2>
+<div id="promoList"></div>
+</div>
+
+<section class="facts" aria-label="Auf einen Blick">
+<a href="#info"><b>Geöffnet</b><span data-today="open"></span></a>
+<a href="#info"><b>Lieferung</b><span data-today="delivery"></span></a>
+<a href="https://maps.google.com/?q=Hauptstra%C3%9Fe+461,+26689+Augustfehn" target="_blank" rel="noopener"><b>Adresse</b><span>Hauptstraße 461, Augustfehn</span></a>
+</section>
+</main>
+
+<main id="infoView" class="page hidden">
+<h1>Zeiten, Lieferung, Kontakt</h1>
+<div class="info-grid">
+<section class="block">
+<h2>Öffnungszeiten</h2>
+<p class="open" data-status="open"></p>
+<table class="hours" id="hoursOpen"></table>
+<p id="holidayNote" class="small hidden"></p>
+</section>
+
+<section class="block">
+<h2>Lieferung</h2>
+<p class="open" data-status="delivery"></p>
+<table class="hours" id="hoursDelivery"></table>
+<table class="hours fees" id="feeTable"></table>
+<p class="small">Mindestbestellwert <span id="minOrder"></span> ohne Liefergebühr. Bezahlt wird bar: bei Abholung im Restaurant, bei Lieferung an der Haustür.</p>
+</section>
+
+<section class="block calc">
+<h2>Liefern wir zu dir?</h2>
+<form id="calcForm" novalidate>
+<label class="small" for="calcPlace">Ort oder Postleitzahl</label>
+<input id="calcPlace" autocomplete="off" enterkeyhint="done" maxlength="60" placeholder="z. B. Westerstede">
+<div id="calcChoice" class="choice hidden"></div>
+<label class="small" for="calcGoods">Bestellwert in € (freiwillig)</label>
+<input id="calcGoods" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="8" placeholder="z. B. 24,50">
+</form>
+<div id="calcOut" class="calc-out" aria-live="polite"></div>
+</section>
+
+<section class="block contactblock">
+<h2>Kontakt</h2>
+<p>Hauptstraße 461<br>26689 Augustfehn</p>
+<a class="btn" href="tel:+4944894046450">04489 / 404 64 50 anrufen</a>
+<a class="btn secondary" href="https://maps.google.com/?q=Hauptstra%C3%9Fe+461,+26689+Augustfehn" target="_blank" rel="noopener">Route in Google Maps öffnen</a>
+</section>
+</div>
+</main>
+
+<div id="boot" class="loy-wait boot hidden" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<section id="auth" class="panel hidden">
+<div class="seg" role="group" aria-label="Anmelden oder registrieren">
+<button type="button" id="modeLogin" aria-pressed="true">Anmelden</button>
+<button type="button" id="modeSignup" aria-pressed="false">Konto erstellen</button>
+</div>
+<p class="small" id="authIntro"></p>
 <input id="name" autocomplete="name" placeholder="Vollständiger Name">
 <input id="email" type="email" autocomplete="email" placeholder="E-Mail-Adresse">
 <input id="password" type="password" autocomplete="current-password" placeholder="Passwort (mind. 6 Zeichen)">
 <button id="signup">Konto erstellen</button>
-<button id="login" class="secondary">Anmelden</button>
+<button id="login">Anmelden</button>
 <button id="forgot" class="secondary">Passwort vergessen?</button>
 
 <div id="recoveryBox" class="hidden">
@@ -324,7 +415,7 @@ header{position:relative}
 </section>
 
 <section id="customerView" class="hidden">
-<div class="lcard-wrap">
+<div class="lcard-wrap" data-pane="card">
 <div class="lcard" id="loyaltyCard">
 <svg class="lc-flag" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C90 2 170 0 250 14S360 30 400 6V18C360 42 320 34 250 26S90 16 0 46Z" fill="#1f8a45"/><path d="M0 46C90 16 170 14 250 26S360 42 400 18V30C360 54 320 46 250 38S90 30 0 58Z" fill="#f4f1ea"/><path d="M60 40C130 26 190 28 250 38S360 54 400 30V42C360 66 320 58 250 50S130 40 60 52Z" fill="#c8302c"/></svg>
 <div class="lc-photo" aria-hidden="true"></div>
@@ -358,26 +449,20 @@ header{position:relative}
 </div>
 </div>
 </div>
-<div id="previewNote" class="preview hidden">Vorschau: Für dieses Mitarbeiterkonto gibt es keine eigene Kundenkarte.</div>
-<div id="qrZoom" class="lc-zoom hidden" role="dialog" aria-label="QR-Code"><div class="lc-zoombox"><div id="qrZoomImg"></div><span>Zum Scannen an der Kasse vorzeigen · Tippen zum Schließen</span></div></div>
+<div id="previewNote" class="preview hidden" data-pane="card">Vorschau: Für dieses Mitarbeiterkonto gibt es keine eigene Kundenkarte.</div>
 
-<div class="panel">
+<div class="panel" data-pane="card">
 <h2>So funktioniert's</h2>
 <p class="small">Bei einem Einkauf vor Ort über 30,00 € erhältst du einen Stempel. Pro Rechnung gibt es maximal einen Stempel. Nach 6 Stempeln bekommst du eine Pizza nach Wahl und einen Softdrink gratis.</p>
 </div>
 
-<div id="promoBox" class="panel hidden">
-<h2>Angebote &amp; Aktionen</h2>
-<div id="promoList"></div>
-</div>
-
-<div id="notifBox" class="panel hidden">
+<div id="notifBox" class="panel hidden" data-pane="account">
 <h2>Benachrichtigungen <span id="notifCount" class="badge hidden"></span></h2>
 <div id="notifList"></div>
 <button id="notifRead" class="secondary hidden">Alle als gelesen markieren</button>
 </div>
 
-<div id="profileBox" class="panel hidden">
+<div id="profileBox" class="panel hidden" data-pane="account">
 <h2>Mein Profil</h2>
 <div class="profilehead">
 <span class="avatar big" id="profAvatar"></span>
@@ -403,10 +488,24 @@ header{position:relative}
 <details class="hist"><summary>Mein Verlauf</summary><div id="myHistory"></div></details>
 </div>
 
+<div data-pane="card">
 <button id="shareCard">Treuekarte teilen</button>
 <div id="sharemsg" class="status hidden" aria-live="polite"></div>
 <button id="refresh" class="secondary">Karte aktualisieren</button>
-<button id="logoutCustomer" class="secondary">Abmelden</button>
+</div>
+<div class="panel" data-pane="account">
+<h2>Passwort ändern</h2>
+<form id="pwForm">
+<input type="email" id="pwUser" autocomplete="username" class="hidden" tabindex="-1" aria-hidden="true">
+<label class="small" for="pwOld">Aktuelles Passwort</label>
+<input id="pwOld" type="password" autocomplete="current-password">
+<label class="small" for="pwNew">Neues Passwort (mind. 6 Zeichen)</label>
+<input id="pwNew" type="password" autocomplete="new-password">
+<button id="pwSave" class="secondary">Passwort ändern</button>
+</form>
+<div id="pwmsg" class="status hidden" aria-live="polite"></div>
+</div>
+<div data-pane="account"><button id="logoutCustomer" class="secondary">Abmelden</button></div>
 </section>
 
 <section id="staffView" class="panel hidden">
@@ -518,15 +617,12 @@ header{position:relative}
 </section>
 
 <footer>
-<div class="contact">
-<strong>Pizzeria Italia</strong>
-<a href="https://maps.google.com/?q=Hauptstra%C3%9Fe+461,+26689+Augustfehn" target="_blank" rel="noopener">Hauptstraße 461, 26689 Augustfehn</a>
-<a href="tel:+4944894046450">Tel. 04489 / 404 64 50</a>
-</div>
-<div>Pizzeria Italia Loyalty · Treue lohnt sich.</div>
-<div style="margin-top:8px"><a href="/datenschutz" style="display:inline-block;padding:8px;color:#f0dfb5">Datenschutz</a></div>
+<div>Pizzeria Italia · Hauptstraße 461, 26689 Augustfehn</div>
+<div><a href="tel:+4944894046450">04489 / 404 64 50</a><a href="/datenschutz">Datenschutz</a></div>
 </footer>
 </div>
+
+<div id="qrZoom" class="lc-zoom hidden" role="dialog" aria-label="QR-Code"><div class="lc-zoombox"><div id="qrZoomImg"></div><span>Zum Scannen an der Kasse vorzeigen · Tippen zum Schließen</span></div></div>
 
 <div id="custDetail" class="detail hidden" role="dialog" aria-modal="true" aria-labelledby="dName">
 <div class="wrap">
@@ -553,6 +649,8 @@ header{position:relative}
 <button id="installBtn" class="hidden">App installieren</button>
 </div>
 
+<script src="/restaurant.js"></script>
+<script src="/app.js"></script>
 <script>
 "use strict";
 
@@ -589,6 +687,9 @@ function show(id){
  currentView=id;
  views.forEach(v=>$(v).classList.toggle("hidden",v!==id));
  updateAccountBar();
+ // Startseite, Navigation und Bereiche (app.js); ohne app.js bleibt die bisherige Ansicht stehen
+ window.PiApp?.update({view:id,staff:!!dash?.is_staff,recovering,card:card?{count:Math.max(0,Math.min(6,Number(card.stamp_count)||0)),qr:!!card.qr_token}:null});
+ if(id==="customerView")fitQr();
  hideSplash();
  maybeShowInstall();
 }
@@ -716,6 +817,7 @@ async function load(){
  if(!card&&!dash.is_staff){
   dash=null;
   show("auth");
+  window.PiApp?.go("card");
   msg("authmsg","Kundenkarte fehlt. Bitte Betreiber kontaktieren.");
   return;
  }
@@ -750,7 +852,6 @@ async function load(){
 
  clear("sharemsg");
  show("customerView");
- fitQr();
  crmCustomer();
 }
 
@@ -956,10 +1057,30 @@ $("saveNewPassword").onclick=()=>busy($("saveNewPassword"),async()=>{
  $("recoveryBox").classList.add("hidden");
  recovering=false;
  history.replaceState(null,"",location.pathname);
+ window.PiApp?.update({recovering:false});
+ window.PiApp?.go("card");
  msg("authmsg","Passwort erfolgreich geändert. Deine Karte wird geöffnet …");
  try{await load();}
  catch(e){msg("authmsg",err(e));}
 });
+
+// Passwort ändern: aktuelles Passwort zuerst prüfen, dann das neue setzen
+$("pwForm").onsubmit=ev=>{ev.preventDefault();busy($("pwSave"),async()=>{
+ clear("pwmsg");
+ const oldPw=$("pwOld").value,newPw=$("pwNew").value;
+ if(!oldPw){msg("pwmsg","Bitte dein aktuelles Passwort eingeben.");return;}
+ if(newPw.length<6){msg("pwmsg","Das neue Passwort muss mindestens 6 Zeichen haben.");return;}
+ try{
+  const {data:{user},error:ue}=await db.auth.getUser();
+  if(ue)throw ue;
+  const {error:se}=await db.auth.signInWithPassword({email:user.email,password:oldPw});
+  if(se){msg("pwmsg",se.code==="invalid_credentials"||/Invalid login/i.test(se.message||"")?"Das aktuelle Passwort ist falsch.":err(se));return;}
+  const {error}=await db.auth.updateUser({password:newPw});
+  if(error)throw error;
+  $("pwForm").reset();
+  msg("pwmsg","Passwort geändert.");
+ }catch(e){msg("pwmsg",err(e));}
+});};
 
 $("shareCard").onclick=async()=>{
  const shareData={
@@ -1227,6 +1348,7 @@ async function renderProfile(){
  if(p.avatar_path)await signedUrls([p.avatar_path]);
  const url=avatarUrls[p.avatar_path]||null;
  $("cardName").textContent=p.name||"Deine persönliche Treuekarte";
+ window.PiApp?.update({name:p.name||""});
  $("cardSince").textContent=p.registered_at?"Mitglied seit "+fmtD(p.registered_at):"";
  setAvatar($("cardAvatar"),url,p.name);
  setAvatar($("profAvatar"),url,p.name);
@@ -1257,6 +1379,7 @@ async function loadNotifs(){
  const unread=list.filter(n=>!n.read_at);
  $("notifBox").classList.remove("hidden");
  $("notifCount").textContent=unread.length;
+ window.PiApp?.update({unread:unread.length});
  $("notifCount").classList.toggle("hidden",!unread.length);
  $("notifRead").classList.toggle("hidden",!unread.length);
  $("notifList").innerHTML=list.length?list.slice(0,10).map(n=>`<div class="item${n.read_at?"":" unread"}"><span class="tag${n.kind==="offer"?"":" svc"}">${n.kind==="offer"?"Angebot":"Service"}</span><b>${esc(n.title)}</b><br>${esc(n.body)}<small>${fmtDT(n.created_at)}</small></div>`).join(""):'<p class="small">Noch keine Benachrichtigungen.</p>';
@@ -1574,7 +1697,9 @@ function crmReset(){
  setAvatar($("cardAvatar"),null,"PI");
  tabsOff();
  $("mgrTabs").classList.add("hidden");
- clear("profmsg");clear("promoMsg");
+ clear("profmsg");clear("promoMsg");clear("pwmsg");
+ $("pwForm").reset();
+ window.PiApp?.update({name:"",unread:0});
 }
 crmReset();
 // =================== Ende CRM-Erweiterung ===================
@@ -1684,6 +1809,7 @@ if(location.search==="?app=1")history.replaceState(null,"",location.pathname+loc
 
  }catch(e){
   show("auth");
+  window.PiApp?.go("card");
   msg("authmsg",err(e));
  }
 })();
