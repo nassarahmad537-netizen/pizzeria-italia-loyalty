@@ -1,6 +1,7 @@
 /* Startseite, Navigation und Restaurantinfos.
    Zeigt nur an: Anmeldung, Treuekarte, Stempel und QR-Code bleiben in index.html.
-   index.html meldet den Stand über PiApp.update(); hier wird nichts gespeichert oder gesendet. */
+   index.html meldet den Stand über PiApp.update(); hier wird nichts gesendet.
+   Zeiten, Gebühren und Schließungen pflegt der Manager im Admin-Panel (Restaurant-Einstellungen). */
 window.PiApp=(()=>{
 "use strict";
 const R=window.PiRestaurant;
@@ -95,11 +96,12 @@ const ORDER=[1,2,3,4,5,6,0];
 function renderTimes(){
  const now=new Date(),wd=R.weekday(now);
  const o=R.status("open",now),d=R.status("delivery",now);
- const text=(s,on,off)=>s.on?`${on} bis ${s.until} Uhr`:`${off} ${s.day} ab ${s.from} Uhr`;
- all("[data-status=open]").forEach(e=>{e.textContent=text(o,"Jetzt geöffnet","Geschlossen, wieder");e.classList.toggle("on",o.on);});
- all("[data-status=delivery]").forEach(e=>{e.textContent=text(d,"Wir liefern gerade,","Lieferung wieder");e.classList.toggle("on",d.on);});
- all("[data-today=open]").forEach(e=>{e.textContent=o.on?`heute bis ${o.until}`:`${o.day} ab ${o.from}`;});
- all("[data-today=delivery]").forEach(e=>{e.textContent=d.on?`heute bis ${d.until}`:`${d.day} ab ${d.from}`;});
+ const text=(s,on,off,none)=>s.on?(s.until?`${on} bis ${s.until} Uhr`:on):s.day?`${off} ${s.day} ab ${s.from} Uhr`:none;
+ const brief=s=>s.on?(s.until?`heute bis ${s.until}`:"jetzt"):s.day?`${s.day} ab ${s.from}`:"zurzeit nicht";
+ all("[data-status=open]").forEach(e=>{e.textContent=text(o,"Jetzt geöffnet","Geschlossen, wieder","Zurzeit geschlossen");e.classList.toggle("on",o.on);});
+ all("[data-status=delivery]").forEach(e=>{e.textContent=text(d,"Wir liefern gerade,","Lieferung wieder","Zurzeit keine Lieferung");e.classList.toggle("on",d.on);});
+ all("[data-today=open]").forEach(e=>{e.textContent=brief(o);});
+ all("[data-today=delivery]").forEach(e=>{e.textContent=brief(d);});
  const table=(el,kind,none,extra)=>{
   // gleiche aufeinanderfolgende Tage zusammenfassen
   const rows=[];
@@ -108,20 +110,34 @@ function renderTimes(){
    const a=R.DAYS[x.days[0]],z=R.DAYS[x.days[x.days.length-1]];
    const name=x.days.length===1?a:x.days.length===2?`${a} und ${z}`:`${a} bis ${z}`;
    return `<tr${x.days.includes(wd)?' class="now"':""}><th scope="row">${name}</th><td>${x.r||none}</td></tr>`;
-  }).join("")+(extra?`<tr><th scope="row">Feiertage</th><td>${extra}</td></tr>`:"");
+  }).join("")+(extra||[]).map(([n,r])=>`<tr><th scope="row">${n}</th><td>${r||none}</td></tr>`).join("");
  };
- table($("hoursOpen"),"open","geschlossen",range(R.DATA.holidayOpen));
- table($("hoursDelivery"),"delivery","keine Lieferung");
- const hol=R.upcomingHolidays(now);
+ const H=R.DATA.holidays,own=R.HOLIDAYS.filter(n=>n in H).map(n=>[n,range(H[n])]);
+ table($("hoursOpen"),"open","geschlossen",[["Feiertage",range(R.DATA.holidayOpen)],...own]);
+ table($("hoursDelivery"),"delivery","keine Lieferung",R.DATA.holidayDelivery==="weekday"?[]:[["Feiertage",range(R.DATA.holidayOpen&&R.DATA.holidayDelivery)]]);
+ const line=x=>{const [,m,t]=x.date.split("-").map(Number);return `${x.weekday}, ${t}.${m}. (${x.name}): ${x.hours?`${range(x.hours)} Uhr geöffnet`:"geschlossen"}.`;};
+ const hol=R.upcomingHolidays(now),off=R.closureNotice(now);
  $("holidayNote").classList.toggle("hidden",!hol.length);
- $("holidayNote").textContent=hol.map(x=>{const [,m,t]=x.date.split("-").map(Number);return `${x.weekday}, ${t}.${m}. (${x.name}): ${range(R.DATA.holidayOpen)} Uhr geöffnet.`;}).join(" ");
+ $("holidayNote").textContent=hol.map(line).join(" ");
+ // Schließung überall zeigen, auf der Startseite zusätzlich Feiertage der nächsten 7 Tage
+ all("[data-notice]").forEach(e=>{
+  const t=[off?.text,...(e.dataset.notice==="home"?hol.filter(x=>x.in<7).map(line):[])].filter(Boolean).join(" ");
+  e.textContent=t;e.classList.toggle("hidden",!t);e.classList.toggle("closed",!!off?.active);
+ });
 }
 
 // ---- Liefergebiet und Gebühr ----
 function renderFees(){
  const by=new Map();
  R.DATA.zones.forEach(z=>by.set(z.fee,[...(by.get(z.fee)||[]),z.name]));
- $("feeTable").innerHTML=[...by].map(([fee,n])=>`<tr><th scope="row">${n.join(", ")}</th><td>${euro(fee)}</td></tr>`).join("");
+ const fees=[...by].sort((a,b)=>a[0]-b[0]);
+ // Ortsnamen kommen aus dem Admin-Panel: nur als Text einsetzen
+ $("feeTable").replaceChildren(...fees.map(([fee,n])=>{
+  const tr=document.createElement("tr"),th=document.createElement("th"),td=document.createElement("td");
+  th.scope="row";th.textContent=n.join(", ");td.textContent=fee?euro(fee):"kostenlos";tr.append(th,td);return tr;
+ }));
+ const lo=fees[0][0],hi=fees[fees.length-1][0];
+ $("homeFees").textContent=`Mindestens ${euro(R.DATA.minOrder)}, Gebühr ${lo===hi?euro(lo):`${euro(lo)} bis ${euro(hi)}`}`;
  $("minOrder").textContent=euro(R.DATA.minOrder);
 }
 let picked=null;
@@ -168,9 +184,36 @@ $("calcPlace").oninput=()=>{picked=null;calc();};
 $("calcGoods").oninput=calc;
 $("calcForm").onsubmit=e=>{e.preventDefault();document.activeElement?.blur();calc();};
 
-renderFees();renderTimes();
-setInterval(renderTimes,30000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderTimes();});
+// ---- Einstellungen aus dem Admin-Panel ----
+// Der letzte Stand liegt im Browser, damit beim Start (auch offline) sofort die richtigen Zeiten stehen.
+const CACHE="pi-restaurant";
+let shown=null,drawn=false; // zuletzt übernommener Stand als Text; schon etwas angezeigt?
+function draw(){drawn=true;renderFees();renderTimes();calc();}
+function take(settings){
+ const t=JSON.stringify(settings);
+ if(t===shown||!R.configure(settings))return;
+ shown=t;draw();
+}
+async function sync(){
+ try{
+  const r=await fetch("/api/restaurant-settings",{cache:"no-store",signal:AbortSignal.timeout?.(8000)});
+  if(!r.ok)return;
+  const {settings}=await r.json();
+  if(settings===undefined)return;
+  take(settings);
+  try{localStorage.setItem(CACHE,JSON.stringify(settings));}catch{}
+ }catch{}
+}
+let known=null;
+try{known=JSON.parse(localStorage.getItem(CACHE));}catch{}
+if(known)take(known);
+// Erster Besuch: kurz auf den aktuellen Stand warten, statt womöglich falsche Zeiten aufblitzen zu lassen
+const start=()=>{if(!drawn)draw();};
+sync().then(start);
+setTimeout(start,2000);
+setInterval(()=>{if(drawn)renderTimes();},30000);
+setInterval(()=>{if(!document.hidden)sync();},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(drawn)renderTimes();sync();}});
 apply();
 return {update,go};
 })();

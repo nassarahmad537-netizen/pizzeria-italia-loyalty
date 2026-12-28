@@ -716,7 +716,7 @@ V.team=(el,soft)=>{
    </section>
    <section class="card"><header><h3>${ico("i-info")}Rollen &amp; Rechte</h3></header>
     <div class="tscroll"><table class="tbl"><tr><th>Funktion</th><th>Mitarbeiter</th><th>Manager</th></tr>
-    ${[["QR scannen, Stempel vergeben","✓","✓"],["Belohnung einlösen","✓","✓"],["Kunden, Verlauf, Berichte","–","✓"],["Aktionen &amp; E-Mails","–","✓"],["Mitarbeiter verwalten","–","✓"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table></div>
+    ${[["QR scannen, Stempel vergeben","✓","✓"],["Belohnung einlösen","✓","✓"],["Kunden, Verlauf, Berichte","–","✓"],["Aktionen &amp; E-Mails","–","✓"],["Restaurant-Einstellungen","–","✓"],["Mitarbeiter verwalten","–","✓"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table></div>
     <p class="small" style="margin-top:10px">Die Rolle „Manager“ ist im System festgelegt und kann nicht über das Dashboard vergeben oder entzogen werden.</p>
    </section>
   </div>
@@ -837,3 +837,153 @@ function renderSysData(){
  const l=$("sysLog");
  if(l)l.innerHTML=S.log.length?`<div class="list">${S.log.slice(0,40).map(x=>`<div class="li"><span class="ic ${x.level==="error"?"bad":x.level==="warn"?"warn":"ok"}">${ico(x.level==="error"?"i-alert":x.level==="warn"?"i-info":"i-check")}</span><div class="tx"><b>${esc(x.scope)}</b><span>${esc(x.msg)}</span></div><time>${esc(new Date(x.at).toLocaleTimeString("de-DE"))}</time></div>`).join("")}</div>`:emptyBox("Keine Einträge in dieser Sitzung.","i-check");
 }
+
+/* ================= Restaurant-Einstellungen =================
+   Zeiten, Liefergebiete und Schließungen. Prüfregeln und Startwerte: restaurant.js.
+   Gespeichert wird über netlify/functions/restaurant-settings.mts (Managerrolle wird dort geprüft).
+   Jede Karte speichert nur ihren eigenen Bereich. */
+const PR=window.PiRestaurant;
+const WEEK=[1,2,3,4,5,6,0];
+const cents=c=>(c/100).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2});
+function toCents(v){const s=String(v).replace(/[\s€]/g,"");return /^\d{1,4}([.,]\d{1,2})?$/.test(s)?Math.round(Number(s.replace(",","."))*100):NaN;}
+const readRange=(b,k)=>[1,2].map(n=>Number(b.querySelector(`[data-t="${k}${n}"]`).value));
+// Auswahl in Viertelstunden, immer im 24-Stunden-Format (Zeitfelder des Browsers zeigen je nach Sprache AM/PM)
+const timeSel=(k,v,label)=>{const l=Array.from({length:97},(_,i)=>i*15);if(!l.includes(v))l.push(v);
+ return `<select data-t="${k}" aria-label="${esc(label)}">${l.sort((a,b)=>a-b).map(m=>`<option value="${m}"${m===v?" selected":""}>${PR.time(m)}</option>`).join("")}</select>`;};
+const timePair=(k,r,label)=>`<span class="tp" data-tp="${k}">${timeSel(k+1,r[0],label+" von")}<i>–</i>${timeSel(k+2,r[1],label+" bis")}</span>`;
+async function restApi(patch){
+ const o={cache:"no-store"};
+ if(patch){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session)throw new Error("Sitzung abgelaufen. Bitte neu anmelden.");
+  Object.assign(o,{method:"PUT",headers:{authorization:"Bearer "+session.access_token,"content-type":"application/json"},body:JSON.stringify(patch)});
+ }
+ const res=await fetch("/api/restaurant-settings",o);
+ let d=null;try{d=await res.json();}catch{}
+ if(!res.ok||!d||d.settings===undefined)throw new Error(d?.message||`Die Einstellungen sind nicht erreichbar (${res.status}).`);
+ if(!PR.configure(d.settings))throw new Error("Die gespeicherten Einstellungen sind nicht lesbar.");
+ S.restAt=d.updated_at;
+ return d;
+}
+function renderRestLive(){
+ const b=$("rLive");if(!b)return;
+ const o=PR.status("open"),d=PR.status("delivery"),c=PR.closureNotice();
+ const t=(s,on,off)=>s.on?on+(s.until?` bis ${s.until} Uhr`:""):off+(s.day?`, wieder ${s.day} ab ${s.from} Uhr`:"");
+ b.innerHTML=`<span class="badge ${o.on?"ok":"bad"}">${esc(t(o,"Geöffnet","Geschlossen"))}</span><span class="badge ${d.on?"ok":"mute"}">${esc(t(d,"Lieferung","Keine Lieferung"))}</span>${c?`<p class="small">${esc(c.text)}</p>`:""}<p class="small">So sehen es die Kunden gerade.${S.restAt?` Zuletzt gespeichert: ${esc(fmtDT(S.restAt))}.`:""}</p>`;
+}
+const zoneRow=z=>`<div class="zrow"><input data-z="name" maxlength="40" value="${esc(z.name)}" aria-label="Ort" placeholder="Ort"><input data-z="plz" inputmode="numeric" maxlength="5" value="${esc(z.plz)}" aria-label="Postleitzahl" placeholder="PLZ"><input data-z="fee" inputmode="decimal" maxlength="6" value="${z.fee==null?"":cents(z.fee)}" aria-label="Liefergebühr in Euro" placeholder="0,00"><button type="button" class="icon" data-zdel aria-label="${esc(z.name||"Gebiet")} entfernen">${ico("i-x")}</button></div>`;
+
+V.restaurant=async(el,soft)=>{
+ if(soft&&el.dataset.v==="restaurant"&&$("rLive")){renderRestLive();return;}
+ el.dataset.v="restaurant";
+ const top=head("Betrieb","Restaurant-Einstellungen","Änderungen erscheinen nach dem Speichern automatisch auf der Startseite und im Lieferbereich.");
+ el.innerHTML=`<div class="view">${top}<div class="sk" style="height:220px"></div></div>`;
+ const here=()=>S.view==="restaurant"&&el.dataset.v==="restaurant";
+ try{await restApi();}
+ catch(e){
+  if(!here())return;
+  el.innerHTML=`<div class="view">${top}<div class="note bad">${esc(errText(e))}</div><div class="actions"><button id="rRetry" class="ghost">${ico("i-refresh")}Erneut laden</button></div></div>`;
+  $("rRetry").onclick=()=>V.restaurant(el);
+  return;
+ }
+ if(!here())return;
+ const D=PR.DATA,day=PR.dateKey();
+ const ov=D.override&&(!D.override.day||D.override.day===day)?D.override:null;
+ const cl=D.closure&&(!D.closure.to||D.closure.to>=day)?D.closure:null;
+ const save=(id,hint="")=>`<div class="actions rsave"><button id="${id}">Speichern</button><span class="small rdirty hidden">Noch nicht gespeichert</span>${hint}</div>`;
+ el.innerHTML=`<div class="view">${top}
+ <div class="grid g2 rest">
+  <section class="card" id="rStatus"><header><h3>${ico("i-home")}Geöffnet oder geschlossen</h3></header>
+   <div id="rLive" class="rlive"></div>
+   <div class="mini">Von Hand umschalten</div>
+   <div class="seg" id="rMode" role="group" aria-label="Status">${[["auto","Nach Plan"],["open","Geöffnet"],["closed","Geschlossen"]].map(([v,t])=>`<button type="button" data-m="${v}" class="${(ov?.mode||"auto")===v?"on":""}" aria-pressed="${(ov?.mode||"auto")===v}">${t}</button>`).join("")}</div>
+   <div id="rForBox" class="${ov?"":"hidden"}"><label class="f" for="rFor">Gilt</label><select id="rFor"><option value="day">nur heute</option><option value="keep"${ov&&!ov.day?" selected":""}>bis ich es wieder ändere</option></select><p class="small" id="rForTxt"></p></div>
+   <div class="mini">Vorübergehende Schließung</div>
+   <label class="check"><input type="checkbox" id="rClOn"${cl?" checked":""}><span>Schließung eintragen, zum Beispiel Betriebsferien</span></label>
+   <div id="rClBox" class="${cl?"":"hidden"}">
+    <div class="row two"><div><label class="f" for="rClFrom">Erster Tag</label><input type="date" id="rClFrom" value="${esc(cl?.from||day)}"></div><div><label class="f" for="rClTo">Letzter Tag</label><input type="date" id="rClTo" value="${esc(cl?.to||"")}"></div></div>
+    <p class="small">Ohne letzten Tag bleibt bis auf Weiteres geschlossen.</p>
+    <label class="f" for="rClNote">Hinweis für Kunden (freiwillig)</label><input id="rClNote" maxlength="140" value="${esc(cl?.note||"")}" placeholder="z. B. Wir machen Betriebsferien.">
+   </div>${save("rSaveStatus")}
+  </section>
+
+  <section class="card" id="rFees"><header><h3>${ico("i-euro")}Liefergebiete und Mindestbestellwert</h3></header>
+   <label class="f" for="rMin" style="margin-top:0">Mindestbestellwert in €</label><input id="rMin" inputmode="decimal" maxlength="7" value="${cents(D.minOrder)}">
+   <div class="zrow zhead"><span>Ort</span><span>PLZ</span><span>Gebühr €</span><span></span></div>
+   <div id="rZones">${D.zones.map(zoneRow).join("")}</div>
+   <button type="button" id="rZoneAdd" class="ghost sm">Gebiet hinzufügen</button>${save("rSaveFees")}
+  </section>
+
+  <section class="card" id="rHours"><header><h3>${ico("i-clock")}Öffnungs- und Lieferzeiten</h3></header>
+   ${WEEK.map(i=>{const o=D.open[i],d=D.delivery[i],n=PR.DAYS[i];return `<div class="drow" data-day="${i}"><b>${n}</b>
+    <label class="check"><input type="checkbox" data-c="rest"${o?"":" checked"}><span>Ruhetag</span></label>
+    <div class="dl" data-line="o"><span>Geöffnet</span>${timePair("o",o||[960,1320],n+" geöffnet")}</div>
+    <div class="dl" data-line="d"><label class="check"><input type="checkbox" data-c="del"${d||!o?" checked":""}><span>Lieferung</span></label>${timePair("d",d||(o||[1020,1320]),n+" Lieferung")}</div></div>`;}).join("")}
+   ${save("rSaveHours")}
+  </section>
+
+  <section class="card" id="rHol"><header><h3>${ico("i-star")}Feiertage</h3></header>
+   <div class="drow" id="rHolAll"><b>Alle Feiertage</b>
+    <label class="check"><input type="checkbox" data-c="rest"${D.holidayOpen?"":" checked"}><span>Geschlossen</span></label>
+    <div class="dl" data-line="o"><span>Geöffnet</span>${timePair("o",D.holidayOpen||[720,1320],"Feiertage geöffnet")}</div>
+    <div class="dl" data-line="d"><select data-c="hdel" aria-label="Lieferung an Feiertagen">${[["weekday","Lieferung wie am Wochentag"],["own","Lieferung zu eigenen Zeiten"],["none","Keine Lieferung"]].map(([v,t])=>`<option value="${v}"${(D.holidayDelivery==="weekday"?"weekday":D.holidayDelivery?"own":"none")===v?" selected":""}>${t}</option>`).join("")}</select>${timePair("d",Array.isArray(D.holidayDelivery)?D.holidayDelivery:(D.holidayOpen||[720,1320]),"Feiertage Lieferung")}</div></div>
+   <details class="hdays"${Object.keys(D.holidays).length?" open":""}><summary>Einzelne Feiertage anders einstellen</summary>
+   ${PR.HOLIDAYS.map(n=>{const has=n in D.holidays,r=D.holidays[n],eve=n==="Heiligabend"||n==="Silvester";return `<div class="hrow" data-hol="${esc(n)}"><b>${esc(n)}</b><select aria-label="${esc(n)}"><option value="std">${eve?"Wie Wochentag":"Wie alle Feiertage"}</option><option value="own"${has&&r?" selected":""}>Eigene Zeiten</option><option value="closed"${has&&!r?" selected":""}>Geschlossen</option></select>${timePair("o",r||[720,1320],n)}</div>`;}).join("")}</details>
+   ${save("rSaveHol")}
+  </section>
+ </div></div>`;
+
+ // Nur zeigen, was gerade gilt
+ let mode=ov?.mode||"auto";
+ const vis=(e,on)=>e.classList.toggle("hidden",!on);
+ const refresh=()=>{
+  vis($("rForBox"),mode!=="auto");vis($("rClBox"),$("rClOn").checked);
+  $("rForTxt").textContent=mode==="open"?"Lieferung läuft weiter nach den eingetragenen Lieferzeiten.":"Auch die Lieferung ist dann geschlossen.";
+  document.querySelectorAll("#rMode button").forEach(b=>{const on=b.dataset.m===mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});
+  document.querySelectorAll("#rHours .drow").forEach(b=>{const rest=b.querySelector("[data-c=rest]").checked;b.querySelectorAll(".dl").forEach(l=>vis(l,!rest));vis(b.querySelector("[data-tp=d]"),b.querySelector("[data-c=del]").checked);});
+  const h=$("rHolAll"),rest=h.querySelector("[data-c=rest]").checked;
+  h.querySelectorAll(".dl").forEach(l=>vis(l,!rest));vis(h.querySelector("[data-tp=d]"),h.querySelector("[data-c=hdel]").value==="own");
+  document.querySelectorAll("#rHol .hrow").forEach(b=>vis(b.querySelector(".tp"),b.querySelector("select").value==="own"));
+ };
+ const dirty=(e,on=true)=>{const c=e.closest(".card");if(c)c.querySelector(".rdirty").classList.toggle("hidden",!on);};
+ const root=el.querySelector(".rest");
+ root.addEventListener("input",e=>{dirty(e.target);refresh();});
+ root.addEventListener("change",refresh);
+ $("rMode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mode=b.dataset.m;dirty(b);refresh();};
+ $("rZoneAdd").onclick=()=>{$("rZones").insertAdjacentHTML("beforeend",zoneRow({name:"",plz:"",fee:null}));dirty($("rZones"));$("rZones").lastElementChild.querySelector("input").focus();};
+ $("rZones").onclick=e=>{const b=e.target.closest("[data-zdel]");if(!b)return;b.closest(".zrow").remove();dirty($("rZones"));};
+ refresh();renderRestLive();
+
+ const bind=(id,what,read)=>{$(id).onclick=()=>busy($(id),async()=>{
+  try{
+   const patch=read();
+   PR.check({...PR.DATA,...patch}); // gleiche Prüfung wie auf dem Server, sofortige Rückmeldung
+   await restApi(patch);
+   logEv("info","Restaurant",what+" gespeichert");toast(what+" gespeichert. Kunden sehen die Änderung automatisch.");
+   if($(id))dirty($(id),false);
+   renderRestLive();
+  }catch(e){toast(errText(e),"err");if(e?.code!=="INVALID_SETTINGS")logEv("error","Restaurant",errText(e));}
+ });};
+ bind("rSaveStatus","Status",()=>({
+  override:mode==="auto"?null:{mode,day:$("rFor").value==="day"?PR.dateKey():null},
+  closure:$("rClOn").checked?{from:$("rClFrom").value,to:$("rClTo").value||null,note:$("rClNote").value}:null
+ }));
+ bind("rSaveHours","Öffnungs- und Lieferzeiten",()=>{
+  const open=Array(7).fill(null),delivery=Array(7).fill(null);
+  document.querySelectorAll("#rHours .drow").forEach(b=>{
+   if(b.querySelector("[data-c=rest]").checked)return;
+   open[b.dataset.day]=readRange(b,"o");
+   if(b.querySelector("[data-c=del]").checked)delivery[b.dataset.day]=readRange(b,"d");
+  });
+  return {open,delivery};
+ });
+ bind("rSaveHol","Feiertage",()=>{
+  const h=$("rHolAll"),rest=h.querySelector("[data-c=rest]").checked,m=h.querySelector("[data-c=hdel]").value,holidays={};
+  document.querySelectorAll("#rHol .hrow").forEach(b=>{const v=b.querySelector("select").value;if(v!=="std")holidays[b.dataset.hol]=v==="own"?readRange(b,"o"):null;});
+  return {holidayOpen:rest?null:readRange(h,"o"),holidayDelivery:rest||m==="weekday"?"weekday":m==="own"?readRange(h,"d"):null,holidays};
+ });
+ bind("rSaveFees","Liefergebiete und Mindestbestellwert",()=>({
+  minOrder:toCents($("rMin").value),
+  zones:[...document.querySelectorAll("#rZones .zrow")].map(b=>{const g=k=>b.querySelector(`[data-z=${k}]`).value;return {name:g("name"),plz:g("plz"),fee:toCents(g("fee"))};})
+ }));
+};

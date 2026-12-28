@@ -303,3 +303,102 @@ dialog p{color:var(--muted);font-size:14px;white-space:pre-line}
 }
 
 #scanCard .actions button{flex:1 1 180px}
+
+
+/* ---------- Restaurant-Einstellungen ---------- */
+.rest{align-items:start}
+.row.two{grid-template-columns:1fr 1fr}
+.rlive{display:flex;flex-wrap:wrap;gap:6px}
+.rlive p{flex-basis:100%;margin:0}
+.rest .badge{height:auto;min-height:24px;padding:3px 10px;white-space:normal}
+.rest .check{padding:6px 0;align-items:center}
+.rest .check input{flex:none}
+.rsave{align-items:center}
+.rdirty{color:var(--gold-2)}
+.tp{display:inline-flex;align-items:center;gap:6px}
+.tp i{font-style:normal;color:var(--muted)}
+.dl .tp select,.tp select{flex:none;width:88px;padding:7px 24px 7px 10px;min-height:40px;background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;font-variant-numeric:tabular-nums}
+.drow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--hair)}
+.drow>b,.hrow>b{color:var(--ivory);font-weight:600;font-size:14.5px}
+.dl{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:44px;color:var(--muted);font-size:14px}
+.dl select{flex:1 1 200px;width:auto}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 168px;align-items:center;gap:6px 10px;padding:6px 0;border-bottom:1px solid var(--hair)}
+.hrow .tp{grid-column:1/-1;justify-self:end}
+.hrow select{min-height:40px;padding:7px 30px 7px 11px;font-size:14px}
+.hdays summary{padding:12px 0 8px;color:var(--gold-2);font-weight:600;font-size:14px;cursor:pointer}
+.zrow{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px 40px;gap:6px;margin-bottom:6px}
+.zrow input{padding:7px 9px;min-height:40px}
+.zrow button.icon{width:40px;min-height:40px}
+.zhead{margin:12px 0 4px;font-size:12px;color:var(--muted)}
+
+/* ---------- Kompakte Ansicht für Handy und Tablet ----------
+   Eingabefelder mit 16px Schrift, sonst zoomt iOS beim Antippen in die Seite. */
+@media(max-width:899px){
+ body{font-size:14px;line-height:1.45}
+ h1{font-size:26px}h2{font-size:20px}h3{font-size:17px;line-height:1.2}
+ .small{font-size:12.5px;line-height:1.45}
+ button,.btn{min-height:40px;padding:0 14px;font-size:13.5px;border-radius:10px}
+ button.sm,.btn.sm{min-height:36px;padding:0 11px;font-size:12.5px}
+ button.icon{width:40px;padding:0}
+ input,select,textarea{min-height:40px;padding:7px 11px;font-size:16px;border-radius:10px}
+ .search input{padding-left:42px}
+ textarea{min-height:84px}
+ label.f{margin:8px 0 4px}
+ .check{padding:6px 0}
+ .actions{gap:7px;margin-top:10px}
+ .note{margin-top:8px;padding:8px 11px;border-radius:10px;font-size:12.5px}
+ .topbar{padding:6px 12px;padding-top:calc(6px + env(safe-area-inset-top,0px));gap:8px}
+ .topbar .title b{font-size:18px}
+ .topbar .title span{font-size:10.5px}
+ main.content{padding:10px 12px calc(66px + var(--safe-b))}
+ .bottombar{padding:2px 4px calc(2px + var(--safe-b))}
+ .bottombar a{gap:1px;padding:5px 2px}
+ .sidebar{padding:14px 12px}
+ .brand{padding-bottom:12px;margin-bottom:6px}
+ .nav a{padding:9px 11px}
+ .nav .sec{padding:10px 11px 4px}
+ .vhead{gap:8px;margin:2px 0 10px}
+ .vhead h1{margin-top:5px!important}
+ .vhead p{margin-top:4px;font-size:13px}
+ .grid{gap:9px}
+ .view>.grid,.view>.card{margin-top:9px!important}
+ .card{padding:12px 13px;border-radius:14px}
+ .card>header{margin-bottom:8px}
+ .card>header .badge,.card>header button{flex:none}
+ .promo{padding:0}
+ .promo .pb{padding:11px 13px 13px}
+ .kpis{gap:8px;margin-bottom:9px}
+ .kpi{padding:9px 11px;border-radius:13px}
+ .kpi .k{font-size:11px;line-height:1.25}
+ .kpi .v{margin:5px 0 2px;font-size:24px}
+ .kpi .s{font-size:11.5px}
+ .li{gap:10px;padding:8px 0}
+ .li .ic{width:30px;height:30px}
+ .sys{gap:10px;padding:7px 0}
+ .crow{padding:8px 6px}
+ .crow .av{width:38px;height:38px}
+ .kv{gap:5px 14px;margin:8px 0;font-size:13px}
+ .mini{margin:13px 0 6px}
+ .toolbar{gap:7px;margin-bottom:9px}
+ .empty{min-height:84px;padding:12px}
+ .chart{min-height:0}
+ .scanframe{aspect-ratio:auto;min-height:118px}
+ .scanframe svg{width:32px;height:32px}
+ .av.big{width:58px;height:58px;font-size:21px}
+ .drawer .dh{padding:9px 14px;padding-top:calc(9px + env(safe-area-inset-top,0px))}
+ .drawer .db{padding:12px 14px calc(24px + var(--safe-b))}
+ .loyal{margin:10px 0;padding:12px 14px;border-radius:14px}
+ .stamps.lg{gap:6px;margin:9px 0}
+ .stamps.lg i{flex:0 0 34px}
+ .toasts{bottom:calc(62px + var(--safe-b))}
+ .toast{padding:10px 12px}
+ dialog{padding:16px}
+ #login{padding:16px 14px}
+ .login-card{padding:24px 20px 18px;border-radius:20px}
+ .login-card .crest{gap:7px;margin-bottom:12px}
+ .login-card .crest img{width:56px;height:56px}
+ .login-card button{margin-top:12px}
+ .drow{padding:6px 0}
+ .dl{min-height:42px}
+}
+@media(max-width:360px){.card>header{flex-wrap:wrap}.hrow{grid-template-columns:minmax(0,1fr) 150px}}

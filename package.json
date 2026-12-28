@@ -1,0 +1,10 @@
+{
+  "name": "pizzeria-italia-loyalty",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/restaurant.test.cjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}

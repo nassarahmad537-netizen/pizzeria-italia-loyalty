@@ -1,7 +1,7 @@
 /* Pizzeria Italia Loyalty – minimaler Service Worker.
    Speichert nur die App-Hülle (Seite, Logo, Icons) für den Start vom Home-Bildschirm.
    Anfragen an Supabase und andere Server werden nie zwischengespeichert. */
-const CACHE="pi-loyalty-v4";
+const CACHE="pi-loyalty-v5";
 const SHELL=["/","/app.css","/app.js","/restaurant.js","/scan-app.js","/fonts/cormorant-600.woff2","/fonts/manrope.woff2","/img/card-oven.jpg","/img/card-basil.jpg","/logo.svg","/logo.png","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/apple-touch-icon.png"];
 
 self.addEventListener("install",e=>{

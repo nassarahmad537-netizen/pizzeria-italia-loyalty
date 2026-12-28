@@ -38,10 +38,12 @@ header.topbar{display:flex;align-items:center;gap:12px;padding:0 0 12px;text-ali
 .hero-img img{display:block;width:100%;height:100%;object-fit:cover;object-position:70% 78%}
 .hero-txt{position:relative;margin-top:-52px;padding:0 18px}
 .hero h1{margin:0;font-size:clamp(50px,15.5vw,68px);line-height:.92;color:var(--text);letter-spacing:-.01em}
-.hero-sub{max-width:34ch;margin:12px 0 0;font-size:16px;color:var(--soft)}
 .open{display:flex;align-items:center;gap:9px;margin:14px 0 0;font-weight:600;font-size:15px;color:var(--no)}
 .open::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:currentColor}
 .open.on{color:var(--ok)}
+.open:empty{visibility:hidden}.open:empty::after{content:"0"}
+.notice,.block p.notice{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--accent);overflow-wrap:anywhere}
+.notice.closed{padding:8px 11px;border-left:3px solid var(--no);border-radius:4px;background:rgba(214,59,53,.12);color:var(--text)}
 .hero-acts,.loy-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .hero-acts>.btn,.loy-acts>.btn,.loy-acts>button{margin:0;padding:12px 10px}
 .loy-acts>.hidden+*{grid-column:1/-1}
@@ -68,6 +70,7 @@ header.topbar{display:flex;align-items:center;gap:12px;padding:0 0 12px;text-ali
 .facts{margin-top:22px;border-top:1px solid var(--line)}
 .facts a{display:flex;justify-content:space-between;gap:16px;padding:16px 4px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;font-size:15px}
 .facts span{color:var(--soft);text-align:right}
+.facts small{display:block;font-size:.88em}
 
 /* Infoseite */
 #infoView>h1{margin:14px 0 4px;font-size:clamp(36px,10vw,46px);line-height:1;color:var(--text);text-wrap:balance}
@@ -125,7 +128,7 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .loy-stamps,.loy-acts{grid-column:2}.loy-stamps{grid-row:1;gap:12px;margin:0}.loy-acts{grid-row:2}
  [data-loy=guest] .loy-acts{grid-row:1/3;margin:0}
  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
- .facts a{flex-direction:column;gap:4px}.facts span{text-align:left}
+ .facts a{flex-direction:column;justify-content:flex-start;gap:4px}.facts span{text-align:left}
  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 64px}
  .contactblock .btn{max-width:340px}
 }
@@ -133,18 +136,18 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
 /* Kompakte Ansicht für Handy und Tablet. Ab 900px gelten nur die Maße oben.
    Eingabefelder behalten 16px Schrift, sonst zoomt iOS beim Antippen in die Seite. */
 @media(max-width:899px){
- :root{--tab:52px}
+ :root{--tab:48px}
  body{padding:calc(6px + env(safe-area-inset-top)) 14px calc(var(--tab) + 10px + env(safe-area-inset-bottom))}
  body[data-page=none]{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
  p{line-height:1.45}
 
  /* Kopfzeile und Navigation */
- header.topbar{gap:8px;padding-bottom:7px}
+ header.topbar{gap:8px;padding-bottom:5px}
  .brand{gap:8px}
- .brand img{width:34px;height:34px}
- .brand b{font-size:19px}
+ .brand img{width:30px;height:30px}
+ .brand b{font-size:18px}
  .brand small{margin-top:1px;font-size:11px;line-height:1.2}
- .topbar .themebtn{position:relative;width:36px;height:36px;min-height:36px}
+ .topbar .themebtn{position:relative;width:34px;height:34px;min-height:34px}
  .topbar .themebtn::after{content:"";position:absolute;inset:-5px}
  .themebtn svg{width:18px;height:18px}
  .tabbar a{gap:2px;font-size:11px;line-height:1.2}
@@ -153,38 +156,40 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .navbadge{top:4px;min-width:16px;height:16px;border-radius:8px;font-size:10px;line-height:16px}
 
  /* Buttons, Felder, Flächen */
- input,button,a.btn,textarea,select{min-height:44px;margin:4px 0;padding:8px 12px;border-radius:10px}
- button,a.btn{font-size:14px;line-height:1.25}
- .panel,.card{margin-bottom:10px;padding:13px 14px;border-radius:14px;box-shadow:0 8px 20px #0004}
+ input,button,a.btn,textarea,select{min-height:40px;margin:3px 0;padding:6px 11px;border-radius:9px}
+ button,a.btn{font-size:13.5px;line-height:1.25}
+ .panel,.card{margin-bottom:8px;padding:10px 12px;border-radius:12px;box-shadow:0 8px 20px #0004}
  .light .panel,.light .card{box-shadow:0 6px 16px #6b54241c}
  .panel>:last-child{margin-bottom:0}
- h2{font-size:16px;margin-bottom:8px}
- #customerView .panel h2{margin-bottom:6px;font-size:20px}
- .small{font-size:12.5px;line-height:1.5}
- .panel p.small{margin:6px 0}
+ h2{font-size:15.5px;margin-bottom:6px}
+ #customerView .panel h2{margin-bottom:4px;font-size:18.5px}
+ .small{font-size:12.5px;line-height:1.42}
+ .panel p.small{margin:4px 0}
+ .panel p.small[style]{margin:8px 0 2px!important}
  .panel>p.small:last-child,#promoList .promo:last-child{margin-bottom:0}
- label.small{margin-top:6px}
+ label.small{margin-top:4px}
  .status{margin:8px 0;padding:9px 11px}
- hr,#staffView hr{margin:13px 0}
+ hr,#staffView hr{margin:9px 0}
  .row2{gap:0 8px}
 
  /* Titelbild */
- .hero-img{height:clamp(120px,20svh,176px)}
+ .hero-img{height:clamp(96px,15svh,136px)}
  .hero-img img{object-position:60% 84%}
- .hero-txt{margin-top:-32px;padding:0 14px}
- .hero h1{font-size:clamp(32px,9.6vw,42px);line-height:1}
- .hero-sub{max-width:none;margin-top:4px;font-size:14px;line-height:1.4}
- .open{gap:7px;margin-top:7px;font-size:13.5px}
+ .hero-txt{margin-top:-30px;padding:0 14px}
+ .hero h1{font-size:clamp(29px,8.4vw,36px);line-height:1}
+ .open{gap:7px;margin-top:4px;font-size:13.5px}
+ .notice,.block p.notice{margin-top:4px;font-size:13px;line-height:1.4}
+ .notice.closed{padding:6px 9px}
  .open::before{width:8px;height:8px}
- .hero-acts,.loy-acts{gap:8px;margin-top:10px}
- .hero-acts>.btn,.loy-acts>.btn,.loy-acts>button{padding:8px 6px}
+ .hero-acts,.loy-acts{gap:8px;margin-top:8px}
+ .hero-acts>.btn,.loy-acts>.btn,.loy-acts>button{padding:6px}
 
  /* Treuekarte auf der Startseite */
- .loy{margin-top:14px;padding:13px 14px 14px;border-radius:14px}
- .loy h2{font-size:23px}
- .loy p{margin-top:5px;font-size:13.5px;line-height:1.4}
- .loy-stamps{grid-template-columns:repeat(6,32px);justify-content:start;gap:8px;margin-top:9px}
- .loy-stamps i{font-size:15px}
+ .loy{margin-top:10px;padding:10px 12px 11px;border-radius:12px}
+ .loy h2{font-size:20px}
+ .loy p{margin-top:3px;font-size:13px;line-height:1.38}
+ .loy-stamps{grid-template-columns:repeat(6,28px);justify-content:start;gap:7px;margin-top:7px}
+ .loy-stamps i{font-size:13px}
  .loy-wait i{height:14px;margin:8px 0}
  .loy-wait i:first-child{height:22px}
  .boot{padding:14px;border-radius:14px}
@@ -195,20 +200,26 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .promo div{padding:9px 11px}
  .promo b{margin-bottom:2px;font-size:16px}
  .promo p{margin:2px 0;font-size:13.5px}
- .facts{margin-top:12px}
- .facts a{align-items:center;min-height:44px;padding:6px 2px;font-size:14px}
+ .facts{margin-top:8px}
+ .facts a{align-items:center;min-height:40px;padding:4px 2px;font-size:13.5px;line-height:1.35}
 
  /* Infoseite */
- #infoView>h1{margin:6px 0 0;font-size:clamp(25px,7.4vw,32px)}
- .block{padding:13px 0}
- .block h2{font-size:22px}
- .block p{margin:6px 0;font-size:14.5px}
- .block .open{margin:4px 0 5px;font-size:13.5px}
- .block p.small{margin-top:7px;font-size:12.5px}
- .hours{font-size:14px}
- .hours th,.hours td{padding-top:5px;padding-bottom:5px}
+ #infoView>h1{margin:2px 0 0;font-size:clamp(22px,6.3vw,28px)}
+ .block{padding:9px 0}
+ .block h2{font-size:19.5px}
+ .block p{margin:4px 0;font-size:14px;line-height:1.4}
+ .block .open{margin:2px 0 3px;font-size:13.5px}
+ .block p.small{margin-top:5px;font-size:12.5px}
+ .hours{font-size:13.5px;line-height:1.35}
+ .hours th,.hours td{padding-top:3px;padding-bottom:3px}
  .fees{margin-top:5px}
- .block label.small{margin-top:7px;font-size:13px}
+ .block label.small{margin-top:4px;font-size:12.5px;letter-spacing:0;white-space:nowrap}
+ /* Rechner und Kontakt nebeneinander */
+ #calcForm{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:end}
+ #calcForm .choice{grid-column:1/-1;order:1}
+ .contactblock{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+ .contactblock h2,.contactblock p{grid-column:1/-1}
+ .contactblock .btn{padding:6px;text-align:center}
  .choice{gap:6px}
  .choice button{padding:6px 13px;font-size:13px}
  .calc-out p{font-size:14px}
@@ -220,7 +231,7 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .seg button{border-radius:9px;padding:6px}
 
  /* Treuekarte: flacher und mit kleineren Stempeln, der QR-Code bleibt gleich groß */
- .lcard-wrap{margin-bottom:10px}
+ .lcard-wrap{margin-bottom:8px}
  .lcard{padding:2.4cqw 2.8cqw 2.8cqw;box-shadow:0 0 0 1px #6b5424,0 8px 20px #0007,inset 0 0 6cqw #0006}
  .light .lcard{box-shadow:0 0 0 1px #6b5424,0 8px 18px #4b390f33,inset 0 0 6cqw #0006}
  .lc-flag{top:-1.2cqw;height:5.4cqw}
@@ -245,22 +256,22 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
 
  /* Konto */
  .profilehead{gap:11px;margin-bottom:4px}
- .avatar.big{width:54px;height:54px;font-size:19px}
+ .avatar.big{width:46px;height:46px;font-size:17px}
  .item{margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13.5px;line-height:1.4}
- .switch{margin:4px 0;padding:3px 0;font-size:13.5px}
+ .switch{margin:2px 0;padding:3px 0;font-size:13.5px;line-height:1.35}
  .switch input{margin:0;padding:0}
- details.hist{margin-top:6px}
- details.hist summary{padding:11px 0;font-size:14px}
+ details.hist{margin-top:2px}
+ details.hist summary{padding:8px 0;font-size:14px}
 
  /* Mitarbeiter- und Managerbereich */
- .accountbar{gap:6px 10px;margin-bottom:10px;padding:8px 10px;border-radius:12px}
+ .accountbar{gap:5px 10px;margin-bottom:8px;padding:7px 10px;border-radius:12px}
  .accountbar .who{line-height:1.35}
- .accountbar button{min-height:42px;padding:6px 10px;font-size:13px}
+ .accountbar button{min-height:38px;padding:5px 10px;font-size:13px}
  #staffTitle{font-size:17px!important}
  #staffView h2{font-size:15.5px}
  #staffView h2::before{height:15px}
- .stats{gap:7px}
- .stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;line-height:1.3}
+ .stats{gap:6px}
+ .stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;border-radius:9px;line-height:1.3}
  .stat b{margin:0;font-size:18px}
  .tabs{margin-top:8px}
  .tabs button{padding:6px 12px}
@@ -273,8 +284,8 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .kv{gap:3px 12px;margin:8px 0;font-size:13.5px}
 
  /* Fußzeile und Installationshinweis */
- footer{margin-top:8px;padding:4px 8px 0;font-size:12px;line-height:1.5}
- footer a{padding:11px 12px}
+ footer{margin-top:4px;padding:2px 8px 0;font-size:11.5px;line-height:1.4}
+ footer a{padding:8px 12px}
  .install{bottom:calc(var(--tab) + 8px + env(safe-area-inset-bottom));padding:11px 12px;border-radius:14px}
  .install .flagline{height:3px;margin-bottom:9px}
  .install .head{gap:10px}
