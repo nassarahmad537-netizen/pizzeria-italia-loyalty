@@ -251,7 +251,7 @@ main.content{padding:18px 14px calc(96px + var(--safe-b));max-width:1320px;margi
 
 /* Formular-Bausteine */
 .imgprev{margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.imgprev img{display:block;width:100%;max-height:220px;object-fit:cover}
+.imgprev img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}
 .promo{display:grid;grid-template-columns:1fr;overflow:hidden;padding:0}
 .promo .ph{aspect-ratio:16/8;background:linear-gradient(135deg,#1b2e23,#0d1410);display:grid;place-items:center;color:var(--line-2)}
 .promo .ph img{width:100%;height:100%;object-fit:cover;display:block}

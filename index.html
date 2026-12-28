@@ -29,10 +29,12 @@
 <link rel="apple-touch-startup-image" href="/icons/splash-1179x2556.jpg" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <link rel="apple-touch-startup-image" href="/icons/splash-1290x2796.jpg" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
 <title>Pizzeria Italia Loyalty</title>
+<script>try{if(localStorage.getItem("pi-theme")==="light"){document.documentElement.classList.add("light");document.querySelector("meta[name=theme-color]").content="#f6f1e6";}}catch{}</script>
 <script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("standalone");</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="/scan-app.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#101412;--panel:#1c2720;--gold:#c5a765;--muted:#c5c9c4}
 *{box-sizing:border-box}
@@ -147,11 +149,11 @@ select:focus-visible,textarea:focus-visible{outline:2px solid #f0d99f;outline-of
 .item .tag{float:right;font-size:11px;color:#172019;background:var(--gold);border-radius:8px;padding:1px 7px;margin-left:6px}
 .item .tag.svc{background:#2b5b3c;color:#fff}
 .promo{border:1px solid rgba(197,167,101,.6);border-radius:14px;overflow:hidden;margin:10px 0;background:#121a15}
-.promo img{display:block;width:100%;max-height:220px;object-fit:cover}
+.promo img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
 .promo div{padding:12px 14px}
 .promo b{display:block;font:18px Georgia,serif;color:#f1e3bd;margin-bottom:4px}
 .promo p{margin:4px 0;font-size:14px;white-space:pre-line}
-.promoimg img{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin:6px 0}
+.promoimg img{width:100%;height:auto;max-height:300px;object-fit:contain;border-radius:12px;margin:6px 0}
 details.hist{margin-top:16px}
 details.hist summary{cursor:pointer;color:#e4cc91;font-weight:bold;padding:8px 0}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:16px -4px 0;padding:4px;scrollbar-width:none}
@@ -207,12 +209,12 @@ details.hist summary{cursor:pointer;color:#e4cc91;font-weight:bold;padding:8px 0
 .lc-reward.ready{animation:lcglow 1.8s ease-in-out infinite alternate}
 @keyframes lcglow{to{box-shadow:0 0 3cqw #f3dc9caa,0 .6cqw 1.6cqw #0009,inset 0 1px 0 #fff8}}
 .lcard #qr{width:100%;min-height:0;aspect-ratio:1;margin:0;padding:1.6cqw;border-radius:2.2cqw;background:#fff;box-shadow:0 .5cqw 1.6cqw #0008;display:grid;place-items:center;color:#172019;font-size:max(10px,2cqw);font-weight:400;text-align:center;cursor:zoom-in;border:0}
-.lcard #qr img,.lcard #qr canvas{width:100%!important;height:auto!important;image-rendering:pixelated}
+.lcard #qr img,.lcard #qr canvas{width:var(--qrw,100%)!important;height:auto!important}
 .lc-qrnote{display:flex;align-items:center;gap:1.6cqw;font-size:max(8.5px,2.05cqw);line-height:1.25;color:#f1ead8}
 .lc-qrnote svg{width:4.6cqw;height:4.6cqw;min-width:16px;min-height:16px;flex:none;color:#d4b46a}
 .lc-zoom{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:24px;background:#000c;cursor:zoom-out}
 .lc-zoombox{width:min(86vw,360px);padding:18px;border-radius:20px;background:#fff;border:3px solid #d4b46a;text-align:center;color:#172019;font-size:13px}
-.lc-zoombox img,.lc-zoombox canvas{display:block;width:100%;height:auto;image-rendering:pixelated;margin-bottom:10px}
+.lc-zoombox img,.lc-zoombox canvas{display:block;width:100%;height:auto;margin-bottom:10px}
 @media(max-width:420px){.lc-title{letter-spacing:.2em}.lc-panel{grid-template-columns:minmax(0,1fr) 28cqw;column-gap:3cqw}}
 .tabhide{display:none!important}
 .crow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#121a15;color:#fff;border:1px solid #465348;border-radius:12px;padding:10px 12px;margin:7px 0;font-weight:normal;min-height:0}
@@ -238,6 +240,45 @@ a.btn{display:block;text-align:center;text-decoration:none;min-height:48px;paddi
 a.btn.secondary{background:#303a33;color:#fff;border:1px solid #667166}
 #splash img{border-radius:28px}
 #splash i{width:120px;height:3px;margin-top:18px;border-radius:2px;background:linear-gradient(90deg,#159447 33%,#fff 33% 66%,#d63b35 66%);opacity:.9}
+
+/* Hell-/Dunkelmodus: Dunkel ist Standard, .light überschreibt nur Farben. Die Treuekarte selbst bleibt gleich. */
+header{position:relative}
+.themebtn{position:absolute;right:0;top:0;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:50%;background:rgba(16,20,18,.6);color:#e4cc91;border:1px solid rgba(197,167,101,.55)}
+.themebtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.themebtn .moon,.light .themebtn .sun{display:none}
+.light .themebtn .moon{display:inline}
+.light{color-scheme:light;--bg:#f6f1e6;--panel:#fffdf8;--muted:#566058}
+.light body,.light .detail{background:radial-gradient(ellipse at 50% -15%,#fffdf7 0%,var(--bg) 48%);color:#1d2620}
+.light.standalone body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);z-index:70;background:#101412}
+.light h1 em,.light .top,.light label.small,.light .mini,.light table.h th,.light [style*="#d9bd7a"],.light .count,.light .accountbar .who b,.light .contact strong,.light .contact a,.light .install ol b,.light details.hist summary,.light .crow .cs,.light .stat b,.light .preview,.light [style*="#f0dfb5"],.light button.logout{color:#775614!important}
+.light .lcard .count{color:#f4efe2!important}
+.light .panel,.light .card{background:linear-gradient(145deg,#fffdf8,#fbf6ea 65%,#fffdf8);border-color:rgba(160,125,55,.55);box-shadow:0 12px 30px #6b542422}
+.light .small,.light .note,.light footer,.light .item small,.light .crow .ci small,.light .kv span{color:#566058}
+.light input,.light textarea,.light select{background:#fff;border-color:#a9ab9c;color:#1d2620}
+.light button.secondary,.light a.btn.secondary{background:#e9e4d6;color:#1d2620;border-color:#b9b39f}
+.light button.danger{background:#9c4238}
+.light .status{background:#ece8d8;color:#4b390f}
+.light .accountbar,.light .contact{background:rgba(255,253,248,.85)}
+.light .stat{background:linear-gradient(160deg,#fffdf8,#f5efdf)}
+.light .staffrow,.light .item,.light .promo,.light .crow{background:#fffdf8;color:#1d2620;border-color:#d5cdb8}
+.light .item.unread{border-color:#a07d37}
+.light .promo b,.light .cardhead b,.light .profilehead b,.light .install .head strong,.light #staffView h2{color:#1d2620}
+.light .stamp{background:#f3ecdb;color:#a07d37}
+.light .stamp.done{background:var(--gold);color:#172019}
+.light .lcard .stamp{background:radial-gradient(circle at 50% 40%,#173d25,#0b2414 70%);color:#5f8f4e}
+.light .lcard .stamp.done{background:radial-gradient(circle at 40% 30%,#f6e3a8,#d4b05c 55%,#a8822f);color:#1b2a1d}
+.light .lcard{box-shadow:0 0 0 1px #6b5424,0 14px 32px #4b390f44,inset 0 0 6cqw #0006}
+.light hr{border-top-color:#d5cdb8}
+.light .tabs button{background:#ece6d6;color:#28332c;border-color:#c9c0a8}
+.light .tabs button.on{background:linear-gradient(135deg,#dfc27e,#b89550);color:#172019;border-color:transparent}
+.light .bar i{background:#ddd6c4}
+.light .bar i.on{background:#b18a3c}
+.light table.h td,.light table.h th{border-bottom-color:#ded6c2}
+.light .install{background:linear-gradient(150deg,#fffdf8,#f3ecdb 70%);box-shadow:0 18px 44px #4b390f55}
+.light .install ol{color:#1d2620}
+.light .install .x{color:#566058;border-color:#a9ab9c}
+.light .install svg{stroke:#1f66b8}
+.light .themebtn{background:#fffdf8;color:#775614;border-color:rgba(160,125,55,.55)}
 </style>
 </head>
 <body>
@@ -250,6 +291,7 @@ a.btn.secondary{background:#303a33;color:#fff;border:1px solid #667166}
 <div class="wrap">
 
 <header>
+<button type="button" id="themeBtn" class="themebtn"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></g><path class="moon" d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z"/></svg></button>
 <img class="logo" src="/logo.svg" width="84" height="84" alt="Pizzeria Italia Logo">
 <h1>Pizzeria Italia <em>Loyalty</em></h1>
 <div class="sub">AUGUSTFEHN · TREUEKARTE</div>
@@ -699,17 +741,44 @@ async function load(){
  $("qr").disabled=!card?.qr_token;
  if(!window.QRCode||!card?.qr_token){
   $("qr").textContent=card?"QR-Code nicht verfügbar":"Kein QR-Code (Vorschau)";
- }else new QRCode($("qr"),{
+ }else sharpQr($("qr"),new QRCode($("qr"),{
   text:String(card.qr_token),
   width:240,
   height:240,
   correctLevel:QRCode.CorrectLevel.M
- });
+ }));
 
  clear("sharemsg");
  show("customerView");
+ fitQr();
  crmCustomer();
 }
+
+// Denselben QR-Code als Vektorgrafik zeigen – gestochen scharf in jeder Größe. Inhalt unverändert.
+function sharpQr(el,qr){
+ const m=qr?._oQRCode;
+ if(!m?.getModuleCount)return; // sonst bleibt das bisherige Bild stehen
+ const n=m.getModuleCount();let d="";
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  if(!m.isDark(y,x))continue;
+  let w=1;while(x+w<n&&m.isDark(y,x+w))w++;
+  d+=`M${x} ${y}h${w}v1h-${w}z`;x+=w;
+ }
+ const img=new Image();
+ img.alt="QR-Code";
+ img.src="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${n*32}" height="${n*32}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path d="${d}"/></svg>`);
+ img.dataset.n=n;
+ el.replaceChildren(img);
+}
+// Auf der Karte: jedes QR-Kästchen genau gleich viele ganze Bildschirmpixel groß
+function fitQr(){
+ const el=$("qr"),n=Number(el.querySelector("img")?.dataset.n);
+ if(!n||!el.clientWidth)return;
+ const dpr=window.devicePixelRatio||1,cs=getComputedStyle(el);
+ const k=Math.floor((el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))*dpr/n);
+ if(k>1)el.style.setProperty("--qrw",k*n/dpr+"px");
+}
+window.addEventListener("resize",fitQr);
 
 // Mitgliedsnummer: fest aus der eindeutigen Karten-ID (loyalty_cards.id) abgeleitet –
 // bleibt für das Konto immer gleich, ohne Änderung an der Datenbank.
@@ -954,21 +1023,22 @@ $("startScan").onclick=async()=>{
   await stopScanner();
   clear("staffmsg");
 
-  const s=new Html5Qrcode("reader");
+  const s=new Html5Qrcode("reader",window.PiScan?.options);
   scanner=s;
   let handled=false;
-
-  const kick=setInterval(iosVideoFix,400);
-  try{await s.start(
-   {facingMode:"environment"},
-   {fps:10,qrbox:(w,h)=>{const q=Math.max(150,Math.min(230,Math.floor(Math.min(w,h)*.8)));return {width:q,height:q};}},
-   async text=>{
+  const onText=async text=>{
     if(handled)return;
     handled=true;
     $("token").value=String(text).trim();
     await stopScanner();
     msg("staffmsg","QR erkannt. اختر العملية: إضافة ختم أو صرف مكافأة.");
-   },
+  };
+
+  const kick=setInterval(iosVideoFix,400);
+  try{await s.start(
+   {facingMode:"environment"},
+   {fps:10,qrbox:(w,h)=>{const q=Math.max(150,Math.min(230,Math.floor(Math.min(w,h)*.8)));return {width:q,height:q};}},
+   onText,
    ()=>{}
   );
   }finally{clearInterval(kick);}
@@ -976,6 +1046,7 @@ $("startScan").onclick=async()=>{
 
   $("startScan").classList.add("hidden");
   $("stopScan").classList.remove("hidden");
+  window.PiScan?.assist(s,()=>scanner===s&&!handled,onText);
 
  }catch(e){
   await stopScanner();
@@ -1119,8 +1190,11 @@ async function shrink(file,max){
  const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
  const c=document.createElement("canvas");
  c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
- c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
- const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+ const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+ x.drawImage(bmp,0,0,c.width,c.height);
+ // Höchste Qualität, die in die bestehende 2-MB-Grenze passt
+ let blob;
+ for(const q of [.92,.85,.75]){blob=await new Promise(r=>c.toBlob(r,"image/jpeg",q));if(blob&&blob.size<=2*1024*1024)break;}
  if(!blob||blob.size>2*1024*1024)throw new Error("Bild konnte nicht verkleinert werden.");
  return blob;
 }
@@ -1468,7 +1542,7 @@ $("pSave").onclick=()=>busy($("pSave"),async()=>{
   const oldPath=editPromo?.image_path||null;
   let path=promoImg.path;
   if(promoImg.file){
-   const blob=await shrink(promoImg.file,1200);
+   const blob=await shrink(promoImg.file,1600);
    path=`promo-${Date.now()}.jpg`;
    const {error}=await db.storage.from(PROMO_BUCKET).upload(path,blob,{contentType:"image/jpeg",upsert:false});
    if(error)throw error;
@@ -1522,6 +1596,20 @@ db.auth.onAuthStateChange(event=>{
  }
  if(event==="PASSWORD_RECOVERY")setTimeout(showRecovery,0);
 });
+
+// ---- Hell-/Dunkelmodus (nur auf diesem Gerät gespeichert) ----
+function applyTheme(light){
+ document.documentElement.classList.toggle("light",light);
+ document.querySelector("meta[name=theme-color]").content=light?"#f6f1e6":"#101412";
+ const t=light?"Zum Dunkelmodus wechseln":"Zum Hellmodus wechseln";
+ $("themeBtn").title=t;$("themeBtn").setAttribute("aria-label",t);
+}
+applyTheme(document.documentElement.classList.contains("light"));
+$("themeBtn").onclick=()=>{
+ const light=!document.documentElement.classList.contains("light");
+ applyTheme(light);
+ try{localStorage.setItem("pi-theme",light?"light":"dark");}catch{}
+};
 
 // ---- App-Installation (PWA) ----
 const INSTALL_KEY="pi-loyalty-install";
