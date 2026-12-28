@@ -290,13 +290,15 @@ async function startScan(){
   await stopScanner();scanMsg("");
   // Erst den Scan-Bereich sichtbar machen, dann die Bibliothek starten – sie misst dabei die Breite (iOS Safari: sonst 0 px Video).
   $("scanIdle").classList.add("hidden");$("reader").classList.add("live");
-  const s=new Html5Qrcode("reader");scanner=s;let handled=false;
+  const s=new Html5Qrcode("reader",window.PiScan?.options);scanner=s;let handled=false;
+  const onText=async text=>{if(handled)return;handled=true;$("tok").value=String(text).trim();await stopScanner();scanMsg("QR-Code erkannt. Jetzt Rechnung eintragen und Stempel hinzufügen – oder Belohnung übergeben.","ok");$("inv").focus();};
   const kick=setInterval(iosVideoFix,400);
   try{await s.start({facingMode:"environment"},{fps:10,qrbox:(w,h)=>{const q=Math.max(150,Math.min(240,Math.floor(Math.min(w,h)*.8)));return {width:q,height:q};}},
-   async text=>{if(handled)return;handled=true;$("tok").value=String(text).trim();await stopScanner();scanMsg("QR-Code erkannt. Jetzt Rechnung eintragen und Stempel hinzufügen – oder Belohnung übergeben.","ok");$("inv").focus();},()=>{});
+   onText,()=>{});
   }finally{clearInterval(kick);}
   iosVideoFix();
   $("scanStart").classList.add("hidden");$("scanStop").classList.remove("hidden");
+  window.PiScan?.assist(s,()=>scanner===s&&!handled,onText);
  }catch(e){await stopScanner();scanMsg("Kamera konnte nicht starten: "+errText(e),"bad");logEv("error","Scanner",errText(e));}
 }
 // iOS Safari spielt Kamera-Videos nur inline und stumm zuverlässig ab – Attribute explizit setzen und Wiedergabe anstoßen.
@@ -455,7 +457,7 @@ async function savePromoForm(){
  try{
   const old=S.pf.edit?.image_path||null;let path=S.pf.img.path;
   if(S.pf.img.file){
-   const blob=await shrink(S.pf.img.file,1200);
+   const blob=await shrink(S.pf.img.file,1600);
    path=`promo-${Date.now()}.jpg`;
    const {error}=await db.storage.from(PROMO_BUCKET).upload(path,blob,{contentType:"image/jpeg",upsert:false});
    if(error)throw error;

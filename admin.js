@@ -173,8 +173,11 @@ async function shrink(file,max){
  const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
  const c=document.createElement("canvas");
  c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
- c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
- const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+ const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+ x.drawImage(bmp,0,0,c.width,c.height);
+ // Höchste Qualität, die in die bestehende 2-MB-Grenze passt
+ let blob;
+ for(const q of [.92,.85,.75]){blob=await new Promise(r=>c.toBlob(r,"image/jpeg",q));if(blob&&blob.size<=2*1024*1024)break;}
  if(!blob||blob.size>2*1024*1024)throw new Error("Bild konnte nicht ausreichend verkleinert werden.");
  return blob;
 }
