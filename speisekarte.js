@@ -19,19 +19,27 @@ function draw(cats){
 <ul>${c.extras.map(extra).join("")}${c.products.map(dish).join("")}</ul></section>`).join("");
  filter();watch();
 }
-// Kategorie markieren, die gerade oben im Bild steht
+// Kategorie markieren, die gerade oben im Bild steht. Oberhalb der ersten gilt die erste.
 function watch(){
  spy?.disconnect();
- spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)mark(e.target.dataset.cat);},{rootMargin:"-90px 0px -70% 0px"});
+ spy=new IntersectionObserver(()=>current(),{rootMargin:"-90px 0px -70% 0px"});
  document.querySelectorAll(".mcat").forEach(s=>spy.observe(s));
 }
-function mark(id){
+// align: Leiste auch dann ausrichten, wenn die Kategorie schon markiert ist
+function current(align){
+ if(!$("menuCats").clientWidth)return; // Seite oder Leiste ist gerade ausgeblendet
+ const list=[...document.querySelectorAll(".mcat")],at=list.filter(s=>s.getBoundingClientRect().top<=innerHeight*.3).pop()||list[0];
+ if(at)mark(at.dataset.cat,align);
+}
+function mark(id,align){
  const nav=$("menuCats");
  nav.querySelectorAll("button").forEach(b=>{
   if(b.dataset.cat!==id){b.removeAttribute("aria-current");return;}
-  if(b.hasAttribute("aria-current"))return;
+  if(b.hasAttribute("aria-current")&&!align)return;
   b.setAttribute("aria-current","true");
-  nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2});
+  // Solange der Tab vom Anfang aus ganz zu sehen ist, bleibt die Leiste am Anfang: Pizza Klein steht links
+  const end=b.offsetLeft+b.offsetWidth;
+  nav.scrollTo({left:end<=nav.clientWidth?0:end-(nav.clientWidth+b.offsetWidth)/2});
  });
 }
 function filter(){
@@ -51,6 +59,7 @@ function filter(){
  $("menuCats").classList.toggle("hidden",!!q);
  $("menuEmpty").classList.toggle("hidden",!shown||n>0);
  $("menuEmpty").textContent=q?`Nichts gefunden für „${$("menuSearch").value.trim()}“.`:"Die Speisekarte ist gerade leer.";
+ if(!q)current(true);
 }
 function take(cats){
  const t=JSON.stringify(cats);
@@ -72,6 +81,7 @@ async function sync(){
 function open(){
  if(!shown)try{const c=JSON.parse(localStorage.getItem(CACHE));if(c)take(c);}catch{}
  if(Date.now()-loadedAt>60000)sync();
+ requestAnimationFrame(()=>current(true)); // erst nach dem Sprung an den Seitenanfang (app.js)
 }
 // Die ganze Zeile öffnet das Gericht; die Taste daneben ist für Tastatur und Vorlesehilfen
 $("menuList").onclick=e=>{const p=e.target.closest(".dish")?.querySelector("[data-add]");if(p)window.PiCart?.add(Number(p.dataset.add));};
