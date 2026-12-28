@@ -294,8 +294,10 @@ header{position:relative}
 
 <header class="topbar">
 <a class="brand" href="#start"><img src="/logo.svg" width="44" height="44" alt=""><span><b>Pizzeria Italia</b><small>Augustfehn</small></span></a>
+<a id="cartBar" class="cartbar hidden" href="#warenkorb"></a>
 <nav id="tabbar" class="tabbar" aria-label="Hauptbereiche">
 <a href="#start" data-page="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.8 12 3.8l8.5 7"/><path d="M5.5 9.6V20h13V9.6"/><path d="M9.8 20v-5.6h4.4V20"/></svg><span>Start</span></a>
+<a href="#speisekarte" data-page="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C10 5 7.2 4.4 3.5 4.6v13.6c3.7-.2 6.5.4 8.5 2 2-1.6 4.8-2.2 8.5-2V4.6C16.8 4.4 14 5 12 6.6Z"/><path d="M12 6.6v13.6"/></svg><span>Speisekarte</span></a>
 <a href="#karte" data-page="card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="5" width="18.4" height="14" rx="2.6"/><path d="m12 8.4 1.1 2.3 2.5.3-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.3z"/></svg><span>Treuekarte</span></a>
 <a href="#info" data-page="info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2s7-6 7-11.4a7 7 0 0 0-14 0c0 5.4 7 11.4 7 11.4z"/><circle cx="12" cy="9.8" r="2.5"/></svg><span>Info</span></a>
 <a href="#konto" data-page="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.2 20.4c.9-4 4-6 7.8-6s6.9 2 7.8 6"/></svg><span>Konto</span><i id="navBadge" class="navbadge hidden"></i></a>
@@ -320,7 +322,7 @@ header{position:relative}
 <p class="notice hidden" data-notice="home"></p>
 <div class="hero-acts">
 <a class="btn" href="tel:+4944894046450">Anrufen &amp; bestellen</a>
-<a class="btn secondary" href="#info">Lieferung &amp; Zeiten</a>
+<a class="btn secondary" href="#speisekarte">Speisekarte</a>
 </div>
 </div>
 </section>
@@ -351,6 +353,25 @@ header{position:relative}
 <a href="https://maps.google.com/?q=Hauptstra%C3%9Fe+461,+26689+Augustfehn" target="_blank" rel="noopener"><b>Adresse</b><span>Hauptstraße 461, Augustfehn</span></a>
 </section>
 </main>
+
+<main id="menuView" class="page hidden">
+<h1>Speisekarte</h1>
+<form id="menuSearchForm" role="search"><input id="menuSearch" type="search" autocomplete="off" enterkeyhint="search" maxlength="60" placeholder="Gericht, Zutat oder Nummer" aria-label="Speisekarte durchsuchen"></form>
+<div class="menu-grid">
+<nav id="menuCats" class="mcats" aria-label="Kategorien"></nav>
+<div>
+<button type="button" id="menuLegendBtn" class="linkbtn">Was bedeuten die kleinen Zahlen und Buchstaben?</button>
+<div id="menuWait" class="loy-wait boot hidden" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="menuFail" class="status hidden" role="alert"><p>Die Speisekarte lädt gerade nicht. Bestellen kannst du telefonisch: <a href="tel:+4944894046450">04489 / 404 64 50</a></p><button type="button" id="menuRetry" class="secondary">Erneut laden</button></div>
+<div id="menuList"></div>
+<p id="menuEmpty" class="menu-empty hidden" role="status"></p>
+<details id="menuLegend" class="mlegend"><summary>Zusatzstoffe und Allergene</summary><div id="menuLegendBody"></div><p>Bei Fragen zu Allergenen ruf uns bitte an: <a href="tel:+4944894046450">04489 / 404 64 50</a></p></details>
+</div>
+</div>
+</main>
+
+<main id="cartView" class="page order-page hidden"></main>
+<main id="orderView" class="page order-page hidden"></main>
 
 <main id="infoView" class="page hidden">
 <h1>Zeiten, Lieferung, Kontakt</h1>
@@ -601,11 +622,14 @@ header{position:relative}
 <label class="small" for="token">QR-Token</label>
 <input id="token" placeholder="Wird nach dem Scan automatisch eingetragen">
 
-<label class="small" for="invoice">Rechnungsnummer</label>
-<input id="invoice" placeholder="Rechnungsnummer (Pflichtfeld)">
+<div id="pickupBox" class="hidden">
+<label class="small" for="pickup">Gehört zu einer Online-Bestellung?</label>
+<select id="pickup"></select>
+</div>
 
 <label class="small" for="amount">Rechnungsbetrag (€)</label>
 <input id="amount" type="number" inputmode="decimal" step="0.01" min="30.01" placeholder="z. B. 35,50">
+<p class="small">Die Rechnungsnummer wird automatisch vergeben.</p>
 
 <button id="addStamp">Stempel hinzufügen</button>
 
@@ -652,6 +676,11 @@ header{position:relative}
 </div>
 
 <script src="/restaurant.js"></script>
+<script src="/menu.js"></script>
+<script src="/order.js"></script>
+<script src="/speisekarte.js"></script>
+<script src="/warenkorb.js"></script>
+<script src="/scan-invoice.js"></script>
 <script src="/app.js"></script>
 <script>
 "use strict";
@@ -1154,6 +1183,7 @@ $("startScan").onclick=async()=>{
     handled=true;
     $("token").value=String(text).trim();
     await stopScanner();
+    PiInvoice.pickups(db,$("pickup"),$("pickupBox"));
     msg("staffmsg","QR erkannt. اختر العملية: إضافة ختم أو صرف مكافأة.");
   };
 
@@ -1191,44 +1221,33 @@ $("addStamp").onclick=()=>busy($("addStamp"),async()=>{
  clear("staffmsg");
 
  const token=$("token").value.trim();
- const invoice=$("invoice").value.trim();
  const rawAmount=$("amount").value.trim().replace(",",".");
- const amount=Number(rawAmount);
+ const amount=Number(rawAmount),orderId=Number($("pickup").value)||null;
 
- if(!token||!invoice||!rawAmount||!Number.isFinite(amount)){
-  msg("staffmsg","QR-Code, Rechnungsnummer und Betrag ausfüllen.");
+ if(!token||(!orderId&&(!rawAmount||!Number.isFinite(amount)))){
+  msg("staffmsg","QR-Code und Betrag ausfüllen.");
   return;
  }
 
- if(amount<=30){
+ if(!orderId&&amount<=30){
   msg("staffmsg","Der Rechnungsbetrag muss über 30,00 € liegen.");
   return;
  }
 
- let data,error;
- try{
-  ({data,error}=await db.rpc("staff_add_loyalty_stamp",{
-   p_qr_token:token,
-   p_invoice_number:invoice,
-   p_invoice_amount:Math.round(amount*100)/100,
-   p_purchase_type:"in_person"
-  }));
- }catch(e){error=e;}
+ // Rechnungsnummer und Stempel in einem Schritt (scan-invoice.js)
+ let r;
+ try{r=await PiInvoice.stamp(db,{token,amount,orderId});}
+ catch(e){msg("staffmsg",err(e));return;}
 
- if(error){
-  msg("staffmsg",err(error));
-  return;
- }
+ const c=r.card;
+ msg("staffmsg",`Rechnung ${r.number} gespeichert. `+(c?.stamp_count!=null
+  ?`Stempel hinzugefügt: ${c.stamp_count} von ${c.stamps_required??6}. ${c.reward_ready?"Belohnung ist verfügbar!":""}`
+  :"Stempel hinzugefügt."));
 
- const r=Array.isArray(data)?data[0]:data;
- const total=r?.stamps_required??6;
- msg("staffmsg",r?.stamp_count!=null
-  ?`Stempel hinzugefügt: ${r.stamp_count} von ${total}. ${r.reward_ready?"Belohnung ist verfügbar!":""}`
-  :"Stempel hinzugefügt.");
-
- $("invoice").value="";
  $("amount").value="";
+ PiInvoice.pickups(db,$("pickup"),$("pickupBox"));
 });
+$("pickup").onchange=()=>{$("amount").disabled=!!$("pickup").value;};
 
 $("redeem").onclick=()=>busy($("redeem"),async()=>{
  clear("staffmsg");

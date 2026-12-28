@@ -7,8 +7,9 @@ window.PiApp=(()=>{
 const R=window.PiRestaurant;
 const $=id=>document.getElementById(id);
 const all=s=>document.querySelectorAll(s);
-const HASH={home:"#start",card:"#karte",info:"#info",account:"#konto"};
-const fromHash=()=>Object.keys(HASH).find(k=>HASH[k]===location.hash)||"home";
+const HASH={home:"#start",menu:"#speisekarte",cart:"#warenkorb",order:"#bestellung",card:"#karte",info:"#info",account:"#konto"};
+// "#bestellung=…" trägt den geheimen Schlüssel aus dem Link in der Nachricht (siehe warenkorb.js)
+const fromHash=()=>Object.keys(HASH).find(k=>HASH[k]===location.hash.split("=")[0])||"home";
 const euro=c=>(c/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
 
 const S={view:null,staff:false,recovering:/type=recovery/.test(location.hash+location.search),card:null,name:"",unread:0};
@@ -20,6 +21,9 @@ function apply(){
  const personal=p==="card"||p==="account";
  document.body.dataset.page=p||"none";
  $("homeView").classList.toggle("hidden",p!=="home");
+ $("menuView").classList.toggle("hidden",p!=="menu");
+ $("cartView").classList.toggle("hidden",p!=="cart");
+ $("orderView").classList.toggle("hidden",p!=="order");
  $("infoView").classList.toggle("hidden",p!=="info");
  $("boot").classList.toggle("hidden",!(personal&&!S.view));
  $("auth").classList.toggle("hidden",!(S.view==="auth"&&(S.recovering||personal)));
@@ -29,11 +33,13 @@ function apply(){
  // Kunden sehen E-Mail und Abmelden im Konto; die Leiste ist nur zum Wechseln für Mitarbeiter
  $("accountBar").classList.toggle("pane-off",!S.staff);
  $("tabbar").classList.toggle("hidden",!free);
- all("#tabbar a").forEach(a=>{if(a.dataset.page===p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+ all("#tabbar a").forEach(a=>{if(a.dataset.page===(p==="cart"||p==="order"?"menu":p))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
  $("navBadge").classList.toggle("hidden",!S.unread);
  $("navBadge").textContent=S.unread>9?"9+":S.unread;
  $("navBadge").setAttribute("aria-label",S.unread+" ungelesene Nachrichten");
  loyalty();
+ if(p==="menu"||p==="cart")window.PiMenuPage?.open();
+ window.PiCart?.show(p);
  // Die QR-Größe lässt sich nur bei sichtbarer Karte messen
  if(p==="card"&&typeof fitQr==="function")fitQr();
 }
@@ -55,7 +61,7 @@ function loyalty(){
 function update(patch){Object.assign(S,patch);apply();}
 function go(p){
  page=p;
- if(location.hash!==HASH[p])location.hash=HASH[p];
+ if(location.hash.split("=")[0]!==HASH[p])location.hash=HASH[p];
  apply();
  window.scrollTo(0,0);
 }
@@ -188,7 +194,7 @@ $("calcForm").onsubmit=e=>{e.preventDefault();document.activeElement?.blur();cal
 // Der letzte Stand liegt im Browser, damit beim Start (auch offline) sofort die richtigen Zeiten stehen.
 const CACHE="pi-restaurant";
 let shown=null,drawn=false; // zuletzt übernommener Stand als Text; schon etwas angezeigt?
-function draw(){drawn=true;renderFees();renderTimes();calc();}
+function draw(){drawn=true;renderFees();renderTimes();calc();window.PiCart?.rules();}
 function take(settings){
  const t=JSON.stringify(settings);
  if(t===shown||!R.configure(settings))return;

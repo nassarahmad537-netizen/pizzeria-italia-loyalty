@@ -227,7 +227,7 @@ async function refreshAll(silent){
  try{
   await loadDash();
   if(!S.staff){denyAccess("Ihr Zugang ist nicht (mehr) freigeschaltet.");return;}
-  if(S.mgr)await loadManagerData();
+  if(S.mgr){await loadManagerData();window.PiOrders?.revenue();}
   S.loadedAt=Date.now();S.online=true;
   if(S.mgr&&!S.email.loaded)loadEmail();
  }catch(e){
@@ -374,26 +374,29 @@ function series(bk,items,timeFn,valFn){
 /* ---------------- Navigation ---------------- */
 const VIEWS=[
  {id:"overview",label:"Übersicht",icon:"i-home",mgr:true,sec:"Betrieb"},
+ {id:"orders",label:"Bestellungen",icon:"i-bag",mgr:false},
  {id:"customers",label:"Kunden",icon:"i-users",mgr:true},
  {id:"loyalty",label:"Treue & Scanner",short:"Scanner",icon:"i-scan",mgr:false},
  {id:"promotions",label:"Aktionen",icon:"i-tag",mgr:true},
+ {id:"menu",label:"Speisekarte",icon:"i-book",mgr:true},
  {id:"restaurant",label:"Restaurant-Einstellungen",icon:"i-clock",mgr:true},
  {id:"notifications",label:"Benachrichtigungen",short:"Hinweise",icon:"i-bell",mgr:true,sec:"Kommunikation"},
  {id:"email",label:"E-Mail",icon:"i-mail",mgr:true},
- {id:"reports",label:"Berichte",icon:"i-chart",mgr:true,sec:"Verwaltung"},
+ {id:"invoices",label:"Rechnungen & Umsatz",icon:"i-euro",mgr:true,sec:"Verwaltung"},
+ {id:"reports",label:"Berichte",icon:"i-chart",mgr:true},
  {id:"team",label:"Mitarbeiter",icon:"i-team",mgr:true},
  {id:"settings",label:"System",icon:"i-gear",mgr:false}
 ];
 const allowed=v=>{const d=VIEWS.find(x=>x.id===v);return !!d&&(!d.mgr||S.mgr);};
 function buildNav(){
  const vs=VIEWS.filter(v=>allowed(v.id));
- $("nav").innerHTML=vs.map(v=>`${v.sec&&S.mgr?`<div class="sec">${v.sec}</div>`:""}<a href="#${v.id}" data-v="${v.id}" class="${S.view===v.id?"on":""}">${ico(v.icon)}<span>${v.label}</span>${v.id==="notifications"?`<span class="pill hidden" data-pill="notifications"></span>`:""}</a>`).join("");
- const quick=S.mgr?["overview","customers","loyalty","notifications"]:["loyalty","settings"];
- $("bottombar").innerHTML=quick.map(id=>{const v=VIEWS.find(x=>x.id===id);return `<a href="#${id}" data-v="${id}" class="${S.view===id?"on":""}">${ico(v.icon)}<span>${v.short||v.label}</span>${id==="notifications"?`<span class="dot hidden" data-pill="notifications"></span>`:""}</a>`;}).join("")+(S.mgr?`<a href="#" id="moreBtn">${ico("i-menu")}<span>Mehr</span></a>`:"");
+ $("nav").innerHTML=vs.map(v=>`${v.sec&&S.mgr?`<div class="sec">${v.sec}</div>`:""}<a href="#${v.id}" data-v="${v.id}" class="${S.view===v.id?"on":""}">${ico(v.icon)}<span>${v.label}</span>${["notifications","orders"].includes(v.id)?`<span class="pill hidden" data-pill="${v.id}"></span>`:""}</a>`).join("");
+ const quick=S.mgr?["overview","orders","loyalty","customers"]:["orders","loyalty","settings"];
+ $("bottombar").innerHTML=quick.map(id=>{const v=VIEWS.find(x=>x.id===id);return `<a href="#${id}" data-v="${id}" class="${S.view===id?"on":""}">${ico(v.icon)}<span>${v.short||v.label}</span>${id==="orders"?`<span class="dot hidden" data-pill="orders"></span>`:""}</a>`;}).join("")+(S.mgr?`<a href="#" id="moreBtn">${ico("i-menu")}<span>Mehr</span></a>`:"");
  const mb=$("moreBtn");if(mb)mb.onclick=e=>{e.preventDefault();openMenu(true);};
  notifyCheckLite();
 }
-function notifyCheckLite(){const n=S.mgr?unreadCount():0;document.querySelectorAll("[data-pill=notifications]").forEach(el=>{el.textContent=n;el.classList.toggle("hidden",!n);});}
+function notifyCheckLite(){const n=S.mgr?unreadCount():0;document.querySelectorAll("[data-pill=notifications]").forEach(el=>{el.textContent=n;el.classList.toggle("hidden",!n);});window.PiOrders?.pills();}
 function openMenu(on){$("sidebar").classList.toggle("open",on);$("scrim").classList.toggle("on",on);}
 $("menuBtn").onclick=()=>openMenu(true);
 $("scrim").onclick=()=>openMenu(false);
@@ -509,6 +512,7 @@ async function boot(){
  const first=location.hash.slice(1);
  S.view=allowed(first)?first:(S.mgr?"overview":"loyalty");
  go(S.view);
+ window.PiOrders?.start();
  if(S.mgr){await loadManagerData();S.loadedAt=Date.now();setLive();notifyCheck();render(true);loadEmail();}
  else{S.loadedAt=Date.now();setLive();}
  clearInterval(pollT);
