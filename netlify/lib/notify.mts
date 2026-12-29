@@ -105,16 +105,28 @@ export async function notifyCustomer(o: Order, eventId: number, kind: string, or
   await db.update(orderEvents).set({ notice }).where(eq(orderEvents.id, eventId));
 }
 
-export async function notifyStaff(o: Order, origin: string) {
+// Eine Nachricht an alle angemeldeten Geräte des Restaurants. Abgemeldete Geräte werden entfernt.
+export async function pushStaff(data: { title: string; body: string; url: string; tag: string; stay?: boolean }) {
   const list = await db.select().from(staffDevices);
-  const body = `${o.mode === "delivery" ? `Lieferung ${o.zone}` : "Abholung"}, ${M.euro(o.totalCents)}, ${o.wantedAt ? O.when(o.wantedAt) : "so schnell wie möglich"}`;
-  await Promise.all(list.map(async (d) => {
+  const done = await Promise.all(list.map(async (d) => {
     let gone = false;
-    await tries(async () => {
-      const ok = await push(d.subscription, { title: `Neue Bestellung Nr. ${o.id}`, body, url: `${origin}/admin#orders`, tag: `new-${o.id}`, stay: true });
-      gone = !ok;
-      return ok;
+    const ok = await tries(async () => {
+      const r = await push(d.subscription, data);
+      gone = !r;
+      return r;
     }, "staff");
     if (gone) await db.delete(staffDevices).where(eq(staffDevices.endpoint, d.endpoint));
+    return ok;
   }));
+  return { devices: list.length, sent: done.filter(Boolean).length };
 }
+
+export async function notifyStaff(o: Order, origin: string) {
+  const body = `${o.mode === "delivery" ? `Lieferung ${o.zone}` : "Abholung"}, ${M.euro(o.totalCents)}, ${o.wantedAt ? O.when(o.wantedAt) : "so schnell wie möglich"}`;
+  const r = await pushStaff({ title: `Neue Bestellung Nr. ${o.id}`, body, url: `${origin}/admin#orders`, tag: `new-${o.id}`, stay: true });
+  if (!r.sent) console.warn(`Bestellung ${o.id}: kein Gerät des Restaurants benachrichtigt (${r.devices} angemeldet)`);
+}
+
+// Testnachricht an genau ein Gerät. false = Gerät ist beim Push-Dienst abgemeldet
+export const pushTest = (subscription: any, origin: string) =>
+  push(subscription, { title: "Testnachricht", body: "So meldet dieses Gerät neue Bestellungen und neue Kunden.", url: `${origin}/admin#orders`, tag: `test-${Date.now()}` });

@@ -9,4 +9,5 @@
 - Speisekarte: Produkte, Preise und Zusatzpreise im Admin-Panel unter „Speisekarte“ pflegen; gespeichert in Netlify Database (`db/schema.ts`), Schnittstelle `netlify/functions/menu.mts`, Regeln `menu.js`, Kundenansicht `speisekarte.js`
 - Bestellungen: Regeln und Statusfolge `order.js`, Warenkorb und Statusseite `warenkorb.js`, Admin-Ansichten `admin-orders.js`; Schnittstellen `netlify/functions/order-create.mts`, `orders.mts`, `admin-orders.mts`. Auf der echten Seite ist die Bestellannahme aus, bis sie unter „Bestellungen“ eingeschaltet wird.
 - Rechnungen: automatische Nummern und Umsatz ab 28.12.2026 in `netlify/functions/invoices.mts`; frühere Rechnungen bleiben unverändert in Supabase.
+- Push-Nachrichten an das Restaurant (neue Bestellung, neuer Kunde): Geräteanmeldung `staff-push.js` im Mitarbeiterbereich der App und im Admin-Panel, Versand `netlify/lib/notify.mts`, neue Kunden `netlify/functions/customer-new.mts`. Auf dem iPhone nur in der App vom Home-Bildschirm.
 - Tests: `npm test`

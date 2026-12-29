@@ -1,8 +1,8 @@
 /* Pizzeria Italia Loyalty – minimaler Service Worker.
    Speichert nur die App-Hülle (Seite, Logo, Icons) für den Start vom Home-Bildschirm.
    Anfragen an Supabase und andere Server werden nie zwischengespeichert. */
-const CACHE="pi-loyalty-v8";
-const SHELL=["/","/app.css","/app.js","/restaurant.js","/menu.js","/order.js","/speisekarte.js","/warenkorb.js","/scan-invoice.js","/scan-app.js","/fonts/cormorant-600.woff2","/fonts/manrope.woff2","/img/card-oven.jpg","/img/card-basil.jpg","/logo.svg","/logo.png","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/apple-touch-icon.png"];
+const CACHE="pi-loyalty-v9";
+const SHELL=["/","/app.css","/app.js","/restaurant.js","/menu.js","/order.js","/speisekarte.js","/warenkorb.js","/scan-invoice.js","/scan-app.js","/staff-push.js","/fonts/cormorant-600.woff2","/fonts/manrope.woff2","/img/card-oven.jpg","/img/card-basil.jpg","/logo.svg","/logo.png","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/apple-touch-icon.png"];
 
 self.addEventListener("install",e=>{
  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -31,7 +31,7 @@ self.addEventListener("fetch",e=>{
  }
 });
 
-// Push-Nachricht vom Server (netlify/lib/notify.mts): Bestellstatus für Kunden, neue Bestellungen für das Restaurant
+// Push-Nachricht vom Server (netlify/lib/notify.mts): Bestellstatus für Kunden, neue Bestellungen und neue Kunden für das Restaurant
 self.addEventListener("push",e=>{
  let d={};try{d=e.data.json();}catch{}
  e.waitUntil(self.registration.showNotification(d.title||"Pizzeria Italia",{body:d.body||"",icon:"/icons/icon-192.png",badge:"/icons/icon-192.png",tag:d.tag,renotify:!!d.tag,requireInteraction:!!d.stay,data:{url:d.url}}));

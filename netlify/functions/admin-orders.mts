@@ -4,13 +4,14 @@
 // GET  /api/admin/orders?history=1         Manager: alle Bestellungen, mit q (Suche) und before (ID) zum Blättern
 // PUT  /api/admin/orders/:id               {status, from, minutes?, readyAt?, reason?} oder {minutes}|{readyAt} = neue Zeit
 // PUT  /api/admin/orders/config            {open} Bestellannahme ein- oder ausschalten
-// PUT  /api/admin/orders/device            {subscription} dieses Gerät bei neuen Bestellungen benachrichtigen
+// PUT  /api/admin/orders/device            {subscription} dieses Gerät benachrichtigen, mit test: true zusätzlich eine Testnachricht;
+//                                          {endpoint, off: true} dieses Gerät abmelden
 import { and, desc, eq, gte, ilike, inArray, lt, or, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { invoices, orderEvents, orders, staffDevices } from "../../db/schema.js";
 import O from "../../order.js";
 import { json, staffOrDeny, type Staff } from "../lib/manager.mts";
-import { checkSubscription, notifyCustomer, vapid } from "../lib/notify.mts";
+import { checkSubscription, notifyCustomer, pushTest, vapid } from "../lib/notify.mts";
 import { isLive, nextNumber, orderingOpen, setConfig } from "../lib/orders.mts";
 
 const bad = (message: string) => Object.assign(new Error(message), { http: 400, code: "INVALID" });
@@ -108,10 +109,25 @@ export default async (req: Request, context: any) => {
       return json(200, { open: body.open === true });
     }
     if (target === "device") {
+      if (body.off === true) {
+        await db.delete(staffDevices).where(eq(staffDevices.endpoint, String(body.endpoint ?? "")));
+        return json(200, { ok: true });
+      }
       const subscription = checkSubscription(body.subscription);
       if (!subscription) throw bad("Dieser Browser unterstützt keine Push-Nachrichten.");
       await db.insert(staffDevices).values({ endpoint: subscription.endpoint, subscription, staffId: staff.id })
         .onConflictDoUpdate({ target: staffDevices.endpoint, set: { subscription, staffId: staff.id } });
+      if (body.test === true) {
+        let ok = false;
+        try { ok = await pushTest(subscription, new URL(req.url).origin); } catch (e: any) {
+          console.error("push test", e?.statusCode ?? "", e?.message);
+          return json(502, { error: "PUSH_FAILED", message: `Der Push-Dienst hat die Nachricht nicht angenommen${e?.statusCode ? ` (${e.statusCode})` : ""}. Bitte gleich noch einmal versuchen.` });
+        }
+        if (!ok) {
+          await db.delete(staffDevices).where(eq(staffDevices.endpoint, subscription.endpoint));
+          return json(410, { error: "GONE", message: "Dieses Gerät ist beim Push-Dienst abgemeldet. Bitte neu einschalten." });
+        }
+      }
       return json(200, { ok: true });
     }
     if (!/^\d{1,9}$/.test(target)) return json(404, { error: "NOT_FOUND", message: "Nicht gefunden." });
