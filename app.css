@@ -22,6 +22,11 @@ header.topbar{display:flex;align-items:center;gap:12px;padding:0 0 12px;text-ali
 .brand b{display:block;font:600 23px/1 var(--display)}
 .brand small{display:block;margin-top:3px;font-size:12px;color:var(--soft)}
 .topbar .themebtn{position:static;flex:none}
+.topbar .backbtn{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:rgba(197,167,101,.1);color:var(--accent)}
+.backbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.backbtn:active svg{transform:translateX(-2px)}
+.when-open,.can-book .when-shut{display:none!important}
+.can-book .when-open{display:grid!important}
 
 /* Navigation: unten auf dem Handy, oben am Rechner */
 .tabbar{position:fixed;z-index:40;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--tab) + env(safe-area-inset-bottom));padding:0 max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left));background:var(--bar);border-top:1px solid var(--line)}
@@ -265,6 +270,8 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .topbar .themebtn{position:relative;width:34px;height:34px;min-height:34px}
  .topbar .themebtn::after{content:"";position:absolute;inset:-5px}
  .themebtn svg{width:18px;height:18px}
+ .topbar .backbtn{width:38px;height:38px;min-height:38px;border-radius:10px}
+ .topbar .backbtn::after{content:"";position:absolute;inset:-4px}
  .tabbar a{gap:2px;font-size:11px;line-height:1.2}
  .tabbar svg{width:20px;height:20px}
  .tabbar a[aria-current]::before{width:28px;height:2px}

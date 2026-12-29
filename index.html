@@ -293,6 +293,7 @@ header{position:relative}
 <div class="wrap">
 
 <header class="topbar">
+<button type="button" id="backBtn" class="backbtn hidden" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5M11.5 5.5 5 12l6.5 6.5"/></svg></button>
 <a class="brand" href="#start"><img src="/logo.svg" width="44" height="44" alt=""><span><b>Pizzeria Italia</b><small>Augustfehn</small></span></a>
 <a id="cartBar" class="cartbar hidden" href="#warenkorb"></a>
 <nav id="tabbar" class="tabbar" aria-label="Hauptbereiche">
@@ -320,7 +321,11 @@ header{position:relative}
 <h1>Pizzeria Italia</h1>
 <p class="open" data-status="open"></p>
 <p class="notice hidden" data-notice="home"></p>
-<div class="hero-acts">
+<div class="hero-acts when-open">
+<a class="btn" href="#speisekarte">Online bestellen</a>
+<a class="btn secondary" href="tel:+4944894046450">Anrufen</a>
+</div>
+<div class="hero-acts when-shut">
 <a class="btn" href="tel:+4944894046450">Anrufen &amp; bestellen</a>
 <a class="btn secondary" href="#speisekarte">Speisekarte</a>
 </div>
@@ -679,6 +684,7 @@ header{position:relative}
 <button id="installBtn" class="hidden">App installieren</button>
 </div>
 
+<script src="/nav.js"></script>
 <script src="/restaurant.js"></script>
 <script src="/menu.js"></script>
 <script src="/order.js"></script>
@@ -1106,7 +1112,7 @@ $("saveNewPassword").onclick=()=>busy($("saveNewPassword"),async()=>{
  $("newPassword").value="";
  $("recoveryBox").classList.add("hidden");
  recovering=false;
- history.replaceState(null,"",location.pathname);
+ history.replaceState(history.state,"",location.pathname);
  window.PiApp?.update({recovering:false});
  window.PiApp?.go("card");
  msg("authmsg","Passwort erfolgreich geändert. Deine Karte wird geöffnet …");
@@ -1632,6 +1638,7 @@ async function openCustomer(id){
  $("custDetail").scrollTop=0;
  document.body.style.overflow="hidden";
 }
+window.PiNav?.layers.push(()=>!$("custDetail").classList.contains("hidden")&&(closeCustomer(),true));
 function closeCustomer(){$("custDetail").classList.add("hidden");document.body.style.overflow="";}
 $("dClose").onclick=closeCustomer;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("custDetail").classList.contains("hidden"))closeCustomer();});
@@ -1836,7 +1843,7 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
  window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 }
 // Start vom Home-Bildschirm: Hilfsparameter aus der Adresse entfernen
-if(location.search==="?app=1")history.replaceState(null,"",location.pathname+location.hash);
+if(location.search==="?app=1")history.replaceState(history.state,"",location.pathname+location.hash);
 
 (async()=>{
  try{

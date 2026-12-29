@@ -5,6 +5,7 @@
 - `restaurant.js` – Startwerte und gemeinsame Regeln dafür
 - `netlify/functions/restaurant-settings.mts` – liest und speichert die Einstellungen (Netlify Blobs)
 - `app.js`, `app.css` – Startseite, Navigation, Infoseite
+- `nav.js` – Zurück-Button und Verlauf für Kundenseite und Admin-Panel: vorherige Seite, sonst übergeordnete; schließt zuerst offene Fenster und fragt bei ungespeicherten Eingaben nach
 - `index.html` – Anmeldung, Treuekarte, Mitarbeiterbereich
 - Speisekarte: Produkte, Preise und Zusatzpreise im Admin-Panel unter „Speisekarte“ pflegen; gespeichert in Netlify Database (`db/schema.ts`), Schnittstelle `netlify/functions/menu.mts`, Regeln `menu.js`, Kundenansicht `speisekarte.js`
 - Bestellungen: Regeln und Statusfolge `order.js`, Warenkorb und Statusseite `warenkorb.js`, Admin-Ansichten `admin-orders.js`; Schnittstellen `netlify/functions/order-create.mts`, `orders.mts`, `admin-orders.mts`. Auf der echten Seite ist die Bestellannahme aus, bis sie unter „Bestellungen“ eingeschaltet wird.

@@ -31,6 +31,7 @@ function bar(){
 
 // ---- Gericht auswählen ----
 const dlg=document.createElement("dialog");
+window.PiNav?.layers.push(()=>dlg.open&&(dlg.close(),true));
 dlg.id="dishDlg";dlg.setAttribute("aria-labelledby","ddName");document.body.append(dlg);
 let cur=null; // {priceId,extras,note,qty,index}
 function ingredients(c){
@@ -194,7 +195,7 @@ $("cartView").addEventListener("submit",async e=>{
    put("pi-contact",{name:form.name,phone:form.phone,email:form.email,street:form.street,zone:form.zone});
    mine=[{id:d.id,token:d.token,status:"new"},...mine.filter(o=>o.token!==d.token)].slice(0,10);put("pi-orders",mine);
    cart=[];form.note="";form.time="";save();
-   location.hash="#bestellung="+d.token;return;
+   window.PiNav.replace("#bestellung="+d.token);return; // „Zurück“ überspringt den leeren Warenkorb
   }
  }catch{say(`Keine Antwort vom Server. Tippe noch einmal auf Bestellen, deine Bestellung wird dabei nicht doppelt aufgenommen. Oder ruf uns an: ${PHONE}`,true);}
  send.disabled=false;send.textContent="Zahlungspflichtig bestellen";
@@ -271,14 +272,20 @@ async function sync(){
   const d=await r.json();open=d.open;pushKey=d.pushKey;
  }catch{open??=false;}
  document.body.classList.toggle("can-order",!!open);
+ bookable();put("pi-ordering",!!open);
  bar();
  if(page==="cart"&&(!$("coForm")||!open))drawCart();
  if(page==="order")drawOrder();
 }
+// Hauptknopf der Startseite: „Online bestellen“ nur, wenn Bestellungen an sind und es dafür noch eine Zeit gibt
+function bookable(on=open){
+ document.body.classList.toggle("can-book",!!on&&["open","delivery"].some(k=>R.status(k).on||R.slots(k).length));
+}
+bookable(get("pi-ordering",false)); // letzter Stand, damit der Knopf beim Öffnen nicht umspringt
 let synced=0;
 function show(p){
  const h=location.hash.split("=")[1]||null,changed=p!==page;page=p;
- if(["menu","cart","order"].includes(p)&&Date.now()-synced>60000){synced=Date.now();sync();}
+ if(["home","menu","cart","order"].includes(p)&&Date.now()-synced>60000){synced=Date.now();sync();}
  if(p==="cart"&&changed)drawCart();
  if(p==="order"){
   const t=/^[0-9a-f]{40}$/.test(h||"")?h:mine[0]?.token||null;
@@ -294,6 +301,6 @@ return {
  show,subscribe,
  add(priceId){if(open&&cats)pick({priceId});},
  menu(c){cats=c;bar();if(page==="cart")$("coForm")?drawItems():drawCart();},
- rules(){if(page==="cart"&&$("coForm")){setTime();total();}}
+ rules(){if(open!==null)bookable();if(page==="cart"&&$("coForm")){setTime();total();}}
 };
 })();

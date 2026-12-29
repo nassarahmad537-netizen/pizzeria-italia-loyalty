@@ -401,16 +401,42 @@ function openMenu(on){$("sidebar").classList.toggle("open",on);$("scrim").classL
 $("menuBtn").onclick=()=>openMenu(true);
 $("scrim").onclick=()=>openMenu(false);
 $("nav").addEventListener("click",()=>openMenu(false));
-function go(v){
+// Ansicht wechseln: Jeder Wechsel läuft über die Adresse und steht damit im Verlauf (nav.js)
+function go(v){if(location.hash==="#"+v)show(v);else location.hash=v;}
+function show(v){
  if(!allowed(v))v=S.mgr?"overview":"loyalty";
  if(S.view==="loyalty"&&v!=="loyalty"&&typeof stopScanner==="function")stopScanner();
  S.view=v;
- if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);
+ if(location.hash!=="#"+v)PiNav.mark("#"+v);
+ drawBack();
  document.querySelectorAll("[data-v]").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
  const d=VIEWS.find(x=>x.id===v);$("vTitle").textContent=d.label;document.title=`${d.label} · Pizzeria Italia Management`;
  render();window.scrollTo(0,0);
 }
-window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(S.user&&v&&v!==S.view)go(v);});
+window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(!S.user||!v)return;closeOverlays();if(v!==S.view)show(v);else drawBack();});
+
+// ---- Zurück ----
+const homeView=()=>S.mgr?"overview":"orders";
+function drawBack(){
+ const on=PiNav.can()||S.view!==homeView();
+ $("backBtn").classList.toggle("hidden",!on);
+ // Manager erreichen das Menü auf dem Handy auch über „Mehr“: dort ersetzt der Pfeil den Menüknopf
+ $("menuBtn").classList.toggle("hidden",on&&S.mgr);
+}
+$("backBtn").onclick=()=>PiNav.back("#"+homeView());
+const OVERLAYS=[
+ ()=>$("dlg").open&&($("dlgNo").click(),true),
+ ()=>$("drawer").classList.contains("open")&&(closeCustomer(),true),
+ ()=>$("sidebar").classList.contains("open")&&(openMenu(false),true)
+];
+const closeOverlays=()=>OVERLAYS.forEach(f=>f());
+PiNav.layers.push(...OVERLAYS);
+// Ungespeicherte Eingaben: Ansichten melden sich hier an ({is,drop})
+const unsaved=[];
+const isUnsaved=()=>!!S.user&&unsaved.some(x=>x.is());
+const askUnsaved=async()=>{const ok=await ask("Änderungen verwerfen?","Deine Eingaben auf dieser Seite sind noch nicht gespeichert.","Verwerfen",true);if(ok)unsaved.forEach(x=>x.drop());return ok;};
+PiNav.guard({dirty:isUnsaved,ask:askUnsaved});
+$("siteLink").onclick=async e=>{if(!isUnsaved())return;e.preventDefault();if(await askUnsaved())location.href="/";};
 function render(soft){
  const fn=window.VIEW_RENDER?.[S.view];if(!fn)return;
  const y=window.scrollY;
@@ -511,7 +537,7 @@ async function boot(){
  buildNav();notifyCheck();
  const first=location.hash.slice(1);
  S.view=allowed(first)?first:(S.mgr?"overview":"loyalty");
- go(S.view);
+ show(S.view);
  window.PiOrders?.start();
  if(S.mgr){await loadManagerData();S.loadedAt=Date.now();setLive();notifyCheck();render(true);loadEmail();}
  else{S.loadedAt=Date.now();setLive();}

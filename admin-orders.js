@@ -64,9 +64,10 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)load();});
 
 // ---- Eingabefenster (bleibt beim Aktualisieren der Liste erhalten) ----
 const dlg=document.createElement("dialog");dlg.className="odlg";document.body.append(dlg);
-function form(title,html,read){
+PiNav.layers.push(()=>dlg.open&&(dlg.querySelector("[data-no]").click(),true));
+function form(title,html,read,ok="Speichern"){
  return new Promise(res=>{
-  dlg.innerHTML=`<form novalidate><h3>${title}</h3>${html}<p class="note bad hidden" data-err></p><div class="actions"><button type="submit">Speichern</button><button type="button" class="ghost" data-no>Abbrechen</button></div></form>`;
+  dlg.innerHTML=`<form novalidate><h3>${title}</h3>${html}<p class="note bad hidden" data-err></p><div class="actions"><button type="button" class="ghost" data-no>Abbrechen</button><button type="submit">${ok}</button></div></form>`;
   const done=v=>{dlg.close();res(v);};
   dlg.querySelector("[data-no]").onclick=()=>done(null);dlg.oncancel=e=>{e.preventDefault();done(null);};
   dlg.querySelector("form").onsubmit=e=>{e.preventDefault();try{done(read(dlg));}catch(x){const n=dlg.querySelector("[data-err]");n.textContent=x.message;n.classList.remove("hidden");}};
@@ -83,7 +84,7 @@ function askTime(o,first){
   if(t==="wish")return {readyAt:o.wantedAt};
   const m=Number(t);if(!Number.isInteger(m)||m<5||m>300)throw new Error("Bitte 5 bis 300 Minuten eintragen.");
   return {minutes:m};
- });
+ },first?"Bestätigen":"Zeit speichern");
 }
 const askReason=(title,list)=>form(title,`<label class="f" for="oWhy">Grund (der Kunde sieht ihn)</label><input id="oWhy" maxlength="200" list="oWhyL" autocomplete="off"><datalist id="oWhyL">${list.map(r=>`<option value="${r}">`).join("")}</datalist><div class="ochips">${list.map(r=>`<button type="button" class="ghost sm" onclick="this.form.querySelector('#oWhy').value=this.textContent">${r}</button>`).join("")}</div>`,d=>{
  const r=O.clean(d.querySelector("#oWhy").value);if(r.length<3)throw new Error("Bitte einen Grund angeben.");return r;});
@@ -95,6 +96,7 @@ async function step(o,to){
  if(to!=="time")body.status=to;
  if(busyIds.has(o.id))return;
  busyIds.add(o.id);
+ if(S.view==="orders")V.orders($("content"),true);
  try{
   const d=await call("PUT","/api/admin/orders/"+o.id,body);
   for(const l of [list,hist.rows]){const i=l?.findIndex(x=>x.id===o.id)??-1;if(i>=0)l[i]=d.order;}
@@ -107,27 +109,74 @@ async function step(o,to){
 }
 
 // ---- Bestellungen ----
-function card(o){
- const late=O.ACTIVE.includes(o.status)&&o.readyAt&&new Date(o.readyAt)<Date.now(),nx=O.next(o),ev=o.events.filter(e=>["failed","none"].includes(e.notice)).at(-1),last=o.events.filter(e=>e.notice!=="skip").at(-1);
- const can=o.status!=="completed"||S.mgr;
- return `<article class="card ord ${o.status}" data-o="${o.id}"><header><h3>Nr. ${o.id} · ${esc(o.name)}</h3><span class="badge ${CLS[o.status]}">${O.STATUS[o.status]}</span></header>
-<p class="ord-top"><b>${o.mode==="delivery"?"Lieferung":"Abholung"}</b>, ${o.wantedAt?`gewünscht ${esc(O.when(o.wantedAt))}`:"so schnell wie möglich"}<br><span class="muted">Eingegangen ${esc(O.when(o.createdAt))}</span></p>
-${o.readyAt&&o.status!=="cancelled"?`<p class="ord-eta${late?" late":""}">${o.mode==="delivery"?"Beim Kunden":"Fertig"}: ${esc(O.when(o.readyAt))}${late?" (überfällig)":""}</p>`:""}
-<p><a href="tel:${esc(o.phone.replace(/[^\d+]/g,""))}">${esc(o.phone)}</a>${o.mode==="delivery"?`<br><a href="https://maps.google.com/?q=${encodeURIComponent(`${o.street}, ${o.plz} ${o.zone}`)}" target="_blank" rel="noopener">${esc(o.street)}, ${esc(o.plz)} ${esc(o.zone)}</a>`:""}</p>
-<ul class="ord-items">${o.items.map(x=>`<li><b>${x.qty} ×</b><div><b>${esc(x.number)} ${esc(M.plain(x.name))}</b>${x.size?` ${esc(x.size)}`:""}${x.extras.map(e=>`<br>+ ${esc(O.extraText(e))}`).join("")}${x.note?`<br><em>${esc(x.note)}</em>`:""}</div><span class="num">${M.euro(x.cents)}</span></li>`).join("")}</ul>
-${o.note?`<p class="note">${esc(o.note)}</p>`:""}
-<p class="ord-sum">${o.feeCents?`<span>Liefergebühr</span><span class="num">${M.euro(o.feeCents)}</span>`:""}<b>Gesamt, bar</b><b class="num">${M.euro(o.totalCents)}</b>${o.invoice?`<span class="muted">Rechnung</span><span class="muted">${esc(o.invoice)}</span>`:""}</p>
-${o.reason?`<p class="note bad">Grund: ${esc(o.reason)}</p>`:""}
-${ev&&ev===last?`<p class="small">${ev.notice==="failed"?"Die letzte Nachricht kam beim Kunden nicht an. Bitte bei Bedarf anrufen.":"Kunde hat keine Benachrichtigung eingeschaltet und sieht den Stand nur auf seiner Statusseite."}</p>`:last?.notice==="sent"?`<p class="small">Kunde wurde benachrichtigt.</p>`:""}
-${can&&nx.length?`<div class="actions">${nx.map((s,i)=>s==="cancelled"?`<button class="danger sm" data-to="cancelled">${o.status==="new"?"Ablehnen":"Stornieren"}</button>`:`<button class="${i?"ghost ":""}sm" data-to="${s}">${DO[s]}</button>`).join("")}${O.ACTIVE.includes(o.status)&&o.status!=="new"?`<button class="ghost sm" data-to="time">Zeit ändern</button>`:""}</div>`:""}</article>`;
+// Aufbau der Karte nach Wichtigkeit in der Küche: wann und wie, für wen, was, Betrag, nächster Schritt.
+const tel=p=>"tel:"+p.replace(/[^\d+]/g,"");
+const mins=ms=>{const m=Math.max(1,Math.round(ms/6e4));return m<60?`${m} Min.`:m<1440?`${Math.floor(m/60)} Std.${m%60?` ${m%60} Min.`:""}`:`${Math.floor(m/1440)} ${m<2880?"Tag":"Tagen"}`;};
+// Fertige Abholung: Das Restaurant ist nicht im Verzug, nur der Gast fehlt noch
+const waiting=o=>o.status==="ready"&&o.mode==="pickup"&&!!o.readyAt&&new Date(o.readyAt)<Date.now();
+const isLate=o=>O.ACTIVE.includes(o.status)&&!waiting(o)&&!!o.readyAt&&new Date(o.readyAt)<Date.now();
+const kind=o=>`${ico(o.mode==="delivery"?"i-truck":"i-bag")}${o.mode==="delivery"?"Lieferung":"Abholung"}`;
+// O.when() ohne Uhrzeit: leer, wenn es heute ist
+const otherDay=d=>O.when(d).split(", ").slice(0,-1).join(", ");
+function timing(o){
+ const now=Date.now(),t=o.status==="new"?o.wantedAt:o.readyAt;
+ if(o.status==="new"){
+  const wait=`wartet seit ${mins(now-new Date(o.createdAt))}`;
+  return t?[O.clock(t),`Wunschzeit${otherDay(t)?`, ${otherDay(t)}`:""}`,wait]:["Sofort","so schnell wie möglich",wait];
+ }
+ if(!t)return ["–","ohne Zeitangabe",""];
+ const diff=new Date(t)-now;
+ if(waiting(o))return [O.clock(t),"zugesagte Zeit","wartet auf Abholung"];
+ return [O.clock(t),(o.mode==="delivery"?"beim Kunden":"abholbereit")+(otherDay(t)?`, ${otherDay(t)}`:""),diff<0?`${mins(-diff)} überfällig`:`in ${mins(diff)}`];
 }
-const TABS=()=>[["new","Neu"],["active","Aktiv"],["done","Heute fertig"],...(S.mgr?[["history","Alle"]]:[])];
+function band(o){
+ const [big,label,rest]=timing(o),steps=["confirmed","preparing","ready",...(o.mode==="delivery"?["on_the_way"]:[])],at=steps.indexOf(o.status);
+ return `<header class="oc-band"><div class="oc-line"><span class="oc-kind">${kind(o)}</span><span class="oc-no">Nr. ${o.id}</span></div>
+<div class="oc-when"><b class="num">${esc(big)}</b><p><strong>${esc(rest)}</strong><span>${esc(label)}</span></p></div>
+${at<0?"":`<div class="oc-steps" role="img" aria-label="Schritt ${at+1} von ${steps.length}: ${O.STATUS[o.status]}">${steps.map((s,i)=>`<i class="${i<=at?"on":""}"></i>`).join("")}</div><p class="oc-state">${O.STATUS[o.status]}</p>`}</header>`;
+}
+const item=x=>`<li><span class="oc-qty${x.qty>1?" many":""}">${x.qty}<small>×</small></span><div><b>${esc(M.plain(x.name))}</b><span class="oc-meta">${[x.number&&`Nr. ${x.number}`,x.size].filter(Boolean).map(esc).join(" · ")}</span>${x.extras.map(e=>`<span class="oc-extra">+ ${esc(O.extraText(e))}</span>`).join("")}${x.note?`<span class="oc-wish">${esc(x.note)}</span>`:""}</div><span class="num">${M.euro(x.cents)}</span></li>`;
+function told(o){
+ const last=o.events.filter(e=>e.notice!=="skip").at(-1)?.notice;
+ const t={failed:["i-alert","Die letzte Nachricht kam nicht an. Bitte bei Bedarf anrufen."],none:["i-info","Kunde bekommt keine Nachrichten und sieht den Stand nur auf seiner Statusseite."],sent:["i-check","Kunde ist benachrichtigt."]}[last];
+ return t?`<p class="oc-told ${last}">${ico(t[0])}${t[1]}</p>`:"";
+}
+function acts(o){
+ const nx=O.next(o),wait=busyIds.has(o.id)?" disabled":"";
+ if(!nx.length||(o.status==="completed"&&!S.mgr))return "";
+ const btn=(to,cls,text)=>`<button type="button" class="${cls}" data-to="${to}"${wait}>${text}</button>`;
+ const no=btn("cancelled","oc-no-btn",o.status==="new"?"Ablehnen":"Stornieren");
+ if(o.status==="new")return `<footer class="oc-acts first">${no}${btn("confirmed","oc-go",DO.confirmed)}</footer>`;
+ const [main,...more]=nx.filter(s=>s!=="cancelled");
+ return `<footer class="oc-acts">${main?btn(main,"oc-go",DO[main]):""}<div>${more.map(s=>btn(s,"ghost",DO[s])).join("")}${O.ACTIVE.includes(o.status)?btn("time","ghost","Zeit ändern"):""}${no}</div></footer>`;
+}
+// flat: in einer aufgeklappten Zeile, die Nummer, Name und Status schon zeigt
+function card(o,flat){
+ const place=o.mode==="delivery"?`${o.street}, ${o.plz} ${o.zone}`:"";
+ const facts=[["Art",o.mode==="delivery"?"Lieferung":"Abholung"],["Eingegangen",fmtDT(o.createdAt)],["Gewünscht",o.wantedAt?fmtDT(o.wantedAt):"so schnell wie möglich"],...(o.readyAt?[["Zugesagt",fmtDT(o.readyAt)]]:[])];
+ return `<article class="ocard ${flat?"flat":isLate(o)?"late":o.status}" data-o="${o.id}" aria-label="Bestellung Nr. ${o.id}, ${esc(o.name)}">${flat?`<dl class="oc-facts">${facts.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>`:band(o)}
+<section class="oc-who"><div><h3>${esc(o.name)}</h3>${place?`<p>${esc(o.street)}<br>${esc(o.plz)} ${esc(o.zone)}</p>`:""}<p class="num">${esc(o.phone)}</p></div>
+<a class="oc-round" href="${esc(tel(o.phone))}" aria-label="${esc(o.name)} anrufen">${ico("i-phone")}</a>${place?`<a class="oc-round" href="https://maps.google.com/?q=${encodeURIComponent(place)}" target="_blank" rel="noopener" aria-label="Route zu ${esc(place)}">${ico("i-route")}</a>`:""}</section>
+${o.note?`<p class="oc-note"><b>Hinweis</b>${esc(o.note)}</p>`:""}${o.reason?`<p class="oc-note bad"><b>Grund der Absage</b>${esc(o.reason)}</p>`:""}
+<ul class="oc-items">${o.items.map(item).join("")}</ul>
+<div class="oc-sum"><div><span>Gesamt, bar</span><small>${[o.feeCents?`inkl. ${M.euro(o.feeCents)} Liefergebühr`:"",o.invoice?`Rechnung ${esc(o.invoice)}`:""].filter(Boolean).join("<br>")}</small></div><b class="num">${M.euro(o.totalCents)}</b></div>
+${told(o)}${acts(o)}</article>`;
+}
+// Erledigte Bestellungen als Zeile zum Aufklappen. Offene Zeilen bleiben beim Aktualisieren offen.
+const opened=new Set();
+const row=o=>`<details class="orow" data-r="${o.id}"><summary><span class="orow-ic">${ico(o.mode==="delivery"?"i-truck":"i-bag")}</span><span class="orow-who"><b>${esc(o.name)}</b><small>Nr. ${o.id} · ${esc(fmtDT(o.createdAt))}</small></span><span class="orow-sum"><b class="num">${M.euro(o.totalCents)}</b><small class="st ${CLS[o.status]}">${O.STATUS[o.status]}</small></span>${ico("i-chev","i orow-ch")}</summary>${card(o,true)}</details>`;
+// Nur bei echten Änderungen neu zeichnen: Die Liste lädt alle 10 Sekunden, ein Tipp darf dabei nicht verloren gehen
+const drawn=new WeakMap();
+function put(el,html){if(drawn.get(el)===html&&el.firstChild)return;el.innerHTML=html;drawn.set(el,html);el.querySelectorAll("[data-r]").forEach(d=>{d.open=opened.has(Number(d.dataset.r));});}
+const wait=n=>`<div class="ord-grid">${'<div class="ocard sk ocard-sk"></div>'.repeat(n)}</div>`;
+
+const TABS=()=>[["new","Neu"],["active","Aktiv"],["done","Fertig"],...(S.mgr?[["history","Alle"]]:[])];
 V.orders=(el,soft)=>{
  const groups={new:fresh(),active:(list||[]).filter(o=>O.ACTIVE.includes(o.status)&&o.status!=="new").sort((a,b)=>new Date(a.readyAt)-new Date(b.readyAt)),done:(list||[]).filter(o=>!O.ACTIVE.includes(o.status))};
  if(!soft&&tab==="new"&&list&&!groups.new.length&&groups.active.length)tab="active";
  if(!soft||el.dataset.v!=="orders"||!$("ordBody")){
   el.dataset.v="orders";
-  el.innerHTML=`<div class="view">${head("Online-Bestellungen","Bestellungen","Neue Bestellungen erscheinen von selbst und klingeln, bis du sie bestätigst oder ablehnst.")}<div id="ordTop"></div><div class="note" style="margin:0 0 14px" id="ordPush"></div><div class="seg" id="ordTabs"></div><div id="ordBody"></div></div>`;
+  el.innerHTML=`<div class="view orders"><h1 class="sr">Bestellungen</h1><div id="ordTop"></div><div class="otabs" id="ordTabs"></div><div id="ordBody"></div><section class="ord-push"><h3>Benachrichtigungen auf diesem Gerät</h3><div id="ordPush"></div></section></div>`;
   window.PiStaffPush?.mount($("ordPush"),{token:async()=>(await db.auth.getSession()).data.session?.access_token,cls:{main:"sm",ghost:"ghost sm",row:"actions",note:"small",bad:"small"}});
   $("ordTabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;if(tab==="history")history();V.orders(el,true);};
   $("ordBody").onclick=e=>{
@@ -135,17 +184,18 @@ V.orders=(el,soft)=>{
    if(b&&c){const o=[...(list||[]),...(hist.rows||[])].find(x=>x.id===Number(c.dataset.o));if(o)step(o,b.dataset.to);}
    if(e.target.closest("#hMore"))history(true);
   };
+  $("ordBody").addEventListener("toggle",e=>{const id=Number(e.target.dataset?.r);if(id)opened[e.target.open?"add":"delete"](id);},true);
   $("ordTop").onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(a==="open")toggleOpen();if(a==="sound"){sound=!sound;try{localStorage.setItem("pi-order-sound",sound?"on":"off");}catch{}if(sound)beep();V.orders(el,true);}};
   $("ordBody").dataset.tab="";
  }
- $("ordTop").innerHTML=`${err?`<div class="note bad">${esc(errText(err))} Neuer Versuch läuft.</div>`:""}${open===false?`<div class="note bad">Die Bestellannahme ist aus. Kunden sehen die Speisekarte, können aber nicht online bestellen.</div>`:""}${fresh().length&&muted()&&sound?`<div class="note">Der Browser spielt noch keinen Ton. Tippe einmal auf diese Seite.</div>`:""}
-<div class="actions" style="margin:0 0 14px">${open===null?"":`<button class="${open?"ghost ":""}sm" data-a="open">${open?"Bestellannahme ausschalten":"Bestellannahme einschalten"}</button>`}<button class="ghost sm" data-a="sound">${sound?"Ton ist an":"Ton ist aus"}</button></div>`;
- $("ordTabs").innerHTML=TABS().map(([k,l])=>`<button type="button" data-t="${k}" class="${tab===k?"on":""}">${l}${groups[k]?.length?` (${groups[k].length})`:""}</button>`).join("");
+ put($("ordTop"),`<div class="ord-ctl">${open===null?"<span></span>":`<button type="button" class="oswitch" role="switch" aria-checked="${open}" data-a="open"><i></i><span><b>Bestellannahme</b><small>${open?"Kunden können bestellen":"Ausgeschaltet"}</small></span></button>`}<button type="button" class="osound${sound?" on":""}" data-a="sound" aria-pressed="${sound}" aria-label="Bestellton">${ico(sound?"i-sound":"i-mute")}<span>${sound?"Ton an":"Ton aus"}</span></button></div>
+${err?`<div class="note bad">${esc(errText(err))} Neuer Versuch läuft.</div>`:""}${open===false?`<div class="note bad">Kunden sehen die Speisekarte, können aber nicht online bestellen.</div>`:""}${fresh().length&&muted()&&sound?`<div class="note">Der Browser spielt noch keinen Ton. Tippe einmal auf diese Seite.</div>`:""}`);
+ put($("ordTabs"),TABS().map(([k,l])=>`<button type="button" data-t="${k}" class="${tab===k?"on":""}${k==="new"&&groups.new.length?" hot":""}" aria-pressed="${tab===k}">${l}${groups[k]?.length?`<i>${groups[k].length}</i>`:""}</button>`).join(""));
  const body=$("ordBody");
- if(tab==="history"){if(body.dataset.tab!=="history"){body.innerHTML=`<input id="hQ" type="search" placeholder="Name, Telefon, Bestell- oder Rechnungsnummer" aria-label="Bestellungen suchen" value="${esc(hist.q)}" style="margin:14px 0"><div id="hList"></div>`;let t;$("hQ").oninput=e=>{hist.q=e.target.value;clearTimeout(t);t=setTimeout(()=>history(),350);};}body.dataset.tab="history";drawHist();return;}
+ if(tab==="history"){if(body.dataset.tab!=="history"){drawn.delete(body);body.innerHTML=`<label class="search ord-search">${ico("i-search")}<input id="hQ" type="search" placeholder="Name, Telefon oder Nummer" aria-label="Bestellungen suchen: Name, Telefon, Bestell- oder Rechnungsnummer" value="${esc(hist.q)}"></label><div id="hList"></div>`;let t;$("hQ").oninput=e=>{hist.q=e.target.value;clearTimeout(t);t=setTimeout(()=>history(),350);};}body.dataset.tab="history";drawHist();return;}
  body.dataset.tab=tab;
- const rows=groups[tab],none={new:"Keine neuen Bestellungen.",active:"Gerade ist nichts in Arbeit.",done:"Heute wurde noch keine Bestellung abgeschlossen."}[tab];
- body.innerHTML=!list?(err?"":skel(2,220)):rows.length?`<div class="ord-grid">${rows.map(card).join("")}</div>`:emptyBox(none,"i-check");
+ const rows=groups[tab],none={new:"Keine neuen Bestellungen. Sie erscheinen hier von selbst und klingeln.",active:"Gerade ist nichts in Arbeit.",done:"Heute wurde noch keine Bestellung abgeschlossen."}[tab];
+ put(body,!list?(err?"":wait(2)):!rows.length?emptyBox(none,"i-check"):tab==="done"?`<div class="orows">${rows.map(row).join("")}</div>`:`<div class="ord-grid">${rows.map(o=>card(o)).join("")}</div>`);
 };
 async function history(more){
  const q=hist.q;
@@ -158,7 +208,7 @@ async function history(more){
 }
 function drawHist(){
  const el=$("hList");if(!el||tab!=="history")return;
- el.innerHTML=hist.err?`<div class="note bad">${esc(errText(hist.err))}</div>`:!hist.rows?skel(2,60):hist.rows.length?`${hist.rows.map(o=>`<details class="ohist"><summary><b>Nr. ${o.id}</b><span>${esc(fmtDT(o.createdAt))}<br>${esc(o.name)}</span><span class="num">${M.euro(o.totalCents)}<br><small>${esc(o.invoice||"ohne Rechnung")}</small></span><span class="badge ${CLS[o.status]}">${O.STATUS[o.status]}</span></summary>${card(o)}</details>`).join("")}${hist.more?`<button class="ghost" id="hMore">Weitere laden</button>`:""}`:emptyBox("Keine Bestellungen gefunden.");
+ put(el,hist.err?`<div class="note bad">${esc(errText(hist.err))}</div>`:!hist.rows?skel(2,60):hist.rows.length?`<div class="orows">${hist.rows.map(row).join("")}</div>${hist.more?`<button type="button" class="ghost ord-more" id="hMore">Weitere laden</button>`:""}`:emptyBox("Keine Bestellungen gefunden."));
 }
 async function toggleOpen(){
  const to=!open;

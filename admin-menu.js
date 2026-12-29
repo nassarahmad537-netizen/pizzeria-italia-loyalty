@@ -6,6 +6,7 @@
 (()=>{
 const M=window.PiMenu;
 let cats=null,form=null; // form: {key,el,dirty}
+unsaved.push({is:()=>S.view==="menu"&&!!form?.dirty,drop(){form=null;}});
 const find=id=>{for(const c of cats)for(const p of c.products)if(p.id===id)return {c,p};return null;};
 const rich=s=>M.parts(s).map(p=>p.text?esc(p.text):`<sup>${esc(p.codes.join(","))}</sup>`).join("");
 const label=p=>`${p.number?p.number+" ":""}${M.plain(p.name)}`;
