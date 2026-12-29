@@ -8,14 +8,14 @@ const R=window.PiRestaurant;
 const N=window.PiNav;
 const $=id=>document.getElementById(id);
 const all=s=>document.querySelectorAll(s);
-const HASH={home:"#start",menu:"#speisekarte",cart:"#warenkorb",order:"#bestellung",card:"#karte",info:"#info",account:"#konto"};
+const HASH={home:"#start",menu:"#speisekarte",cart:"#warenkorb",order:"#bestellung",orders:"#bestellungen",card:"#karte",info:"#info",account:"#konto"};
 // "#bestellung=…" trägt den geheimen Schlüssel aus dem Link in der Nachricht (siehe warenkorb.js)
 const fromHash=()=>Object.keys(HASH).find(k=>HASH[k]===location.hash.split("=")[0])||"home";
 const euro=c=>(c/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
 
 const S={view:null,staff:false,recovering:/type=recovery/.test(location.hash+location.search),card:null,name:"",unread:0};
 let page=fromHash();
-const PARENT={order:"menu",cart:"menu"}; // sonst Start
+const PARENT={order:"orders",cart:"menu"}; // sonst Start, „Meine Bestellungen“ angemeldet zum Konto
 
 function apply(){
  const free=!S.recovering&&S.view!=="staffView";
@@ -28,6 +28,7 @@ function apply(){
  $("menuView").classList.toggle("hidden",p!=="menu");
  $("cartView").classList.toggle("hidden",p!=="cart");
  $("orderView").classList.toggle("hidden",p!=="order");
+ $("ordersView").classList.toggle("hidden",p!=="orders");
  $("infoView").classList.toggle("hidden",p!=="info");
  $("boot").classList.toggle("hidden",!(personal&&!S.view));
  $("auth").classList.toggle("hidden",!(S.view==="auth"&&(S.recovering||personal)));
@@ -37,13 +38,14 @@ function apply(){
  // Kunden sehen E-Mail und Abmelden im Konto; die Leiste ist nur zum Wechseln für Mitarbeiter
  $("accountBar").classList.toggle("pane-off",!S.staff);
  $("tabbar").classList.toggle("hidden",!free);
- all("#tabbar a").forEach(a=>{if(a.dataset.page===(p==="cart"||p==="order"?"menu":p))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+ all("#tabbar a").forEach(a=>{if(a.dataset.page===({cart:"menu",order:"account",orders:"account"}[p]||p))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
  $("navBadge").classList.toggle("hidden",!S.unread);
  $("navBadge").textContent=S.unread>9?"9+":S.unread;
  $("navBadge").setAttribute("aria-label",S.unread+" ungelesene Nachrichten");
  loyalty();
  if(p==="menu"||p==="cart")window.PiMenuPage?.open();
  window.PiCart?.show(p);
+ window.PiMyOrders?.show(p,S.view);
  // Die QR-Größe lässt sich nur bei sichtbarer Karte messen
  if(p==="card"&&typeof fitQr==="function")fitQr();
 }
@@ -71,7 +73,7 @@ function go(p){
 }
 $("backBtn").onclick=()=>{
  if(S.view==="staffView"&&!S.recovering)$("switchView").click();
- else N.back(HASH[PARENT[page]||"home"]);
+ else N.back(HASH[page==="orders"&&S.view==="customerView"?"account":PARENT[page]||"home"]);
 };
 N.layers.push(()=>!$("qrZoom").classList.contains("hidden")&&($("qrZoom").classList.add("hidden"),true));
 window.addEventListener("hashchange",()=>{

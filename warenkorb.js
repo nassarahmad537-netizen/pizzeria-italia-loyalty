@@ -10,9 +10,15 @@ const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 const PHONE=`<a href="${R.DATA.phoneHref}">${R.DATA.phone}</a>`;
 
 let cats=null,open=null,pushKey=null,page=null; // open: Bestellannahme offen? null = noch unbekannt
-let cart=get("pi-cart",[]),mine=get("pi-orders",[]); // mine: eigene Bestellungen auf diesem Gerät, neueste zuerst
+let cart=get("pi-cart",[]),mine=get("pi-orders",[]); // mine: Bestellungen auf diesem Gerät, neueste zuerst; u: gehört zum angemeldeten Konto
 let form={mode:"pickup",time:"",note:"",...get("pi-contact",{})},requestId=null;
 if(!Array.isArray(cart))cart=[];if(!Array.isArray(mine))mine=[];
+
+// Höchstens zehn merken. Zuerst fallen Bestellungen weg, die ohnehin im Konto stehen, nie die gerade aufgegebene
+function remember(list){
+ while(list.length>10){const i=list.slice(1).map(o=>!!o.u).lastIndexOf(true)+1;list.splice(i||list.length-1,1);}
+ mine=list;put("pi-orders",mine);
+}
 
 // ---- Warenkorb ----
 function view(x){try{return O.orderLine(cats,x);}catch(e){return {error:e.message,raw:x};}}
@@ -184,7 +190,7 @@ $("cartView").addEventListener("submit",async e=>{
  body.requestId=requestId??=crypto.randomUUID();
  send.disabled=true;send.textContent="Wird gesendet …";
  try{
-  const r=await fetch("/api/orders",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout?.(20000)});
+  const r=await fetch("/api/orders",{method:"POST",headers:{"content-type":"application/json",...await window.PiMyOrders?.auth()},body:JSON.stringify(body),signal:AbortSignal.timeout?.(20000)});
   const d=await r.json().catch(()=>null);
   if(!r.ok||!d?.token){
    if(["PRICE_CHANGED","ITEM_GONE"].includes(d?.error)){await window.PiMenuPage.reload();drawItems();}
@@ -193,7 +199,7 @@ $("cartView").addEventListener("submit",async e=>{
    say(d?.message||(r.status===429?"Zu viele Versuche. Bitte warte eine Minute.":"Die Bestellung konnte nicht gesendet werden. Bitte versuche es noch einmal."));
   }else{
    put("pi-contact",{name:form.name,phone:form.phone,email:form.email,street:form.street,zone:form.zone});
-   mine=[{id:d.id,token:d.token,status:"new"},...mine.filter(o=>o.token!==d.token)].slice(0,10);put("pi-orders",mine);
+   remember([{id:d.id,token:d.token,status:"new",...(d.linked?{u:1}:{})},...mine.filter(o=>o.token!==d.token)]);
    cart=[];form.note="";form.time="";save();
    window.PiNav.replace("#bestellung="+d.token);return; // „Zurück“ überspringt den leeren Warenkorb
   }
@@ -202,6 +208,7 @@ $("cartView").addEventListener("submit",async e=>{
 });
 
 // ---- Bestellstatus ----
+const inAccount=new Set(); // Schlüssel der Bestellungen im angemeldeten Konto
 let order=null,orderErr=null,token=null,timer=null,pushMsg="";
 const pushable=()=>!!pushKey&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 async function loadOrder(){
@@ -214,8 +221,8 @@ async function loadOrder(){
   else if(r.ok){
    order=(await r.json()).order;orderErr=null;
    const known=mine.find(o=>o.token===t);
-   if(known)known.status=order.status;else mine=[{id:order.id,token:t,status:order.status},...mine].slice(0,10);
-   put("pi-orders",mine);
+   if(known)known.status=order.status;
+   remember(known||inAccount.has(t)?mine:[{id:order.id,token:t,status:order.status},...mine]);
   }else throw 0;
  }catch{if(!order)orderErr="Der Status lädt gerade nicht. Neuer Versuch läuft.";}
  if(page==="order")drawOrder();
@@ -230,18 +237,18 @@ function drawOrder(){
  const steps=["new","confirmed","preparing","ready",...(o.mode==="delivery"?["on_the_way"]:[]),"completed"],at=steps.indexOf(o.status);
  const title={new:"Wir prüfen deine Bestellung",confirmed:"Bestellung bestätigt",preparing:"Wir bereiten dein Essen zu",ready:o.mode==="pickup"?"Abholbereit":"Fertig, gleich geht es los",on_the_way:"Unterwegs zu dir",completed:"Guten Appetit!",cancelled:rejected?"Leider nicht angenommen":"Bestellung storniert"}[o.status];
  const line=off?(o.reason?`Grund: ${o.reason}`:""):o.status==="new"?`Gewünscht: ${o.wantedAt?O.when(o.wantedAt):"so schnell wie möglich"}`:active&&o.readyAt?`${o.mode==="delivery"?"Voraussichtlich bei dir":"Voraussichtlich fertig"}: ${O.when(o.readyAt)}`:"";
- const others=mine.filter(x=>x.token!==token);
  el.innerHTML=`<p class="os-no">Bestellung Nr. ${o.id}</p><h1 class="${off?"off":""}">${esc(title)}</h1>${line?`<p class="os-eta">${esc(line)}</p>`:""}
 ${late?`<div class="status">Das dauert länger als üblich. Ruf uns bitte kurz an: ${PHONE}</div>`:""}
 ${off?"":`<ol class="os-steps">${steps.map((s,i)=>`<li class="${i<at||o.status==="completed"?"done":i===at?"now":""}"${i===at?' aria-current="step"':""}>${s==="new"?"Eingegangen":O.STATUS[s]}</li>`).join("")}</ol>`}
 ${active?(o.push?`<p class="os-push">Du bekommst eine Nachricht auf dieses Gerät, sobald sich etwas Wichtiges ändert.</p>`
  :pushable()&&Notification.permission!=="denied"?`<button type="button" id="osPush" class="secondary">Auf diesem Gerät benachrichtigen</button>`
- :`<p class="os-push">Diese Seite aktualisiert sich von selbst. Lass sie am besten offen.</p>`):""}${pushMsg?`<div class="status">${esc(pushMsg)}</div>`:""}
+ :`<p class="os-push">Diese Seite aktualisiert sich von selbst. Lass sie am besten offen.</p>`):""}${pushMsg?`<div class="status">${esc(pushMsg)}</div>`:""}<div id="osReview"></div>
 <section class="os-box"><ul class="co-items">${o.items.map(v=>`<li>${lineHtml(v)}<div class="co-side"><b>${M.euro(v.cents)}</b><span>${v.qty} ×</span></div></li>`).join("")}</ul>
 <table class="co-sum">${o.feeCents?`<tr><th scope="row">Liefergebühr</th><td>${M.euro(o.feeCents)}</td></tr>`:""}<tr class="all"><th scope="row">Gesamt</th><td>${M.euro(o.totalCents)}</td></tr></table>
 <p class="co-hint">${o.mode==="delivery"?`Lieferung an ${esc(o.street)}, ${esc(o.plz)} ${esc(o.zone)}. Barzahlung bei der Lieferung.`:`Abholung: ${esc(R.DATA.address)}. Barzahlung bei der Abholung.`}${o.note?`<br>Hinweis: ${esc(o.note)}`:""}${o.invoice&&!off?`<br>Rechnungsnummer: ${esc(o.invoice)}`:""}</p></section>
 <p class="co-hint">Etwas ändern oder stornieren? Ruf uns an: ${PHONE}</p>
-${others.length?`<h2>Weitere Bestellungen</h2><ul class="os-more">${others.map(x=>`<li><a href="#bestellung=${x.token}">Nr. ${x.id}</a> <span>${O.STATUS[x.status]||""}</span></li>`).join("")}</ul>`:""}`;
+<div id="osClaim"></div><a class="btn secondary" href="#bestellungen">Meine Bestellungen</a>`;
+ const t=token;window.PiMyOrders?.detail(o,t,x=>{if(t!==token)return;order=x;drawOrder();});
  const b=$("osPush");if(b)b.onclick=enablePush;
 }
 async function subscribe(){
@@ -299,6 +306,12 @@ function show(p){
 document.addEventListener("visibilitychange",poll);
 return {
  show,subscribe,
+ // für „Meine Bestellungen“ (bestellungen.js)
+ tokens:()=>mine.map(o=>o.token),
+ own(list){list.forEach(t=>inAccount.add(t));mine.forEach(o=>{if(inAccount.has(o.token))o.u=1;});put("pi-orders",mine);},
+ status(list){mine.forEach(o=>{const x=list.find(y=>y.token===o.token);if(x)o.status=x.status;});put("pi-orders",mine);bar();},
+ forget(){inAccount.clear();mine=mine.filter(o=>!o.u);put("pi-orders",mine);bar();},
+ redraw(){if(page==="order"&&order)drawOrder();},
  add(priceId){if(open&&cats)pick({priceId});},
  menu(c){cats=c;bar();if(page==="cart")$("coForm")?drawItems():drawCart();},
  rules(){if(open!==null)bookable();if(page==="cart"&&$("coForm")){setTime();total();}}
