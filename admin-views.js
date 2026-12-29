@@ -227,6 +227,8 @@ async function openCustomer(id){
   }catch(e){toast(e.message,"err");logEv("error","E-Mail",e.message);}
  });
 }
+// Restaurant-Einstellungen: „Noch nicht gespeichert“ steht an mindestens einer Karte
+unsaved.push({is:()=>S.view==="restaurant"&&!!document.querySelector(".rdirty:not(.hidden)"),drop(){document.querySelectorAll(".rdirty").forEach(e=>e.classList.add("hidden"));}});
 function closeCustomer(){$("drawer").classList.remove("open");$("dScrim").classList.remove("on");document.body.style.overflow="";}
 $("dClose").onclick=closeCustomer;$("dScrim").onclick=closeCustomer;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("drawer").classList.contains("open"))closeCustomer();});

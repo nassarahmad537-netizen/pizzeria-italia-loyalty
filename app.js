@@ -5,6 +5,7 @@
 window.PiApp=(()=>{
 "use strict";
 const R=window.PiRestaurant;
+const N=window.PiNav;
 const $=id=>document.getElementById(id);
 const all=s=>document.querySelectorAll(s);
 const HASH={home:"#start",menu:"#speisekarte",cart:"#warenkorb",order:"#bestellung",card:"#karte",info:"#info",account:"#konto"};
@@ -14,12 +15,15 @@ const euro=c=>(c/100).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
 
 const S={view:null,staff:false,recovering:/type=recovery/.test(location.hash+location.search),card:null,name:"",unread:0};
 let page=fromHash();
+const PARENT={order:"menu",cart:"menu"}; // sonst Start
 
 function apply(){
  const free=!S.recovering&&S.view!=="staffView";
  const p=free?page:null;
  const personal=p==="card"||p==="account";
  document.body.dataset.page=p||"none";
+ // Auf der Startseite nur, wenn es eine vorherige Seite gibt; im Mitarbeiterbereich zurück zur Kundenansicht
+ $("backBtn").classList.toggle("hidden",S.recovering||(free&&p==="home"&&!N.can()));
  $("homeView").classList.toggle("hidden",p!=="home");
  $("menuView").classList.toggle("hidden",p!=="menu");
  $("cartView").classList.toggle("hidden",p!=="cart");
@@ -65,6 +69,11 @@ function go(p){
  apply();
  window.scrollTo(0,0);
 }
+$("backBtn").onclick=()=>{
+ if(S.view==="staffView"&&!S.recovering)$("switchView").click();
+ else N.back(HASH[PARENT[page]||"home"]);
+};
+N.layers.push(()=>!$("qrZoom").classList.contains("hidden")&&($("qrZoom").classList.add("hidden"),true));
 window.addEventListener("hashchange",()=>{
  if(S.recovering)return; // Supabase räumt den Link aus der Passwort-E-Mail auf
  $("qrZoom").classList.add("hidden");
