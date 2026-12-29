@@ -2,14 +2,24 @@
 @font-face{font-family:"Cormorant PI";src:url(/fonts/cormorant-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Manrope PI";src:url(/fonts/manrope.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{--display:"Cormorant PI",Georgia,serif;--sans:"Manrope PI",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
- --text:#f0ede3;--soft:#b9c0b8;--line:rgba(197,167,101,.26);--accent:#e4cc91;--bar:#141a16;--ok:#6fce93;--no:#f0a08f;--tab:66px}
-.light{--text:#1d2620;--soft:#566058;--line:rgba(120,92,34,.26);--accent:#775614;--bar:#fffdf8;--ok:#147238;--no:#a5362a}
+ --title:clamp(36px,9vw,46px);--side:14px;
+ --text:#f4f1e8;--soft:#c2c9c1;--line:rgba(197,167,101,.26);--accent:#e4cc91;--bar:#141a16;--ok:#6fce93;--no:#f0a08f;--tab:66px}
+.light{--text:#1d2620;--soft:#505a52;--line:rgba(120,92,34,.26);--accent:#775614;--bar:#fffdf8;--ok:#147238;--no:#a5362a}
 
+/* Safari vergrößert Text im Querformat sonst eigenmächtig */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body,input,button,textarea,select,a.btn{font-family:var(--sans)}
 body{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(var(--tab) + 22px + env(safe-area-inset-bottom));overflow-x:hidden}
 body[data-page=none]{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .pane-off{display:none!important}
-.page h1,.page h2,#auth h2,#customerView .panel h2{font-family:var(--display);font-weight:600;letter-spacing:0}
+.page h1,.page h2,#auth h2,#customerView .panel h2{font-family:var(--display);font-weight:600;letter-spacing:0;font-variant-numeric:lining-nums}
+/* Alle Seitentitel gleich groß und mit gleichem Abstand */
+.page:not(#homeView)>h1{margin:14px 0 12px;font-size:var(--title);line-height:1.05;color:var(--text);overflow-wrap:anywhere;text-wrap:balance}
+.promo b,.profilehead b,.install .head strong,#splash strong{font-family:var(--display);font-weight:600;font-variant-numeric:lining-nums}
+.page a[href^="tel:"]:not(.btn){white-space:nowrap}
+button,a.btn{text-wrap:balance}
+/* Datum und Telefonnummer: gleich breite Ziffern, sonst kleben Einsen und Punkte zusammen */
+.notice,.facts,.small,.item small,.home-reviews small,footer{font-variant-numeric:tabular-nums}
 #customerView .panel h2{font-size:25px;line-height:1.1}
 a.btn{display:flex;align-items:center;justify-content:center;line-height:1.25}
 a:focus-visible{outline:2px solid #f0d99f;outline-offset:3px;border-radius:8px}
@@ -17,15 +27,15 @@ a:focus-visible{outline:2px solid #f0d99f;outline-offset:3px;border-radius:8px}
 
 /* Kopfzeile */
 header.topbar{display:flex;align-items:center;gap:12px;padding:0 0 12px;text-align:left}
-.brand{display:flex;align-items:center;gap:11px;margin-right:auto;color:var(--text);text-decoration:none}
-.brand img{width:44px;height:44px;border-radius:50%}
-.brand b{display:block;font:600 23px/1 var(--display)}
-.brand small{display:block;margin-top:3px;font-size:12px;color:var(--soft)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;margin-right:auto;color:var(--text);text-decoration:none}
+.brand img{width:48px;height:48px;flex:none;border-radius:50%}
+.brand b{display:block;font:600 27px/1 var(--display);white-space:nowrap;-webkit-text-stroke:.3px currentColor}
+.brand small{display:block;margin-top:4px;font-size:13px;font-weight:500;letter-spacing:.02em;color:var(--soft)}
 .topbar .themebtn{position:static;flex:none}
 /* Bleibt beim Scrollen stehen, auch über der Kundenansicht (.detail). Ohne left: Platz am linken Rand der Kopfzeile.
    Deckender Grund, damit durchlaufender Text nicht durchscheint. */
-.topbar .backbtn{position:fixed;z-index:61;top:18px;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(rgba(197,167,101,.1),rgba(197,167,101,.1)) var(--bg);color:var(--accent)}
-.backbtn:not(.hidden)+.brand{min-height:44px;margin-left:56px}
+.topbar .backbtn{position:fixed;z-index:61;top:20px;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(rgba(197,167,101,.1),rgba(197,167,101,.1)) var(--bg);color:var(--accent)}
+.backbtn:not(.hidden)+.brand{min-height:44px;margin-left:58px}
 .backbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .backbtn:active svg{transform:translateX(-2px)}
 /* Ab iOS 26 legt das System einen Weichzeichner über den oberen Seitenrand und damit über Logo und Namen. Er entfällt, wenn dort
@@ -53,7 +63,7 @@ header.topbar{display:flex;align-items:center;gap:12px;padding:0 0 12px;text-ali
 .hero-img{height:min(44svh,360px);-webkit-mask:linear-gradient(#000 58%,transparent);mask:linear-gradient(#000 58%,transparent)}
 .hero-img img{display:block;width:100%;height:100%;object-fit:cover;object-position:70% 78%}
 .hero-txt{position:relative;margin-top:-52px;padding:0 18px}
-.hero h1{margin:0;font-size:clamp(50px,15.5vw,68px);line-height:.92;color:var(--text);letter-spacing:-.01em}
+.hero h1{margin:0;font-size:clamp(50px,15.5vw,68px);line-height:.92;color:var(--text);letter-spacing:-.01em;text-shadow:0 1px 14px var(--bg)}
 .open{display:flex;align-items:center;gap:9px;margin:14px 0 0;font-weight:600;font-size:15px;color:var(--no)}
 .open::before{content:"";width:9px;height:9px;flex:none;border-radius:50%;background:currentColor}
 .open.on{color:var(--ok)}
@@ -84,12 +94,11 @@ header.topbar{display:flex;align-items:center;gap:12px;padding:0 0 12px;text-ali
 
 /* Auf einen Blick */
 .facts{margin-top:22px;border-top:1px solid var(--line)}
-.facts a{display:flex;justify-content:space-between;gap:16px;padding:16px 4px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;font-size:15px}
+.facts a{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;font-size:15px}
 .facts span{color:var(--soft);text-align:right}
-.facts small{display:block;font-size:.88em}
+.facts small{display:block;font-size:.88em;text-wrap:balance}
 
 /* Infoseite */
-#infoView>h1{margin:14px 0 4px;font-size:clamp(36px,10vw,46px);line-height:1;color:var(--text);text-wrap:balance}
 .block{padding:24px 0;border-bottom:1px solid var(--line)}
 .block h2{margin:0;font-size:29px;line-height:1.1;color:var(--text)}
 .block p{font-size:16px;color:var(--text)}
@@ -113,7 +122,6 @@ header.topbar{display:flex;align-items:center;gap:12px;padding:0 0 12px;text-ali
 /* Speisekarte */
 /* Lange Seite: der Farbverlauf würde sich sonst zu einem Streifen ziehen */
 body[data-page=menu]{background:var(--bg)}
-#menuView>h1{margin:14px 0 4px;font-size:clamp(36px,10vw,46px);line-height:1;color:var(--text)}
 #menuSearch{margin:6px 0;font-size:16px}
 .linkbtn{width:auto;min-height:40px;margin:0;padding:6px 0;background:none;color:var(--accent);font-size:13.5px;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .mcats{position:sticky;z-index:20;top:0;display:flex;gap:6px;margin:0 -14px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;overflow-x:auto;scrollbar-width:none;background:var(--bg)}
@@ -150,9 +158,9 @@ body[data-page=menu]{background:var(--bg)}
 .cartbar b{font-size:15.5px}.cartbar span{font-variant-numeric:tabular-nums}
 .has-bar{padding-bottom:calc(var(--tab) + 88px + env(safe-area-inset-bottom))!important}
 body[data-page=cart],body[data-page=order]{background:var(--bg)}
-.order-page>h1{margin:14px 0 12px;font-size:clamp(34px,9vw,46px);line-height:1.05;color:var(--text);overflow-wrap:anywhere}
-.order-page>h1.off{color:var(--no)}
-.order-page h2{font-size:26px;color:var(--accent)}
+.order-page:not(#homeView)>h1.off{color:var(--no)}
+.order-page h2{margin:24px 0 8px;font-size:27px;line-height:1.1;color:var(--accent)}
+.order-page>h1+section>h2{margin-top:8px}
 .order-page a:not(.btn){color:var(--accent)}
 .co-items{list-style:none;margin:0;padding:0}
 .co-items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
@@ -214,6 +222,7 @@ body[data-page=cart],body[data-page=order]{background:var(--bg)}
  .co-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:start}#coForm{margin-top:0}
  #dishDlg{margin:auto;border-bottom:1px solid var(--line);border-radius:20px}
  .can-order .dish[data-product]{grid-template-columns:48px minmax(0,1fr) auto 48px}
+ .can-order .dish.extra{grid-template-columns:52px minmax(0,1fr) 90px}
 }
 
 /* Anmeldung */
@@ -252,7 +261,7 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
  .facts a{flex-direction:column;justify-content:flex-start;gap:4px}.facts span{text-align:left}
  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 64px}
- .contactblock .btn{max-width:340px}
+ .contactblock .btn{max-width:340px;margin:10px 0}
  #menuSearchForm{max-width:460px;margin-bottom:22px}
  .menu-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;align-items:start}
  .mcats{top:72px;flex-direction:column;gap:2px;margin:0;padding:0;overflow:visible;background:none}
@@ -266,122 +275,132 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
 /* Kompakte Ansicht für Handy und Tablet. Ab 900px gelten nur die Maße oben.
    Eingabefelder behalten 16px Schrift, sonst zoomt iOS beim Antippen in die Seite. */
 @media(max-width:899px){
- :root{--tab:48px}
- body{padding:calc(6px + env(safe-area-inset-top)) 14px calc(var(--tab) + 10px + env(safe-area-inset-bottom))}
+ /* --side: Seitenrand, im Querformat mindestens so breit wie die Aussparung der Kamera */
+ :root{--tab:52px;--title:clamp(28px,8vw,36px);--side:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ body{padding:calc(6px + env(safe-area-inset-top)) var(--side) calc(var(--tab) + 14px + env(safe-area-inset-bottom))}
+ .page:not(#homeView)>h1{margin:8px 0 10px}
  body[data-page=none]{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
- p{line-height:1.45}
+ p{line-height:1.5}
 
  /* Kopfzeile und Navigation */
- header.topbar{gap:8px;padding-bottom:5px}
- .brand{gap:8px}
- .brand img{width:30px;height:30px}
- .brand b{font-size:18px}
- .brand small{margin-top:1px;font-size:11px;line-height:1.2}
- .topbar .themebtn{position:relative;width:34px;height:34px;min-height:34px}
- .topbar .themebtn::after{content:"";position:absolute;inset:-5px}
- .themebtn svg{width:18px;height:18px}
- .topbar .backbtn{top:calc(6px + env(safe-area-inset-top));width:38px;height:38px;min-height:38px;border-radius:10px}
- .backbtn:not(.hidden)+.brand{min-height:38px;margin-left:46px}
- .topbar .backbtn::after{content:"";position:absolute;inset:-4px}
- .tabbar a{gap:2px;font-size:11px;line-height:1.2}
- .tabbar svg{width:20px;height:20px}
+ header.topbar{gap:10px;padding-bottom:10px}
+ .brand{gap:10px}
+ .brand img{width:42px;height:42px}
+ .brand b{font-size:clamp(22px,6.2vw,25px)}
+ .brand small{margin-top:3px;font-size:12.5px;line-height:1.2}
+ .topbar .themebtn{position:relative;width:40px;height:40px;min-height:40px}
+ .topbar .themebtn::after{content:"";position:absolute;inset:-3px}
+ .themebtn svg{width:20px;height:20px}
+ .topbar .backbtn{top:calc(7px + env(safe-area-inset-top));width:40px;height:40px;min-height:40px;border-radius:11px}
+ .backbtn:not(.hidden)+.brand{min-height:42px;margin-left:50px}
+ .topbar .backbtn::after{content:"";position:absolute;inset:-3px}
+ .tabbar a{gap:3px;font-size:11.5px;line-height:1.2}
+ .tabbar svg{width:22px;height:22px}
  .tabbar a[aria-current]::before{width:28px;height:2px}
  .navbadge{top:4px;min-width:16px;height:16px;border-radius:8px;font-size:10px;line-height:16px}
 
  /* Buttons, Felder, Flächen */
- input,button,a.btn,textarea,select{min-height:40px;margin:3px 0;padding:6px 11px;border-radius:9px}
- button,a.btn{font-size:13.5px;line-height:1.25}
- .panel,.card{margin-bottom:8px;padding:10px 12px;border-radius:12px;box-shadow:0 8px 20px #0004}
+ input,button,a.btn,textarea,select{min-height:44px;margin:4px 0;padding:8px 12px;border-radius:10px}
+ button,a.btn{font-size:14.5px;line-height:1.25}
+ .panel,.card{margin-bottom:12px;padding:14px;border-radius:14px;box-shadow:0 8px 20px #0004}
  .light .panel,.light .card{box-shadow:0 6px 16px #6b54241c}
  .panel>:last-child{margin-bottom:0}
- h2{font-size:15.5px;margin-bottom:6px}
- #customerView .panel h2{margin-bottom:4px;font-size:18.5px}
- .small{font-size:12.5px;line-height:1.42}
- .panel p.small{margin:4px 0}
- .panel p.small[style]{margin:8px 0 2px!important}
+ h2{font-size:16.5px;margin-bottom:8px}
+ #customerView .panel h2{margin-bottom:8px;font-size:22px}
+ .small{font-size:13.5px;line-height:1.5}
+ .panel p.small{margin:6px 0}
+ .panel p.small[style]{margin:12px 0 4px!important}
  .panel>p.small:last-child,#promoList .promo:last-child{margin-bottom:0}
- label.small{margin-top:4px}
- .status{margin:8px 0;padding:9px 11px}
- hr,#staffView hr{margin:9px 0}
+ label.small{margin-top:8px}
+ .status{margin:10px 0;padding:10px 12px;font-size:13.5px}
+ hr,#staffView hr{margin:14px 0}
  .row2{gap:0 8px}
 
  /* Titelbild */
  .hero-img{height:clamp(96px,15svh,136px)}
  .hero-img img{object-position:60% 84%}
- .hero-txt{margin-top:-30px;padding:0 14px}
- .hero h1{font-size:clamp(29px,8.4vw,36px);line-height:1}
- .open{gap:7px;margin-top:4px;font-size:13.5px}
- .notice,.block p.notice{margin-top:4px;font-size:13px;line-height:1.4}
- .notice.closed{padding:6px 9px}
+ .hero{margin:0 calc(-1*var(--side))}
+ .hero-img{-webkit-mask:linear-gradient(#000 48%,transparent 96%);mask:linear-gradient(#000 48%,transparent 96%)}
+ .hero-txt{margin-top:-22px;padding:0 var(--side)}
+ .hero h1{font-size:clamp(35px,10.4vw,46px);line-height:1}
+ .open{gap:8px;margin-top:8px;font-size:14.5px}
+ .notice,.block p.notice{margin-top:6px;font-size:13.5px;line-height:1.45}
+ .notice.closed{padding:8px 11px}
  .open::before{width:8px;height:8px}
- .hero-acts,.loy-acts{gap:8px;margin-top:8px}
- .hero-acts>.btn,.loy-acts>.btn,.loy-acts>button{padding:6px}
+ .hero-acts,.loy-acts{gap:10px;margin-top:12px}
+ .hero-acts>.btn,.loy-acts>.btn,.loy-acts>button{padding:8px 6px}
 
  /* Treuekarte auf der Startseite */
- .loy{margin-top:10px;padding:10px 12px 11px;border-radius:12px}
- .loy h2{font-size:20px}
- .loy p{margin-top:3px;font-size:13px;line-height:1.38}
- .loy-stamps{grid-template-columns:repeat(6,28px);justify-content:start;gap:7px;margin-top:7px}
- .loy-stamps i{font-size:13px}
+ .loy{margin-top:16px;padding:14px;border-radius:14px}
+ .loy h2{font-size:24px}
+ .loy p{margin-top:6px;font-size:14px;line-height:1.45}
+ .loy-stamps{grid-template-columns:repeat(6,32px);justify-content:start;gap:8px;margin-top:10px}
+ .loy-stamps i{font-size:15px}
  .loy-wait i{height:14px;margin:8px 0}
  .loy-wait i:first-child{height:22px}
  .boot{padding:14px;border-radius:14px}
- #homeView #promoBox{margin-top:12px}
- #homeView #promoBox h2{margin-bottom:4px;font-size:21px}
- .promo{margin:6px 0;border-radius:10px}
+ #homeView #promoBox{margin-top:16px}
+ #homeView #promoBox h2{margin-bottom:8px;font-size:24px}
+ .promo{margin:8px 0;border-radius:10px}
  .promo img{max-height:220px}
- .promo div{padding:9px 11px}
- .promo b{margin-bottom:2px;font-size:16px}
- .promo p{margin:2px 0;font-size:13.5px}
- .facts{margin-top:8px}
- .facts a{align-items:center;min-height:40px;padding:4px 2px;font-size:13.5px;line-height:1.35}
+ .promo div{padding:10px 12px}
+ .promo b{margin-bottom:4px;font-size:19px;line-height:1.15}
+ .promo p{margin:4px 0;font-size:14px}
+ .facts{margin-top:16px}
+ .facts a{align-items:center;min-height:46px;padding:7px 0;font-size:14.5px;line-height:1.4}
 
  /* Infoseite */
- #infoView>h1{margin:2px 0 0;font-size:clamp(22px,6.3vw,28px)}
- .block{padding:9px 0}
- .block h2{font-size:19.5px}
- .block p{margin:4px 0;font-size:14px;line-height:1.4}
- .block .open{margin:2px 0 3px;font-size:13.5px}
- .block p.small{margin-top:5px;font-size:12.5px}
- .hours{font-size:13.5px;line-height:1.35}
- .hours th,.hours td{padding-top:3px;padding-bottom:3px}
- .fees{margin-top:5px}
- .block label.small{margin-top:4px;font-size:12.5px;letter-spacing:0;white-space:nowrap}
+ .block{padding:16px 0}
+ .info-grid>.block:first-child{padding-top:4px}
+ .block h2{font-size:24px}
+ .block p{margin:6px 0;font-size:14.5px;line-height:1.45}
+ .block .open{margin:6px 0;font-size:14.5px}
+ .block p.small{margin-top:8px;font-size:13.5px}
+ .hours{font-size:14.5px;line-height:1.4}
+ .hours th,.hours td{padding-top:4px;padding-bottom:4px}
+ .fees{margin-top:8px}
+ .fees tr:first-child>*{padding-top:8px}
+ .block label.small{margin-top:4px;font-size:13px;letter-spacing:0;white-space:nowrap}
  /* Rechner und Kontakt nebeneinander */
  #calcForm{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:end}
  #calcForm .choice{grid-column:1/-1;order:1}
  .contactblock{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
  .contactblock h2,.contactblock p{grid-column:1/-1}
- .contactblock .btn{padding:6px;text-align:center}
+ .contactblock .btn{padding:8px 6px;text-align:center}
  .choice{gap:6px}
- .choice button{padding:6px 13px;font-size:13px}
- .calc-out p{font-size:14px}
- .calc-out p:first-child{margin-top:8px}
- .calc-out .big{font-size:22px}
+ .choice button{padding:6px 14px;font-size:14px}
+ .calc-out p{font-size:14.5px}
+ .calc-out p:first-child{margin-top:10px}
+ .calc-out .big{font-size:24px}
 
  /* Speisekarte */
- #menuView>h1{margin:2px 0 0;font-size:clamp(22px,6.3vw,28px)}
- .linkbtn{font-size:12.5px}
- .mcats button{min-height:36px;padding:5px 12px;font-size:13px}
+ .linkbtn{font-size:13.5px}
+ .mcats{margin:0 calc(-1*var(--side));padding-left:var(--side);padding-right:var(--side)}
+ .mcats button{min-height:40px;padding:6px 14px;font-size:14px}
  /* Oben angekommen: Leiste beginnt rechts neben dem Zurück-Button (speisekarte.js), der Schatten füllt den Platz darunter */
- .mcats.beside{margin-left:40px;padding-left:6px;box-shadow:-54px 0 0 var(--bg)}
- .mcat{padding-top:12px}
- .mcat h2{margin:0;font-size:24px}
- .mcat h2 small{font-size:13px}
- .mcat-note{margin-top:3px;font-size:13.5px;line-height:1.4}
- .dish{grid-template-columns:28px minmax(0,1fr) 64px;padding:7px 0}
- .dish-no{font-size:12.5px}
- .dish h3{font-size:14.5px}
- .dish p{margin-top:1px;font-size:13px;line-height:1.4}
- .dish-price{font-size:13.5px}
- .mlegend{margin-top:14px}
+ .mcats.beside{margin-left:42px;padding-left:8px;box-shadow:calc(-42px - var(--side)) 0 0 var(--bg)}
+ .mcat{padding-top:18px;scroll-margin-top:calc(42px + env(safe-area-inset-top))}
+ .mcat h2{margin:0;font-size:27px}
+ .mcat h2 small{font-size:13.5px}
+ .mcat-note{margin-top:4px;font-size:14px;line-height:1.45}
+ .dish{grid-template-columns:30px minmax(0,1fr) 68px;padding:10px 0}
+ .dish-no{font-size:13px}
+ .dish h3{font-size:15.5px}
+ .dish p{margin-top:2px;font-size:13.5px;line-height:1.45}
+ .dish-price{font-size:14.5px}
+ .can-order .dish[data-product]{grid-template-columns:30px minmax(0,1fr) auto 40px}
+ .can-order .dish.extra{grid-template-columns:34px minmax(0,1fr) 68px}
+ .mlegend{margin-top:18px}
 
  /* Anmeldung */
  .seg{padding:3px;border-radius:12px}
  .seg button{border-radius:9px;padding:6px}
+ #auth .seg{margin-bottom:12px}
+ #authIntro{margin-bottom:10px}
+ #auth #login,#auth #signup{margin-top:10px}
 
  /* Treuekarte: flacher und mit kleineren Stempeln, der QR-Code bleibt gleich groß */
- .lcard-wrap{margin-bottom:8px}
+ .lcard-wrap{margin-bottom:12px}
  .lcard{padding:2.4cqw 2.8cqw 2.8cqw;box-shadow:0 0 0 1px #6b5424,0 8px 20px #0007,inset 0 0 6cqw #0006}
  .light .lcard{box-shadow:0 0 0 1px #6b5424,0 8px 18px #4b390f33,inset 0 0 6cqw #0006}
  .lc-flag{top:-1.2cqw;height:5.4cqw}
@@ -401,54 +420,58 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .lc-reward{margin-bottom:2cqw;padding-top:1.1cqw;padding-bottom:1.1cqw}
  .preview{margin:0 0 8px}
  /* Teilen und Aktualisieren nebeneinander */
- [data-pane=card]:has(>#shareCard){display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+ [data-pane=card]:has(>#shareCard){display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
  #sharemsg{order:1;grid-column:1/-1}
 
  /* Konto */
- .profilehead{gap:11px;margin-bottom:4px}
- .avatar.big{width:46px;height:46px;font-size:17px}
- .item{margin:6px 0;padding:8px 10px;border-radius:10px;font-size:13.5px;line-height:1.4}
- .switch{margin:2px 0;padding:3px 0;font-size:13.5px;line-height:1.35}
+ .profilehead{gap:12px;margin-bottom:8px}
+ .profilehead b{font-size:19px;line-height:1.15}
+ .avatar.big{width:54px;height:54px;font-size:19px}
+ .item{margin:8px 0;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.45}
+ .item small{font-size:12.5px}
+ .switch{margin:2px 0;padding:5px 0;font-size:14.5px;line-height:1.4}
  .switch input{margin:0;padding:0}
  details.hist{margin-top:2px}
- details.hist summary{padding:8px 0;font-size:14px}
+ details.hist summary{padding:10px 0;font-size:14.5px}
 
  /* Mitarbeiter- und Managerbereich */
- .accountbar{gap:5px 10px;margin-bottom:8px;padding:7px 10px;border-radius:12px}
- .accountbar .who{line-height:1.35}
- .accountbar button{min-height:38px;padding:5px 10px;font-size:13px}
- #staffTitle{font-size:17px!important}
- #staffView h2{font-size:15.5px}
+ .accountbar{gap:8px 10px;margin-bottom:12px;padding:10px 14px;border-radius:14px}
+ .accountbar .who{font-size:13px;line-height:1.4}
+ .accountbar .who b{font-size:14px}
+ .accountbar button{min-height:42px;padding:6px 10px;font-size:14px}
+ #staffTitle{font-size:19px!important}
+ #staffView h2{font-size:16.5px}
  #staffView h2::before{height:15px}
- .stats{gap:6px}
- .stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;border-radius:9px;line-height:1.3}
+ .stats{gap:8px}
+ .stat{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border-radius:10px;font-size:12.5px;line-height:1.3}
  .stat b{margin:0;font-size:18px}
- .tabs{margin-top:8px}
- .tabs button{padding:6px 12px}
- .crow{gap:10px;margin:5px 0;padding:8px 10px;border-radius:10px}
+ .tabs{margin-top:10px}
+ .tabs button{padding:6px 12px;font-size:13px}
+ .crow{gap:10px;margin:7px 0;padding:9px 10px;border-radius:10px}
  .crow .avatar{width:38px;height:38px;font-size:14px}
- .mini{margin:11px 0 4px;font-size:12px}
- .detail{padding:calc(8px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
- #dClose{width:calc(100% - 46px);margin-left:46px}
+ .mini{margin:14px 0 6px;font-size:12.5px}
+ .detail{padding:calc(5px + env(safe-area-inset-top)) var(--side) calc(14px + env(safe-area-inset-bottom))}
+ #dClose{width:calc(100% - 50px);margin:0 0 10px 50px}
  .detail .progress{grid-template-columns:repeat(6,32px);justify-content:start;gap:8px;margin:10px 0}
  .detail .stamp{font-size:15px}
  .kv{gap:3px 12px;margin:8px 0;font-size:13.5px}
 
  /* Fußzeile und Installationshinweis */
- footer{margin-top:4px;padding:2px 8px 0;font-size:11.5px;line-height:1.4}
- footer a{padding:8px 12px}
+ footer{margin-top:20px;padding:0 8px;font-size:12.5px;line-height:1.5}
+ footer a{padding:9px 12px}
  .install{bottom:calc(var(--tab) + 8px + env(safe-area-inset-bottom));padding:11px 12px;border-radius:14px}
  .install .flagline{height:3px;margin-bottom:9px}
  .install .head{gap:10px}
  .install .head img{width:40px;height:40px;border-radius:10px}
- .install .head strong{font-size:15px}
+ .install .head strong{font-size:19px;line-height:1.15}
  .install .x{width:40px;min-height:40px;padding:0}
- .install ol{margin:7px 0 0;font-size:13px;line-height:1.6}
+ .install ol{margin:8px 0 0;font-size:14px;line-height:1.6}
 }
 @media(max-width:350px){
- .hero-acts>.btn,.loy-acts>.btn,.loy-acts>button,[data-pane=card]>#shareCard,[data-pane=card]>#refresh{padding:8px 4px;font-size:12.5px}
+ .hero-acts>.btn,.loy-acts>.btn,.loy-acts>button,[data-pane=card]>#shareCard,[data-pane=card]>#refresh{padding:8px 4px;font-size:13.5px}
  .loy-stamps{gap:6px}
- .tabbar a{font-size:10px}
+ .open,.block .open{gap:7px;font-size:13.5px}.notice,.block p.notice{font-size:13px}
+ .tabbar a{font-size:10.5px;letter-spacing:-.01em}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 
@@ -490,6 +513,6 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
 .home-reviews li{padding:12px 0;border-top:1px solid var(--line)}
 .home-reviews .rv-text{margin:4px 0;font-size:15px;line-height:1.5}
 .home-reviews li small{display:block;color:var(--soft);font-size:13.5px}
-.hr-note{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--soft)}
-@media(max-width:899px){.home-reviews{margin-top:14px}.home-reviews h2{font-size:21px}}
+.hr-note{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--soft)}
+@media(max-width:899px){.home-reviews{margin-top:20px}.home-reviews h2{font-size:24px}.order-page h2{margin-top:20px;font-size:24px}}
 @media(min-width:900px){.home-reviews ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}#ordersView,.rv-box{max-width:720px}}

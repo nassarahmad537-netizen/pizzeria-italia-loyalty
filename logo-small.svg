@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<!-- logo.svg für kleine Größen (Kopfzeile): gleiche Elemente und Farben, größer gezeichnet, ohne die dort unlesbare Kleinschrift -->
+<circle cx="120" cy="120" r="114" fill="#1c2720" stroke="#c5a765" stroke-width="10"/>
+<rect x="72" y="50" width="32" height="13" fill="#159447"/><rect x="104" y="50" width="32" height="13" fill="#ffffff"/><rect x="136" y="50" width="32" height="13" fill="#d63b35"/>
+<text x="118" y="170" text-anchor="middle" font-family="Georgia,'DejaVu Serif',serif" font-size="116" font-style="italic" fill="#e4cc91">PI</text>
+</svg>

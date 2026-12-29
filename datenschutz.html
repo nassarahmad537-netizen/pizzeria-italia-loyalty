@@ -10,12 +10,15 @@
 <title>Datenschutzerklärung – Pizzeria Italia Augustfehn</title>
 <script>try{if(localStorage.getItem("pi-theme")==="light"){document.documentElement.classList.add("light");document.querySelector("meta[name=theme-color]").content="#f6f1e6";}}catch{}</script>
 <style>
+@font-face{font-family:"Cormorant PI";src:url(/fonts/cormorant-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Manrope PI";src:url(/fonts/manrope.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{color-scheme:dark}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box}
-body{margin:0;padding:20px 16px 40px;background:#101412;color:#e6e8e4;font:16px/1.65 Arial,sans-serif;overflow-wrap:anywhere}
+body{margin:0;padding:20px 16px 40px;background:#101412;color:#e6e8e4;font:16px/1.65 "Manrope PI",system-ui,-apple-system,sans-serif;overflow-wrap:anywhere}
 main{max-width:720px;margin:auto}
-h1{font:clamp(27px,7vw,36px)/1.2 Georgia,serif;color:#fff;margin:22px 0 6px}
-h2{font-size:19px;line-height:1.35;color:#e4cc91;margin:34px 0 8px}
+h1{font:600 clamp(36px,9vw,46px)/1.05 "Cormorant PI",Georgia,serif;color:#fff;margin:22px 0 6px}
+h2{font:600 27px/1.15 "Cormorant PI",Georgia,serif;font-variant-numeric:lining-nums;color:#e4cc91;margin:34px 0 8px}
 h3{font-size:16px;color:#fff;margin:20px 0 4px}
 p,ul{margin:0 0 12px}
 ul{padding-left:20px}
@@ -29,11 +32,11 @@ a.back svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;s
 address{font-style:normal;border-left:3px solid #c5a765;padding:2px 0 2px 14px;margin:0 0 12px}
 .meta{color:#a9aea7;font-size:14px}
 @media(max-width:899px){
-body{padding:10px 14px 24px;font-size:14.5px;line-height:1.55}
-a.back{top:calc(6px + env(safe-area-inset-top));left:auto;width:38px;height:38px;border-radius:10px}
-h1{font-size:clamp(23px,6.4vw,28px);margin:8px 0 4px}
-h2{font-size:17px;margin:20px 0 5px}
-h3{font-size:15px;margin:12px 0 3px}
+body{padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-left),env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom));font-size:15px;line-height:1.6}
+a.back{top:calc(7px + env(safe-area-inset-top));left:auto;width:40px;height:40px;border-radius:11px}
+h1{font-size:clamp(28px,8vw,36px);margin:12px 0 8px;hyphens:auto}
+h2{font-size:23px;margin:24px 0 6px}
+h3{font-size:15.5px;margin:14px 0 4px}
 p,ul,address{margin-bottom:8px}
 li{margin:3px 0}
 .meta{font-size:13px}
