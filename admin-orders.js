@@ -8,7 +8,7 @@ const M=window.PiMenu,O=window.PiOrder;
 const CLS={new:"warn",confirmed:"info",preparing:"info",ready:"ok",on_the_way:"ok",completed:"mute",cancelled:"bad"};
 const DO={confirmed:"Bestätigen",preparing:"Zubereitung starten",ready:"Fertig",on_the_way:"Unterwegs",completed:"Abgeschlossen, bar bezahlt"};
 const REASONS=["Zutaten ausverkauft","Zu viele Bestellungen","Außerhalb des Liefergebiets","Kunde nicht erreichbar","Kunde hat abgesagt"];
-let list=null,open=null,devices=0,pushKey=null,err=null,tab="new",busyIds=new Set(),lastUser=null;
+let list=null,open=null,err=null,tab="new",busyIds=new Set(),lastUser=null;
 let hist={q:"",rows:null,more:false,err:null},inv={from:"",to:"",data:null,err:null,old:null,filter:"all"};
 
 async function call(method,path,body){
@@ -27,7 +27,7 @@ async function load(){
  if(loading||!S.user||!S.staff)return;
  if(lastUser!==S.user.id){lastUser=S.user.id;list=null;hist.rows=null;inv.data=null;}
  loading=true;
- try{const d=await call("GET","/api/admin/orders");list=d.orders;open=d.open;pushKey=d.pushKey;devices=d.devices;err=null;}
+ try{const d=await call("GET","/api/admin/orders");list=d.orders;open=d.open;err=null;}
  catch(e){err=e;}
  loading=false;
  pills();ring();
@@ -127,20 +127,19 @@ V.orders=(el,soft)=>{
  if(!soft&&tab==="new"&&list&&!groups.new.length&&groups.active.length)tab="active";
  if(!soft||el.dataset.v!=="orders"||!$("ordBody")){
   el.dataset.v="orders";
-  el.innerHTML=`<div class="view">${head("Online-Bestellungen","Bestellungen","Neue Bestellungen erscheinen von selbst und klingeln, bis du sie bestätigst oder ablehnst.")}<div id="ordTop"></div><div class="seg" id="ordTabs"></div><div id="ordBody"></div></div>`;
+  el.innerHTML=`<div class="view">${head("Online-Bestellungen","Bestellungen","Neue Bestellungen erscheinen von selbst und klingeln, bis du sie bestätigst oder ablehnst.")}<div id="ordTop"></div><div class="note" style="margin:0 0 14px" id="ordPush"></div><div class="seg" id="ordTabs"></div><div id="ordBody"></div></div>`;
+  window.PiStaffPush?.mount($("ordPush"),{token:async()=>(await db.auth.getSession()).data.session?.access_token,cls:{main:"sm",ghost:"ghost sm",row:"actions",note:"small",bad:"small"}});
   $("ordTabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;if(tab==="history")history();V.orders(el,true);};
   $("ordBody").onclick=e=>{
    const b=e.target.closest("[data-to]"),c=e.target.closest("[data-o]");
    if(b&&c){const o=[...(list||[]),...(hist.rows||[])].find(x=>x.id===Number(c.dataset.o));if(o)step(o,b.dataset.to);}
    if(e.target.closest("#hMore"))history(true);
   };
-  $("ordTop").onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(a==="open")toggleOpen();if(a==="sound"){sound=!sound;try{localStorage.setItem("pi-order-sound",sound?"on":"off");}catch{}if(sound)beep();V.orders(el,true);}if(a==="device")device(e.target.closest("button"));};
+  $("ordTop").onclick=e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(a==="open")toggleOpen();if(a==="sound"){sound=!sound;try{localStorage.setItem("pi-order-sound",sound?"on":"off");}catch{}if(sound)beep();V.orders(el,true);}};
   $("ordBody").dataset.tab="";
  }
- const canPush=!!pushKey&&"serviceWorker" in navigator&&"PushManager" in window&&window.Notification?.permission!=="denied";
- let here=false;try{here=localStorage.getItem("pi-order-device")==="1"&&window.Notification?.permission==="granted";}catch{}
  $("ordTop").innerHTML=`${err?`<div class="note bad">${esc(errText(err))} Neuer Versuch läuft.</div>`:""}${open===false?`<div class="note bad">Die Bestellannahme ist aus. Kunden sehen die Speisekarte, können aber nicht online bestellen.</div>`:""}${fresh().length&&muted()&&sound?`<div class="note">Der Browser spielt noch keinen Ton. Tippe einmal auf diese Seite.</div>`:""}
-<div class="actions" style="margin:0 0 14px">${open===null?"":`<button class="${open?"ghost ":""}sm" data-a="open">${open?"Bestellannahme ausschalten":"Bestellannahme einschalten"}</button>`}<button class="ghost sm" data-a="sound">${sound?"Ton ist an":"Ton ist aus"}</button>${here?`<span class="small">Dieses Gerät meldet neue Bestellungen auch bei geschlossener Seite.</span>`:canPush?`<button class="ghost sm" data-a="device">Dieses Gerät auch bei geschlossener Seite benachrichtigen</button>`:""}</div>`;
+<div class="actions" style="margin:0 0 14px">${open===null?"":`<button class="${open?"ghost ":""}sm" data-a="open">${open?"Bestellannahme ausschalten":"Bestellannahme einschalten"}</button>`}<button class="ghost sm" data-a="sound">${sound?"Ton ist an":"Ton ist aus"}</button></div>`;
  $("ordTabs").innerHTML=TABS().map(([k,l])=>`<button type="button" data-t="${k}" class="${tab===k?"on":""}">${l}${groups[k]?.length?` (${groups[k].length})`:""}</button>`).join("");
  const body=$("ordBody");
  if(tab==="history"){if(body.dataset.tab!=="history"){body.innerHTML=`<input id="hQ" type="search" placeholder="Name, Telefon, Bestell- oder Rechnungsnummer" aria-label="Bestellungen suchen" value="${esc(hist.q)}" style="margin:14px 0"><div id="hList"></div>`;let t;$("hQ").oninput=e=>{hist.q=e.target.value;clearTimeout(t);t=setTimeout(()=>history(),350);};}body.dataset.tab="history";drawHist();return;}
@@ -167,21 +166,6 @@ async function toggleOpen(){
  try{open=(await call("PUT","/api/admin/orders/config",{open:to})).open;toast(open?"Bestellannahme ist an.":"Bestellannahme ist aus.");}catch(e){toast(errText(e),"err");}
  V.orders($("content"),true);
 }
-const device=b=>busy(b,async()=>{
- try{
-  if(await Notification.requestPermission()!=="granted")throw new Error("Bitte Benachrichtigungen für diese Seite im Browser erlauben.");
-  await navigator.serviceWorker.register("/sw.js");
-  const reg=await navigator.serviceWorker.ready,key=Uint8Array.from(atob(pushKey.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
-  let s=await reg.pushManager.getSubscription();
-  if(s&&String(new Uint8Array(s.options.applicationServerKey||[]))!==String(key)){await s.unsubscribe();s=null;}
-  s??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-  await call("PUT","/api/admin/orders/device",{subscription:s.toJSON()});
-  try{localStorage.setItem("pi-order-device","1");}catch{}
-  toast("Dieses Gerät wird bei neuen Bestellungen benachrichtigt.");
- }catch(e){toast(errText(e),"err");}
- V.orders($("content"),true);
-});
-
 // ---- Rechnungen und Umsatz ----
 // Letzte Rechnung der alten Zählung (587 €). Sie bleibt in Supabase und wird hier nur angezeigt.
 const OLD_END=Date.parse("2026-12-28T18:57:00Z");

@@ -639,6 +639,10 @@ header{position:relative}
 <button id="redeem" class="secondary">Belohnung übergeben und Karte zurücksetzen</button>
 </div>
 <div id="staffmsg" class="status hidden"></div>
+<hr>
+<h2>Benachrichtigungen</h2>
+<div id="staffPush"></div>
+<a class="btn secondary" href="/admin#orders">Bestellungen im Admin öffnen</a>
 <button id="logoutStaff" class="secondary">Abmelden</button>
 </section>
 
@@ -681,6 +685,7 @@ header{position:relative}
 <script src="/speisekarte.js"></script>
 <script src="/warenkorb.js"></script>
 <script src="/scan-invoice.js"></script>
+<script src="/staff-push.js"></script>
 <script src="/app.js"></script>
 <script>
 "use strict";
@@ -804,6 +809,18 @@ async function stopScanner(){
  $("stopScan").classList.add("hidden");
 }
 
+// Neues, bestätigtes Konto einmal dem Restaurant melden. Der Server prüft das selbst; ein Fehler stört den Kunden nie.
+async function reportNew(user){
+ const k="pi-reported";
+ try{
+  if(!(Date.parse(user.created_at)>Date.now()-7*864e5)||localStorage.getItem(k)===user.id)return;
+  const {data:{session}}=await db.auth.getSession();
+  const r=await fetch("/api/customer-new",{method:"POST",headers:{authorization:"Bearer "+session.access_token}});
+  if(r.ok)localStorage.setItem(k,user.id);
+ }catch{}
+}
+
+let pushFor=null; // Konto, für das der Bereich „Benachrichtigungen“ schon aufgebaut ist
 async function load(){
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError)throw userError;
@@ -839,9 +856,11 @@ async function load(){
    <div class="stat">Rechnungen<b>${n(s.invoices)}</b></div>`;
    renderStaff(data.staff||[]);
   }
+  if(pushFor!==user.id){pushFor=user.id;window.PiStaffPush?.mount($("staffPush"),{token:async()=>(await db.auth.getSession()).data.session?.access_token,cls:{ghost:"secondary",note:"status"}});}
   crmManager();
   return;
  }
+ if(!dash.is_staff)reportNew(user);
 
  card=dash.card||null;
 

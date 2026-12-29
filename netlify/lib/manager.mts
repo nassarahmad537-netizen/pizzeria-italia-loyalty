@@ -19,6 +19,15 @@ export const rpc = (name: string, token: string, args: Record<string, any>) =>
     signal: AbortSignal.timeout(12_000),
   });
 
+// Konto zum Zugangstoken, geprüft von Supabase Auth. null = Token ungültig
+export async function authUser(token: string): Promise<any> {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(12_000),
+  });
+  if (res.status >= 500 || res.status === 429) throw new Error(`auth user: ${res.status}`);
+  return res.ok ? res.json() : null;
+}
+
 async function isManager(token: string) {
   const res = await rpc("crm_is_manager", token, {});
   if (res.status === 401) return null;
