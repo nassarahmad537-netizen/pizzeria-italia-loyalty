@@ -596,6 +596,10 @@ V.email=(el,soft)=>{
 };
 function renderEmailData(){
  const st=$("emStatus");if(!st)return;
+ // Empfängerzahl nachziehen: Beim direkten Öffnen der Ansicht sind die Kunden noch nicht geladen
+ const n=fmtN(custStats().consent);
+ $("emAud").querySelector("b").textContent=n;
+ $("emSend").innerHTML=`${ico("i-send")}An ${n} Kunden senden`;
  const es=S.email.status,log=S.email.log||[];
  const fails=log.filter(m=>FAIL_EVENTS.includes(m.last_event));
  const delivered=log.filter(m=>["delivered","opened","clicked"].includes(m.last_event)).length;
