@@ -22,7 +22,10 @@ header.topbar{display:flex;align-items:center;gap:12px;padding:0 0 12px;text-ali
 .brand b{display:block;font:600 23px/1 var(--display)}
 .brand small{display:block;margin-top:3px;font-size:12px;color:var(--soft)}
 .topbar .themebtn{position:static;flex:none}
-.topbar .backbtn{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:rgba(197,167,101,.1);color:var(--accent)}
+/* Bleibt beim Scrollen stehen, auch über der Kundenansicht (.detail). Ohne left: Platz am linken Rand der Kopfzeile.
+   Deckender Grund, damit durchlaufender Text nicht durchscheint. */
+.topbar .backbtn{position:fixed;z-index:61;top:18px;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(rgba(197,167,101,.1),rgba(197,167,101,.1)) var(--bg);color:var(--accent)}
+.backbtn:not(.hidden)+.brand{min-height:44px;margin-left:56px}
 .backbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .backbtn:active svg{transform:translateX(-2px)}
 /* Ab iOS 26 legt das System einen Weichzeichner über den oberen Seitenrand und damit über Logo und Namen. Er entfällt, wenn dort
@@ -228,7 +231,7 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  body[data-page=home] .wrap,body[data-page=info] .wrap,body[data-page=menu] .wrap{max-width:1080px}
  body[data-page=card] .wrap,body[data-page=account] .wrap,body[data-page=none] .wrap{max-width:560px}
  #custDetail .wrap{max-width:560px!important}
- header.topbar{width:min(1080px,calc(100vw - 72px));margin-left:50%;transform:translateX(-50%);padding-bottom:22px}
+ header.topbar{width:min(1080px,calc(100vw - 72px));margin-left:calc(50% - min(1080px,100vw - 72px)/2);padding-bottom:22px}
  .tabbar{position:static;height:auto;padding:0;gap:6px;background:none;border:0;display:flex}
  .tabbar a{flex-direction:row;padding:10px 14px;font-size:15px}
  .tabbar svg{display:none}
@@ -252,7 +255,7 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .contactblock .btn{max-width:340px}
  #menuSearchForm{max-width:460px;margin-bottom:22px}
  .menu-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;align-items:start}
- .mcats{top:12px;flex-direction:column;gap:2px;margin:0;padding:0;overflow:visible;background:none}
+ .mcats{top:72px;flex-direction:column;gap:2px;margin:0;padding:0;overflow:visible;background:none}
  .mcats button{padding:8px 14px;border-color:transparent;border-radius:10px;text-align:left}
  .mcats.hidden+div{grid-column:1/-1}
  .mcat,.mlegend{scroll-margin-top:0}
@@ -277,7 +280,8 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .topbar .themebtn{position:relative;width:34px;height:34px;min-height:34px}
  .topbar .themebtn::after{content:"";position:absolute;inset:-5px}
  .themebtn svg{width:18px;height:18px}
- .topbar .backbtn{width:38px;height:38px;min-height:38px;border-radius:10px}
+ .topbar .backbtn{top:calc(6px + env(safe-area-inset-top));width:38px;height:38px;min-height:38px;border-radius:10px}
+ .backbtn:not(.hidden)+.brand{min-height:38px;margin-left:46px}
  .topbar .backbtn::after{content:"";position:absolute;inset:-4px}
  .tabbar a{gap:2px;font-size:11px;line-height:1.2}
  .tabbar svg{width:20px;height:20px}
@@ -359,6 +363,8 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  #menuView>h1{margin:2px 0 0;font-size:clamp(22px,6.3vw,28px)}
  .linkbtn{font-size:12.5px}
  .mcats button{min-height:36px;padding:5px 12px;font-size:13px}
+ /* Oben angekommen: Leiste beginnt rechts neben dem Zurück-Button (speisekarte.js), der Schatten füllt den Platz darunter */
+ .mcats.beside{margin-left:40px;padding-left:6px;box-shadow:-54px 0 0 var(--bg)}
  .mcat{padding-top:12px}
  .mcat h2{margin:0;font-size:24px}
  .mcat h2 small{font-size:13px}
@@ -423,6 +429,7 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .crow .avatar{width:38px;height:38px;font-size:14px}
  .mini{margin:11px 0 4px;font-size:12px}
  .detail{padding:calc(8px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+ #dClose{width:calc(100% - 46px);margin-left:46px}
  .detail .progress{grid-template-columns:repeat(6,32px);justify-content:start;gap:8px;margin:10px 0}
  .detail .stamp{font-size:15px}
  .kv{gap:3px 12px;margin:8px 0;font-size:13.5px}

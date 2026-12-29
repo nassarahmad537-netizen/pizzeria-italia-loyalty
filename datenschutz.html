@@ -21,12 +21,16 @@ p,ul{margin:0 0 12px}
 ul{padding-left:20px}
 li{margin:5px 0}
 a{color:#f0dfb5}
-a.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 11px;border:1px solid #c5a76566;border-radius:12px;font-weight:600;text-decoration:none}
-a.back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Zurück-Button: Platz und Aussehen wie in app.css */
+main{padding-top:44px}
+a.back{position:fixed;z-index:1;top:18px;left:max(36px,calc(50% - 540px));display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(197,167,101,.26);border-radius:12px;background:linear-gradient(rgba(197,167,101,.1),rgba(197,167,101,.1)) #101412;color:#e4cc91}
+a.back:active svg{transform:translateX(-2px)}
+a.back svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 address{font-style:normal;border-left:3px solid #c5a765;padding:2px 0 2px 14px;margin:0 0 12px}
 .meta{color:#a9aea7;font-size:14px}
 @media(max-width:899px){
 body{padding:10px 14px 24px;font-size:14.5px;line-height:1.55}
+a.back{top:calc(6px + env(safe-area-inset-top));left:auto;width:38px;height:38px;border-radius:10px}
 h1{font-size:clamp(23px,6.4vw,28px);margin:8px 0 4px}
 h2{font-size:17px;margin:20px 0 5px}
 h3{font-size:15px;margin:12px 0 3px}
@@ -40,11 +44,12 @@ li{margin:3px 0}
 .light h1,.light h3{color:#17211a}
 .light h2,.light a{color:#775614}
 .light .meta{color:#566058}
+.light a.back{border-color:rgba(120,92,34,.26);background-color:#f6f1e6}
 </style>
 </head>
 <body>
 <main>
-<a class="back" id="back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5M11.5 5.5 5 12l6.5 6.5"/></svg>Zurück</a>
+<a class="back" id="back" href="/" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5M11.5 5.5 5 12l6.5 6.5"/></svg></a>
 <script>document.getElementById("back").onclick=e=>{if(history.length>1&&document.referrer.startsWith(location.origin+"/")){e.preventDefault();history.back();}};</script>
 <h1>Datenschutzerklärung</h1>
 <p class="meta">Digitale Treuekarte „Pizzeria Italia Augustfehn“ – Website pizzeria-italia-treue.de und Android-App (Paket-ID de.pizzeriaitalia.treuekarte)<br>Stand: 29. Dezember 2026</p>

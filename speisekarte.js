@@ -7,7 +7,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rich=s=>M.parts(s).map(p=>p.text?esc(p.text):`<sup title="${esc(p.codes.map(c=>`${c}: ${M.codeName(c)||"?"}`).join(", "))}">${esc(p.codes.join(","))}</sup>`).join("");
 const CACHE="pi-menu";
-let shown=null,loadedAt=0,busy=false,spy=null;
+let shown=null,loadedAt=0,busy=false,spy=null,was=false;
 
 const dish=p=>`<li class="dish" data-product="${p.id}" data-no="${esc(p.number.toLowerCase())}"><span class="dish-no">${esc(p.number)}</span><div><h3>${rich(p.name)}</h3>${p.description?`<p>${rich(p.description)}</p>`:""}</div>${p.prices.map(r=>`<b class="dish-price" data-price="${r.id}">${M.euro(r.cents)}</b><button type="button" class="dish-add" data-add="${r.id}" aria-label="${esc(M.plain(p.name))} in den Warenkorb">+</button>`).join("")}</li>`;
 const extra=e=>`<li class="dish extra"><span class="dish-no" aria-hidden="true">+</span><div><h3>${rich(e.label)}</h3>${e.perItem?"<p>Preis je Zutat</p>":""}</div><b class="dish-price">+${M.euro(e.cents)}</b></li>`;
@@ -42,6 +42,14 @@ function mark(id,align){
   nav.scrollTo({left:end<=nav.clientWidth?0:end-(nav.clientWidth+b.offsetWidth)/2});
  });
 }
+// Auf dem Handy der Leiste neben dem feststehenden Zurück-Button Platz machen
+function beside(){
+ const nav=$("menuCats");
+ if(!nav.clientWidth)return;
+ const on=nav.getBoundingClientRect().top<$("backBtn").getBoundingClientRect().bottom;
+ if(nav.classList.toggle("beside",on)!==was){was=on;current(true);}
+}
+window.addEventListener("scroll",beside,{passive:true});
 function filter(){
  const q=$("menuSearch").value.toLowerCase().trim(),words=q.split(/\s+/).filter(Boolean),no=/^\d+[a-z]?$/.test(q);
  let n=0;
