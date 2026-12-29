@@ -49,3 +49,16 @@ test("Statusfolge",()=>{
  assert.deepEqual(O.next({mode:"delivery",status:"ready"}),["on_the_way","cancelled"]);
  assert.deepEqual(O.next({status:"cancelled"}),[]);
 });
+test("Bewertung: Sterne, Kommentar und Name werden geprüft",()=>{
+ assert.deepEqual(O.checkReview({stars:4,comment:"  Sehr\n gut ",name:" Mia "}),{stars:4,comment:"Sehr gut",name:"Mia"});
+ assert.deepEqual(O.checkReview({stars:1}),{stars:1,comment:"",name:""});
+ for(const stars of [0,6,2.5,"5",null,undefined])assert.throws(()=>O.checkReview({stars}),code("INVALID_REVIEW"));
+ assert.throws(()=>O.checkReview({stars:5,comment:"x".repeat(501)}),code("INVALID_REVIEW"));
+ for(const name of ["x".repeat(31),"mia@example.com","0171 2345","www.x"])assert.throws(()=>O.checkReview({stars:5,name}),code("INVALID_REVIEW"));
+ assert.equal(O.starText(3),"★★★☆☆");
+});
+test("Bewerten nur nach Abschluss und nur einmal",()=>{
+ for(const status of ["new","confirmed","preparing","ready","on_the_way","cancelled"])assert.equal(O.canReview({status}),false);
+ assert.equal(O.canReview({status:"completed",review:null}),true);
+ assert.equal(O.canReview({status:"completed",review:{stars:5}}),false);
+});

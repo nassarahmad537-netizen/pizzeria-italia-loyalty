@@ -263,5 +263,7 @@ ${rows.length?rows.map(i=>`<div class="inv"><div><b>${esc(i.number)}</b><span>${
  const from=Date.parse(d.from+"T12:00:00"),to=Math.max(from,Math.min(d.to?Date.parse(d.to+"T12:00:00"):Infinity,Date.now()));
  barChart($("invCh"),series(buckets(from,to),d.days,x=>Date.parse(x.day+"T12:00:00"),x=>x.cents/100),{label:"Umsatz",fmt:eur,empty:"Noch kein Umsatz in diesem Zeitraum."});
 }
-return {pills,revenue,load,start(){load();revenue();}};
+// Genau eine Bestellung unter „Alle“ aufgeklappt zeigen (Link aus „Bewertungen“)
+function find(id){hist.q="#"+id;hist.rows=null;tab="history";opened.add(id);go("orders");history();}
+return {call,find,pills,revenue,load,start(){load();revenue();}};
 })();

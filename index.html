@@ -357,6 +357,8 @@ header{position:relative}
 <a href="#info"><b>Lieferung</b><span><span data-today="delivery"></span><small id="homeFees"></small></span></a>
 <a href="https://maps.google.com/?q=Hauptstra%C3%9Fe+461,+26689+Augustfehn" target="_blank" rel="noopener"><b>Adresse</b><span>Hauptstraße 461, Augustfehn</span></a>
 </section>
+
+<section id="homeReviews" class="home-reviews hidden"></section>
 </main>
 
 <main id="menuView" class="page hidden">
@@ -377,6 +379,7 @@ header{position:relative}
 
 <main id="cartView" class="page order-page hidden"></main>
 <main id="orderView" class="page order-page hidden"></main>
+<main id="ordersView" class="page order-page hidden"></main>
 
 <main id="infoView" class="page hidden">
 <h1>Zeiten, Lieferung, Kontakt</h1>
@@ -440,6 +443,7 @@ header{position:relative}
 </div>
 
 <div id="authmsg" class="status hidden"></div>
+<a id="guestOrders" class="mo-link hidden" href="#bestellungen">Bestellungen auf diesem Gerät ansehen</a>
 </section>
 
 <section id="customerView" class="hidden">
@@ -483,6 +487,8 @@ header{position:relative}
 <h2>So funktioniert's</h2>
 <p class="small">Bei einem Einkauf vor Ort über 30,00 € erhältst du einen Stempel. Pro Rechnung gibt es maximal einen Stempel. Nach 6 Stempeln bekommst du eine Pizza nach Wahl und einen Softdrink gratis.</p>
 </div>
+
+<a class="btn mo-account" data-pane="account" href="#bestellungen">Meine Bestellungen</a>
 
 <div id="notifBox" class="panel hidden" data-pane="account">
 <h2>Benachrichtigungen <span id="notifCount" class="badge hidden"></span></h2>
@@ -690,6 +696,7 @@ header{position:relative}
 <script src="/order.js"></script>
 <script src="/speisekarte.js"></script>
 <script src="/warenkorb.js"></script>
+<script src="/bestellungen.js"></script>
 <script src="/scan-invoice.js"></script>
 <script src="/staff-push.js"></script>
 <script src="/app.js"></script>
@@ -1160,6 +1167,7 @@ async function logout(){
  await stopScanner();
  // Nur dieses Gerät abmelden – andere Geräte und das Management-Dashboard bleiben angemeldet
  try{await db.auth.signOut({scope:"local"});}catch{}
+ window.PiMyOrders?.signedOut();
  card=null;
  dash=null;
  viewAsCustomer=false;
@@ -1760,6 +1768,7 @@ function showRecovery(){
 
 db.auth.onAuthStateChange(event=>{
  if(event==="SIGNED_OUT"){
+  window.PiMyOrders?.signedOut();
   crmReset();
   card=null;
   dash=null;

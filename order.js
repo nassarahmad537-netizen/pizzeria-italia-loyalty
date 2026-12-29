@@ -8,7 +8,7 @@ const M=node?require("./menu.js"):root.PiMenu,R=node?require("./restaurant.js"):
 
 const STATUS={new:"Neu",confirmed:"Bestätigt",preparing:"In Zubereitung",ready:"Bereit",on_the_way:"Unterwegs",completed:"Abgeschlossen",cancelled:"Storniert"};
 const ACTIVE=["new","confirmed","preparing","ready","on_the_way"];
-const MAX_LINES=40,MAX_QTY=50;
+const MAX_LINES=40,MAX_QTY=50,MAX_COMMENT=500;
 
 // Erlaubte nächste Schritte, der übliche zuerst
 function next(o){
@@ -108,7 +108,20 @@ function notice(o,kind){
  }[kind]||null;
 }
 
-const api={STATUS,ACTIVE,MAX_QTY,next,find,extrasFor,orderLine,extraText,checkOrder,clock,when,notice,clean};
+// Bewertung: 1 bis 5 Sterne, Kommentar freiwillig, Name leer = Anonym
+const canReview=o=>o.status==="completed"&&!o.review;
+function checkReview(raw){
+ const stars=raw?.stars;
+ if(!Number.isInteger(stars)||stars<1||stars>5)fail("Bitte 1 bis 5 Sterne wählen.","INVALID_REVIEW");
+ const comment=clean(raw.comment),name=clean(raw.name);
+ if(comment.length>MAX_COMMENT)fail(`Kommentar: Höchstens ${MAX_COMMENT} Zeichen.`,"INVALID_REVIEW");
+ if(name.length>30)fail("Name: Höchstens 30 Zeichen.","INVALID_REVIEW");
+ if(/[@\d]|https?:|www\./i.test(name))fail("Name: Bitte nur einen Vornamen eintragen.","INVALID_REVIEW");
+ return {stars,comment,name};
+}
+const starText=n=>"★★★★★☆☆☆☆☆".slice(5-n,10-n);
+
+const api={canReview,checkReview,starText,MAX_COMMENT,STATUS,ACTIVE,MAX_QTY,next,find,extrasFor,orderLine,extraText,checkOrder,clock,when,notice,clean};
 root.PiOrder=api;
 if(node)module.exports=api;
 })(globalThis);

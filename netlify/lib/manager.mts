@@ -28,6 +28,23 @@ export async function authUser(token: string): Promise<any> {
   return res.ok ? res.json() : null;
 }
 
+export const bearer = (req: Request) => (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+const customers = new Map<string, { until: number; id: string }>();
+// Kontokennung des angemeldeten Kunden. null = nicht angemeldet oder Sitzung ungültig.
+// Geprüfte Zugänge gelten kurz weiter, weil „Meine Bestellungen“ laufende Bestellungen regelmäßig abfragt.
+export async function customerId(req: Request): Promise<string | null> {
+  const token = bearer(req);
+  if (!token) return null;
+  const hit = customers.get(token);
+  if (hit && hit.until > Date.now()) return hit.id;
+  customers.delete(token);
+  const id = (await authUser(token))?.id;
+  if (!id) return null;
+  if (customers.size > 500) customers.clear();
+  customers.set(token, { until: Date.now() + 60_000, id: String(id) });
+  return String(id);
+}
+
 async function isManager(token: string) {
   const res = await rpc("crm_is_manager", token, {});
   if (res.status === 401) return null;

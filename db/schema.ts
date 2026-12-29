@@ -148,3 +148,33 @@ export const orderConfig = pgTable("order_config", {
   key: text().primaryKey(),
   value: jsonb().notNull(),
 });
+
+// ---- Kundenkonto und Bewertungen ----
+// Beide Tabellen hängen nur an der Bestellung; orders und invoices bleiben unverändert.
+
+// Zuordnung Bestellung -> Kundenkonto. customerId ist die Kontokennung aus Supabase (dort wird nur die Anmeldung geprüft).
+// via: checkout = beim Bestellen angemeldet, import = vom Kunden selbst übernommen. Nie automatisch über Telefon oder E-Mail.
+export const orderOwners = pgTable("order_owners", {
+  orderId: integer("order_id").primaryKey().references(() => orders.id),
+  customerId: text("customer_id").notNull(),
+  via: text().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("order_owners_customer_idx").on(t.customerId),
+  check("order_owners_via_check", sql`${t.via} in ('checkout','import')`),
+]);
+
+// Höchstens eine Bewertung je Bestellung. deleted: Inhalt entfernt, nur die Tatsache bleibt (keine zweite Bewertung)
+export const reviews = pgTable("reviews", {
+  orderId: integer("order_id").primaryKey().references(() => orders.id),
+  stars: integer(),
+  comment: text().notNull().default(""),
+  name: text().notNull().default(""), // öffentlicher Name; leer = Anonym
+  status: text().notNull().default("pending"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("reviews_status_idx").on(t.status, t.createdAt),
+  check("reviews_status_check", sql`${t.status} in ('pending','approved','hidden','deleted')`),
+  check("reviews_stars_check", sql`case when ${t.status} = 'deleted' then ${t.stars} is null and ${t.comment} = '' and ${t.name} = '' else ${t.stars} is not null and ${t.stars} between 1 and 5 end`),
+]);

@@ -1,7 +1,7 @@
 // Pizzeria Italia – Bestellverwaltung (Mitarbeiter und Manager, Prüfung in ../lib/manager.mts)
 //
 // GET  /api/admin/orders                   offene Bestellungen und die abgeschlossenen von heute
-// GET  /api/admin/orders?history=1         Manager: alle Bestellungen, mit q (Suche) und before (ID) zum Blättern
+// GET  /api/admin/orders?history=1         Manager: alle Bestellungen, mit q (Suche, "#12" = genau diese Nummer) und before (ID) zum Blättern
 // PUT  /api/admin/orders/:id               {status, from, minutes?, readyAt?, reason?} oder {minutes}|{readyAt} = neue Zeit
 // PUT  /api/admin/orders/config            {open} Bestellannahme ein- oder ausschalten
 // PUT  /api/admin/orders/device            {subscription} dieses Gerät benachrichtigen, mit test: true zusätzlich eine Testnachricht;
@@ -91,7 +91,8 @@ export default async (req: Request, context: any) => {
       if (q.get("history") === "1") {
         if (!staff.manager) return json(403, { error: "MANAGER_ACCESS_REQUIRED", message: "Nur der Manager darf diese Aktion ausführen." });
         const s = O.clean(q.get("q")).slice(0, 60), before = Number(q.get("before")) || 0, like = `%${s.replace(/[\\%_]/g, "\\$&")}%`;
-        const rows = await list(and(before ? lt(orders.id, before) : undefined,
+        const nr = /^#(\d{1,9})$/.exec(s);
+        const rows = await list(nr ? eq(orders.id, Number(nr[1])) : and(before ? lt(orders.id, before) : undefined,
           s ? or(ilike(orders.name, like), ilike(orders.phone, like), ilike(invoices.number, like), /^\d{1,9}$/.test(s) ? eq(orders.id, Number(s)) : undefined) : undefined), 31);
         return json(200, { orders: rows.slice(0, 30), more: rows.length > 30 });
       }
