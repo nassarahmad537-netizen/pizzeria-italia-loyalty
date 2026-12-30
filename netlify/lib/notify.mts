@@ -31,7 +31,7 @@ export function checkSubscription(s: any) {
 }
 
 // true = angenommen, false = Gerät abgemeldet; andere Fehler werden geworfen
-async function push(sub: any, data: Record<string, any>) {
+export async function push(sub: any, data: Record<string, any>) {
   try {
     await webpush.sendNotification(sub, JSON.stringify(data), {
       vapidDetails: { subject: CONTACT, ...(await vapid()) }, TTL: 3600, urgency: "high", timeout: 8000,
@@ -44,7 +44,7 @@ async function push(sub: any, data: Record<string, any>) {
 }
 
 // Bis zu drei Versuche; dieselbe Resend-Kennung verhindert doppelte E-Mails
-async function tries(fn: () => Promise<boolean>, label: string) {
+export async function tries(fn: () => Promise<boolean>, label: string) {
   for (const pause of [0, 2000, 6000]) {
     if (pause) await wait(pause);
     try { return await fn(); } catch (e: any) { console.error("notify", label, e?.statusCode ?? "", e?.message); }

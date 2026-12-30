@@ -284,6 +284,7 @@ function buildNotifs(){
   S.act.redemptions.forEach(e=>out.push({id:"red:"+e.customer_id+":"+e.t,kind:"redemption",at:e.at,title:"Belohnung eingelöst",body:`${cname(e.customer_id)}${sname(e.staff)?" · erfasst von "+sname(e.staff):""}`,cust:e.customer_id}));
   S.act.stamps.forEach(e=>out.push({id:"stp:"+e.customer_id+":"+e.t,kind:"stamp",at:e.at,title:"Stempel vergeben",body:`${cname(e.customer_id)}${e.invoice?" · Rechnung "+e.invoice:""}${e.amount?" · "+eur(e.amount):""}`,cust:e.customer_id}));
  }
+ out.push(...(window.PiDrivers?.notifs()||[]));
  (S.email.log||[]).filter(m=>FAIL_EVENTS.includes(m.last_event)).forEach(m=>out.push({id:"mail:"+m.id,kind:"email",at:m.created_at,title:"E-Mail nicht zugestellt",body:`${(m.to||[]).join(", ")} · „${m.subject||"ohne Betreff"}“ · Status: ${mailStatus(m.last_event).t}`}));
  const now=new Date().toISOString();
  if(S.custErr&&!missingFn(S.custErr))out.push({id:"sys:cust",kind:"system",at:now,sys:true,level:"bad",title:"Kundendaten konnten nicht geladen werden",body:errText(S.custErr)});
@@ -375,6 +376,7 @@ function series(bk,items,timeFn,valFn){
 const VIEWS=[
  {id:"overview",label:"Übersicht",icon:"i-home",mgr:true,sec:"Betrieb"},
  {id:"orders",label:"Bestellungen",icon:"i-bag",mgr:false},
+ {id:"drivers",label:"Fahrer-Verwaltung",short:"Fahrer",icon:"i-truck",mgr:false},
  {id:"customers",label:"Kunden",icon:"i-users",mgr:true},
  {id:"loyalty",label:"Treue & Scanner",short:"Scanner",icon:"i-scan",mgr:false},
  {id:"reviews",label:"Bewertungen",icon:"i-star",mgr:true},
@@ -391,13 +393,13 @@ const VIEWS=[
 const allowed=v=>{const d=VIEWS.find(x=>x.id===v);return !!d&&(!d.mgr||S.mgr);};
 function buildNav(){
  const vs=VIEWS.filter(v=>allowed(v.id));
- $("nav").innerHTML=vs.map(v=>`${v.sec&&S.mgr?`<div class="sec">${v.sec}</div>`:""}<a href="#${v.id}" data-v="${v.id}" class="${S.view===v.id?"on":""}">${ico(v.icon)}<span>${v.label}</span>${["notifications","orders","reviews"].includes(v.id)?`<span class="pill hidden" data-pill="${v.id}"></span>`:""}</a>`).join("");
+ $("nav").innerHTML=vs.map(v=>`${v.sec&&S.mgr?`<div class="sec">${v.sec}</div>`:""}<a href="#${v.id}" data-v="${v.id}" class="${S.view===v.id?"on":""}">${ico(v.icon)}<span>${v.label}</span>${["notifications","orders","reviews","drivers"].includes(v.id)?`<span class="pill hidden" data-pill="${v.id}"></span>`:""}</a>`).join("");
  const quick=S.mgr?["overview","orders","loyalty","customers"]:["orders","loyalty","settings"];
  $("bottombar").innerHTML=quick.map(id=>{const v=VIEWS.find(x=>x.id===id);return `<a href="#${id}" data-v="${id}" class="${S.view===id?"on":""}">${ico(v.icon)}<span>${v.short||v.label}</span>${id==="orders"?`<span class="dot hidden" data-pill="orders"></span>`:""}</a>`;}).join("")+(S.mgr?`<a href="#" id="moreBtn">${ico("i-menu")}<span>Mehr</span></a>`:"");
  const mb=$("moreBtn");if(mb)mb.onclick=e=>{e.preventDefault();openMenu(true);};
  notifyCheckLite();
 }
-function notifyCheckLite(){const n=S.mgr?unreadCount():0;document.querySelectorAll("[data-pill=notifications]").forEach(el=>{el.textContent=n;el.classList.toggle("hidden",!n);});window.PiOrders?.pills();window.PiReviews?.pills();}
+function notifyCheckLite(){const n=S.mgr?unreadCount():0;document.querySelectorAll("[data-pill=notifications]").forEach(el=>{el.textContent=n;el.classList.toggle("hidden",!n);});window.PiOrders?.pills();window.PiReviews?.pills();window.PiDrivers?.pills();}
 function openMenu(on){$("sidebar").classList.toggle("open",on);$("scrim").classList.toggle("on",on);}
 $("menuBtn").onclick=()=>openMenu(true);
 $("scrim").onclick=()=>openMenu(false);
@@ -539,7 +541,7 @@ async function boot(){
  const first=location.hash.slice(1);
  S.view=allowed(first)?first:(S.mgr?"overview":"loyalty");
  show(S.view);
- window.PiOrders?.start();window.PiReviews?.count();
+ window.PiOrders?.start();window.PiReviews?.count();window.PiDrivers?.start();
  if(S.mgr){await loadManagerData();S.loadedAt=Date.now();setLive();notifyCheck();render(true);loadEmail();}
  else{S.loadedAt=Date.now();setLive();}
  clearInterval(pollT);

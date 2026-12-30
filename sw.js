@@ -1,8 +1,8 @@
 /* Pizzeria Italia Loyalty – minimaler Service Worker.
    Speichert nur die App-Hülle (Seite, Logo, Icons) für den Start vom Home-Bildschirm.
    Anfragen an Supabase und andere Server werden nie zwischengespeichert. */
-const CACHE="pi-loyalty-v12";
-const SHELL=["/","/app.css","/app.js","/nav.js","/restaurant.js","/menu.js","/order.js","/speisekarte.js","/warenkorb.js","/bestellungen.js","/scan-invoice.js","/scan-app.js","/staff-push.js","/fonts/cormorant-600.woff2","/fonts/manrope.woff2","/img/card-oven.jpg","/img/card-basil.jpg","/logo.svg","/logo-small.svg","/logo.png","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/apple-touch-icon.png"];
+const CACHE="pi-loyalty-v13";
+const SHELL=["/","/app.css","/fahrer-banner.css","/app.js","/nav.js","/restaurant.js","/menu.js","/order.js","/speisekarte.js","/warenkorb.js","/bestellungen.js","/scan-invoice.js","/scan-app.js","/staff-push.js","/fonts/cormorant-600.woff2","/fonts/manrope.woff2","/img/fahrer.webp","/img/card-oven.jpg","/img/card-basil.jpg","/logo.svg","/logo-small.svg","/logo.png","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/apple-touch-icon.png"];
 
 self.addEventListener("install",e=>{
  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
@@ -42,7 +42,7 @@ self.addEventListener("notificationclick",e=>{
  e.notification.close();
  let u=null;try{u=new URL(e.notification.data?.url);}catch{}
  if(u&&u.origin!==location.origin)u=null;
- const area=p=>p.startsWith("/admin");
+ const area=p=>["/admin","/fahrer"].find(x=>p.startsWith(x))||""; // Kundenseite, Admin-Panel und Fahrerbereich getrennt halten
  e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
   const c=list.find(w=>{const x=new URL(w.url);return x.origin===location.origin&&(!u||area(x.pathname)===area(u.pathname));});
   if(!c)return self.clients.openWindow(u?u.href:"/");
