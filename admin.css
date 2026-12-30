@@ -17,8 +17,8 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* Schnelles Doppeltippen vergrößert die Seite nicht. Mit zwei Fingern zoomen bleibt möglich (Barrierefreiheit). */
-html{touch-action:manipulation}
+/* Weder Doppeltippen noch zwei Finger vergrößern die Seite, nur Scrollen bleibt möglich; siehe auch kein-zoom.js. Erster Wert für ältere iPhones. */
+html{touch-action:manipulation;touch-action:pan-x pan-y}
 body{margin:0;min-height:100vh;background:var(--ink);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0;z-index:-2;background:
  radial-gradient(1200px 600px at 85% -10%,rgba(36,70,50,.55),transparent 60%),
