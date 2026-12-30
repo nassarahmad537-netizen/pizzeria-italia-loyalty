@@ -528,5 +528,53 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
 /* Große Handys im Querformat: Kategorienliste passt in die Höhe und lässt sich für sich scrollen */
 @media(min-width:900px) and (max-height:500px){.mcats{top:10px;max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain}.mcats button{white-space:normal}}
 
+/* Kopfzeile der Startseite: Fahrer-Login und Menü statt Hell-/Dunkel-Knopf. Alle anderen Seiten behalten ihre Kopfzeile.
+   Ohne data-page (vor dem Start von app.js) gilt die Startseite. */
+.toptools{display:flex;align-items:center;flex:none;gap:10px;margin-left:auto}
+body[data-page]:not([data-page=home]) .toptools,body:not([data-page]) .themebtn,body[data-page=home] .themebtn{display:none}
+.driverbtn{display:flex;align-items:center;height:44px;padding:0 18px;border:1px solid #f3dfa9;border-radius:12px;background:linear-gradient(135deg,#f0d99f,#d3b064 55%,#c09a4e);color:#172019;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none;box-shadow:0 4px 14px #0004;-webkit-tap-highlight-color:transparent}
+.light .driverbtn{border-color:#b08d43;box-shadow:0 3px 10px #6b54242e}
+.driverbtn:active{filter:brightness(.94)}
+button.menubtn{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(rgba(197,167,101,.1),rgba(197,167,101,.1)) var(--bg);color:var(--accent)}
+.menubtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+.sidemenu{position:fixed;inset:0 0 0 auto;width:min(330px,86vw);height:100%;max-width:none;max-height:none;margin:0;padding:calc(12px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) 14px;overflow-y:auto;overscroll-behavior:contain;border:0;border-left:1px solid var(--line);background:var(--bar);color:var(--text);transform:translateX(100%);transition:transform .22s ease-out,display .22s allow-discrete,overlay .22s allow-discrete}
+.sidemenu[open]{transform:none}
+@starting-style{.sidemenu[open]{transform:translateX(100%)}}
+.sidemenu::backdrop{background:#000a}
+html:has(.sidemenu[open]){overflow:hidden}
+.side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-left:12px}
+.side-head b{font:600 28px/1 var(--display)}
+.sidemenu nav{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.sidemenu nav a,#sideTheme{display:flex;align-items:center;gap:16px;width:100%;min-height:54px;margin:0;padding:8px 12px;border-radius:12px;background:none;color:var(--text);font-size:17px;font-weight:600;line-height:1.25;text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.sidemenu nav a[aria-current]{background:rgba(197,167,101,.14);color:var(--accent)}
+.sidemenu nav svg,#sideTheme svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#sideTheme small{display:block;margin-top:3px;color:var(--soft);font-size:14px;font-weight:500}
+#sideTheme .moon,.light #sideTheme .sun{display:none}
+.light #sideTheme .moon{display:inline}
+@media(hover:hover){.sidemenu nav a:hover,#sideTheme:hover{background:rgba(197,167,101,.1)}}
+
+/* Handy: Logo, Name und beide Knöpfe behalten ihre Größe. Wird es eng, steht der Name in zwei Zeilen;
+   mit Zurück-Button auf sehr schmalen Handys bekommt er eine eigene Zeile. */
+@media(max-width:899px){
+ body[data-page=home] .topbar{flex-wrap:wrap}
+ .toptools{gap:8px}
+ .driverbtn{padding:0 12px;font-size:14px}
+}
+@media(max-width:459px){body[data-page=home] .backbtn:not(.hidden)+.brand b{width:min-content;white-space:normal;line-height:.92}}
+@media(max-width:384px){
+ body[data-page=home] .topbar,body[data-page=home] .brand{gap:8px}
+ body[data-page=home] .brand b{width:min-content;white-space:normal;line-height:.92}
+ .driverbtn{padding:0 9px;font-size:13.5px}
+}
+@media(max-width:374px){
+ body[data-page=home] .backbtn:not(.hidden)+.brand{order:1;flex-basis:100%;margin-left:0}
+ body[data-page=home] .backbtn:not(.hidden)+.brand b{width:auto;white-space:nowrap;line-height:1}
+}
+/* Zurück-Button auf Höhe des zweizeiligen Namens */
+@media(min-width:375px) and (max-width:459px){body[data-page=home] .topbar .backbtn{top:calc(17px + env(safe-area-inset-top))}}
+/* Am Rechner und im breiten Querformat stehen die Bereiche mit in der Zeile */
+@media(min-width:900px) and (max-width:1100px){body[data-page=home] .tabbar{gap:0}body[data-page=home] .tabbar a{padding:10px 9px}}
+
 /* Unter 16px zoomt das iPhone beim Antippen in die Seite. Gilt für jedes Feld, auch auf großen Handys im Querformat (über 899px breit). */
 @media(max-width:899px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
