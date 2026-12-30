@@ -84,6 +84,16 @@ window.addEventListener("hashchange",()=>{
  window.scrollTo(0,0);
 });
 
+// ---- Seitenmenü der Startseite ----
+const side=$("sideMenu");
+const themeHint=()=>{$("sideThemeHint").textContent=$("themeBtn").title;};
+$("sideBtn").onclick=()=>{themeHint();side.showModal();};
+$("sideClose").onclick=()=>side.close();
+// Tipp neben das Menü oder auf einen Punkt schließt es; die Bildschirmfarbe wechselt bei offenem Menü
+side.addEventListener("click",e=>{if(e.target===side||e.target.closest("a"))side.close();});
+$("sideTheme").onclick=()=>{$("themeBtn").click();themeHint();};
+N.layers.push(()=>side.open&&(side.close(),true));
+
 // ---- Anmelden / Konto erstellen ----
 function mode(signup){
  $("modeLogin").setAttribute("aria-pressed",String(!signup));
