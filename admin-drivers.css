@@ -45,3 +45,5 @@
 .drv-total{display:flex;justify-content:space-between;margin:12px 0 0;font-size:16px}.drv-total b{color:var(--gold-3)}
 .odlg:has(.drv-who){max-height:calc(100dvh - 24px);overflow-y:auto}
 @media(max-width:560px){.drv-log li{grid-template-columns:1fr;gap:2px}.drv-pay{grid-template-columns:minmax(0,1fr) auto}.drv-pay>:nth-child(3){grid-column:1/-1;justify-self:start}}
+/* Schmale Handys: Verfügbarkeit unter den Namen, engere Zahlenfelder */
+@media(max-width:389px){.drv-row{grid-template-columns:42px minmax(0,1fr);gap:4px 12px}.drv-row .badge{grid-column:2;justify-self:start}.drv-zone{grid-template-columns:minmax(0,1fr) 60px 80px;gap:8px}.drv-zones[data-mode=distance] .drv-zone{grid-template-columns:minmax(0,1fr) 84px}.drv-zone b{overflow-wrap:anywhere}.drv-zone input{padding-left:8px;padding-right:8px}.drv-two{gap:0 8px}.drv-two input,.drv-two select{padding-left:8px;padding-right:8px}}

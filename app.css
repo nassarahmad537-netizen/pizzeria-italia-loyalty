@@ -8,6 +8,8 @@
 
 /* Safari vergrößert Text im Querformat sonst eigenmächtig */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Schnelles Doppeltippen vergrößert die Seite nicht. Mit zwei Fingern zoomen bleibt möglich (Barrierefreiheit). */
+html{touch-action:manipulation}
 body,input,button,textarea,select,a.btn{font-family:var(--sans)}
 body{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(var(--tab) + 22px + env(safe-area-inset-bottom));overflow-x:hidden}
 body[data-page=none]{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
@@ -218,7 +220,7 @@ body[data-page=cart],body[data-page=order]{background:var(--bg)}
 @media(min-width:900px){
  .cartbar{bottom:22px}
  .has-bar{padding-bottom:110px!important}
- #cartView{width:min(960px,calc(100vw - 72px));margin-left:50%;transform:translateX(-50%)}
+ #cartView{width:min(960px,calc(100vw - 2*var(--edge)));margin-left:50%;transform:translateX(-50%)}
  .co-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:start}#coForm{margin-top:0}
  #dishDlg{margin:auto;border-bottom:1px solid var(--line);border-radius:20px}
  .can-order .dish[data-product]{grid-template-columns:48px minmax(0,1fr) auto 48px}
@@ -236,11 +238,13 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
 .install{bottom:calc(var(--tab) + 12px + env(safe-area-inset-bottom))}
 
 @media(min-width:900px){
- body{padding:18px 28px 40px}
+ /* --edge: Außenrand; im Querformat großer Handys mindestens so breit wie die Aussparung der Kamera */
+ :root{--edge:max(36px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ body{padding:18px max(28px,env(safe-area-inset-right)) 40px max(28px,env(safe-area-inset-left))}
  body[data-page=home] .wrap,body[data-page=info] .wrap,body[data-page=menu] .wrap{max-width:1080px}
  body[data-page=card] .wrap,body[data-page=account] .wrap,body[data-page=none] .wrap{max-width:560px}
  #custDetail .wrap{max-width:560px!important}
- header.topbar{width:min(1080px,calc(100vw - 72px));margin-left:calc(50% - min(1080px,100vw - 72px)/2);padding-bottom:22px}
+ header.topbar{width:min(1080px,calc(100vw - 2*var(--edge)));margin-left:calc(50% - min(1080px,100vw - 2*var(--edge))/2);padding-bottom:22px}
  .tabbar{position:static;height:auto;padding:0;gap:6px;background:none;border:0;display:flex}
  .tabbar a{flex-direction:row;padding:10px 14px;font-size:15px}
  .tabbar svg{display:none}
@@ -444,7 +448,10 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  #staffView h2::before{height:15px}
  .stats{gap:8px}
  .stat{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border-radius:10px;font-size:12.5px;line-height:1.3}
- .stat b{margin:0;font-size:18px}
+ .stat b{flex:none;margin:0;font-size:18px}
+ /* Lange Wörter trennen, statt die Seite breiter als den Bildschirm zu machen */
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
  .tabs{margin-top:10px}
  .tabs button{padding:6px 12px;font-size:13px}
  .crow{gap:10px;margin:7px 0;padding:9px 10px;border-radius:10px}
@@ -468,6 +475,7 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
  .install ol{margin:8px 0 0;font-size:14px;line-height:1.6}
 }
 @media(max-width:350px){
+ .stat{flex-direction:column;align-items:flex-start;gap:0}
  .hero-acts>.btn,.loy-acts>.btn,.loy-acts>button,[data-pane=card]>#shareCard,[data-pane=card]>#refresh{padding:8px 4px;font-size:13.5px}
  .loy-stamps{gap:6px}
  .open,.block .open{gap:7px;font-size:13.5px}.notice,.block p.notice{font-size:13px}
@@ -516,3 +524,9 @@ footer a{display:inline-block;padding:10px 12px;color:var(--accent)}
 .hr-note{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--soft)}
 @media(max-width:899px){.home-reviews{margin-top:20px}.home-reviews h2{font-size:24px}.order-page h2{margin-top:20px;font-size:24px}}
 @media(min-width:900px){.home-reviews ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}#ordersView,.rv-box{max-width:720px}}
+@media(min-width:640px) and (max-width:899px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Große Handys im Querformat: Kategorienliste passt in die Höhe und lässt sich für sich scrollen */
+@media(min-width:900px) and (max-height:500px){.mcats{top:10px;max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain}.mcats button{white-space:normal}}
+
+/* Unter 16px zoomt das iPhone beim Antippen in die Seite. Gilt für jedes Feld, auch auf großen Handys im Querformat (über 899px breit). */
+@media(max-width:899px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
