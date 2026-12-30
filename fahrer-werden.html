@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101412">
+<meta name="description" content="Bewirb dich als Lieferfahrer bei Pizzeria Italia in Augustfehn: flexible Zeiten, Vergütung vor jeder Annahme sichtbar.">
+<title>Fahrer werden – Pizzeria Italia Augustfehn</title>
+<link rel="canonical" href="https://pizzeria-italia-treue.de/fahrer-werden">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script>try{if(localStorage.getItem("pi-theme")==="light"){document.documentElement.classList.add("light");document.querySelector("meta[name=theme-color]").content="#f6f1e6";}}catch{}</script>
+<link rel="stylesheet" href="/fahrer.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="/" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5M11.5 5.5 5 12l6.5 6.5"/></svg></a><img src="/logo-small.svg" alt=""><div><b>Pizzeria Italia</b><small>Augustfehn</small></div><a class="link" href="/fahrer" style="display:flex;align-items:center">Fahrer-Login</a></header>
+<main id="page">
+<section class="lead"><img src="/img/fahrer.webp" width="1680" height="720" alt=""><h1>Werde Teil unseres Lieferteams!</h1><p>Flexible Zeiten. Du siehst Entfernung und Vergütung, bevor du annimmst.</p></section>
+<form id="form" novalidate>
+<fieldset><legend>Über dich</legend>
+<div class="two"><label>Vorname<input name="first" autocomplete="given-name" maxlength="40"></label><label>Nachname<input name="last" autocomplete="family-name" maxlength="40"></label></div>
+<label>Telefonnummer<input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+<label>E-Mail-Adresse<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+<label>Straße und Hausnummer<input name="street" autocomplete="street-address" maxlength="100"></label>
+<div class="two plz"><label>Postleitzahl<input name="plz" inputmode="numeric" autocomplete="postal-code" maxlength="5"></label><label>Ort<input name="city" autocomplete="address-level2" maxlength="60"></label></div>
+<label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+</fieldset>
+<fieldset><legend>Dein Fahrzeug</legend><div class="pick" id="vehicle">
+<label><input type="radio" name="vehicle" value="car"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5v-4l2.2-5.2A2 2 0 0 1 7 6h10a2 2 0 0 1 1.8 1.300L21 12.500v4z"/><path d="M3.5 12h17"/><circle cx="7.2" cy="17" r="1.9"/><circle cx="16.8" cy="17" r="1.9"/></svg>Auto</span></label>
+<label><input type="radio" name="vehicle" value="scooter"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="17" r="2.7"/><circle cx="18.5" cy="17" r="2.7"/><path d="M8.2 17h5.300c0-3 1.5-4.5 3.5-5L15.5 6H13M3 13.500c.5-2 2-3 4-3h4.500l1.5 6.5"/></svg>Roller oder Motorrad</span></label>
+<label><input type="radio" name="vehicle" value="bike"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="16.5" r="3.7"/><circle cx="18.5" cy="16.5" r="3.7"/><path d="M5.5 16.5 9 9h6.500l3 7.500M9 9l4 7.5 2.5-7.500M12.5 16.500h-7M8 6.500h2.500M15.5 9 14.7 6H17"/></svg>Fahrrad oder E‑Bike</span></label>
+</div></fieldset>
+<fieldset id="docsBox" class="hidden"><legend>Deine Nachweise</legend><p class="small">Fotos oder PDF. Nur die Geschäftsleitung kann sie öffnen.</p><div id="docs"></div></fieldset>
+<fieldset><legend>Zustimmung</legend>
+<details class="terms"><summary>Vertragsbedingungen lesen</summary><div id="terms">Wird geladen …</div></details>
+<label class="tick"><input type="checkbox" name="terms"><span>Ich habe die Vertragsbedingungen gelesen und stimme ihnen zu.</span></label>
+<label class="tick"><input type="checkbox" name="privacy"><span>Ich habe die <a href="/fahrer-datenschutz" target="_blank">Datenschutzhinweise für Fahrer</a> gelesen und bin mit der Verarbeitung meiner Angaben und Unterlagen für die Bewerbung einverstanden.</span></label>
+</fieldset>
+<p id="msg" class="msg bad" role="alert"></p>
+<button class="send" id="send">Bewerbung absenden</button>
+</form>
+</main>
+</div>
+<script src="/driver.js"></script>
+<script src="/fahrer-werden.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* Fahrer-Werbebanner auf der Startseite. Bleibt wie die Treuekarte auch im hellen Modus dunkelgrün. */
+.fb,.fb:focus-visible{border-radius:20px}
+.fb{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;margin:24px 0 0;padding:26px 32px 28px;border:1px solid #e0b353;background:#04150e;color:#fff;font-family:var(--sans);text-decoration:none;-webkit-tap-highlight-color:transparent}
+/* Foto und goldener Bogen teilen sich dieselbe Fläche, damit der Bogen immer an der Tasche endet */
+.fb-pic{position:absolute;z-index:-1;top:0;right:0;height:100%;aspect-ratio:1680/720}
+.fb-pic>*{position:absolute;inset:0;display:block;width:100%;height:100%}
+.fb-pic img{object-fit:cover;-webkit-mask:linear-gradient(90deg,transparent,#000 34%);mask:linear-gradient(90deg,transparent,#000 34%)}
+.fb-pic path{fill:#f0bd55;stroke:none}
+.fb-tag{padding:7px 15px;border-radius:20px;background:linear-gradient(#f8d683,#e8b54e);color:#14190f;font-size:14px;font-weight:700;line-height:1.2}
+#homeView .fb h2{margin:14px 0 0;font:700 38px/1.14 var(--sans);letter-spacing:-.015em;color:#fff}
+.fb em{display:block;font-style:normal;color:#f6c65f}
+.fb-facts{display:flex;gap:34px;margin-top:16px;font-size:15px;font-weight:500;line-height:1.3}
+.fb-facts>span{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:11px}
+.fb svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fb-facts svg{width:32px;height:32px;grid-row:1/3}
+.fb-btn{display:inline-flex;align-items:center;gap:12px;margin-top:20px;padding:14px 26px;border-radius:30px;background:linear-gradient(#f9d57f,#e9b44c);color:#14190f;font-size:17px;font-weight:700;line-height:1.2}
+.fb-btn svg{width:23px;height:23px;stroke-width:2.2;transition:transform .2s}
+.fb:hover .fb-btn svg{transform:translateX(4px)}
+.fb:active .fb-btn{filter:brightness(.94)}
+@media(max-width:899px){
+ .fb-pic{right:clamp(-96px,calc(100vw - 390px),0px)} /* schmale Handys: Fahrer nach rechts, damit der Text frei bleibt */
+ .fb::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#04150e 12%,#04150ed9 36%,#04150e00 60%)}
+ .fb{margin-top:16px;padding:12px 16px 13px}
+ .fb,.fb:focus-visible{border-radius:14px}
+ .fb-tag{padding:4px 10px;font-size:12px}
+ #homeView .fb h2{margin-top:7px;font-size:clamp(18.5px,5.4vw,26px);line-height:1.15}
+ .fb-facts{gap:clamp(12px,4.4vw,30px);margin-top:9px;font-size:12px;line-height:1.25}
+ .fb-facts>span{column-gap:7px}
+ .fb-facts svg{width:23px;height:23px}
+ .fb-btn{gap:8px;margin-top:11px;padding:9px 16px;font-size:14px}
+ .fb-btn svg{width:18px;height:18px}
+}
+@media(prefers-reduced-motion:reduce){.fb-btn svg{transition:none}}

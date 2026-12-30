@@ -160,7 +160,7 @@ function card(o,flat){
 ${o.note?`<p class="oc-note"><b>Hinweis</b>${esc(o.note)}</p>`:""}${o.reason?`<p class="oc-note bad"><b>Grund der Absage</b>${esc(o.reason)}</p>`:""}
 <ul class="oc-items">${o.items.map(item).join("")}</ul>
 <div class="oc-sum"><div><span>Gesamt, bar</span><small>${[o.feeCents?`inkl. ${M.euro(o.feeCents)} Liefergebühr`:"",o.invoice?`Rechnung ${esc(o.invoice)}`:""].filter(Boolean).join("<br>")}</small></div><b class="num">${M.euro(o.totalCents)}</b></div>
-${told(o)}${acts(o)}</article>`;
+${told(o)}${window.PiDrivers?.slot(o)||""}${acts(o)}</article>`;
 }
 // Erledigte Bestellungen als Zeile zum Aufklappen. Offene Zeilen bleiben beim Aktualisieren offen.
 const opened=new Set();
@@ -265,5 +265,5 @@ ${rows.length?rows.map(i=>`<div class="inv"><div><b>${esc(i.number)}</b><span>${
 }
 // Genau eine Bestellung unter „Alle“ aufgeklappt zeigen (Link aus „Bewertungen“)
 function find(id){hist.q="#"+id;hist.rows=null;tab="history";opened.add(id);go("orders");history();}
-return {call,find,pills,revenue,load,start(){load();revenue();}};
+return {call,form,find,pills,revenue,load,start(){load();revenue();}};
 })();

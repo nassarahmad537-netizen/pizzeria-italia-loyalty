@@ -1,0 +1,47 @@
+/* Fahrer-Verwaltung im Admin-Panel. Grundlagen (Karten, Knöpfe, Farben) stehen in admin.css. */
+.drv-tabs{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px;padding:4px;border-radius:14px;background:#0b110e;border:1px solid var(--hair)}
+.drv-tabs::-webkit-scrollbar{display:none}
+.drv-tabs button{flex:1 0 auto;min-height:44px;padding:0 13px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--muted);font-size:14px}
+.drv-tabs .on{background:#22352a;color:var(--ivory)}
+.drv-tabs i{min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:var(--gold-2);color:#17130a;font:700 12px/21px var(--sans)}
+#drvBody>.card+.card,#drvBody>.kpis+.card{margin-top:14px}
+.drv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.drv-bar b,.drv-bar span{display:block}.drv-bar span{font-size:13.5px;color:var(--muted)}
+.drv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;align-items:start}
+.drv-h{margin:26px 0 12px}
+.drv-job .small{margin:12px 0 0}
+.drv-line{display:flex;align-items:center;gap:12px;padding:8px 0}
+.drv-line>svg{color:var(--gold)}.drv-line>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.drv-line b,.drv-line span{display:block;line-height:1.4}.drv-line span{font-size:13.5px;color:var(--muted)}
+.drv-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:8px 0 0;padding-top:12px;border-top:1px solid var(--hair)}
+.drv-facts dt,.drv-data dt{font-size:12.5px;color:var(--muted)}.drv-facts dd,.drv-data dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.drv-data{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 18px;margin:0}
+.drv-slot{display:flex;align-items:center;gap:12px;margin:0 var(--pad,16px) 14px;padding:10px 12px;border-radius:13px;background:#1c2b22}
+.drv-slot>svg{color:var(--gold-2)}.drv-slot>div{flex:1;min-width:0}.drv-slot b{display:block;font-size:14px;line-height:1.35}.drv-slot .badge{margin-top:5px}
+.drv-slot button{min-height:44px;background:#2b4034;border-color:transparent}
+.drv-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;width:100%;min-height:64px;padding:9px 4px;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:none;box-shadow:none;color:var(--text);text-align:left;white-space:normal}
+.drv-row:hover{background:rgba(242,234,216,.03)}.drv-row .av{width:42px;height:42px}
+.drv-row b{display:block;font-size:15px;line-height:1.35;color:var(--ivory)}.drv-row small,.drv-pay small{display:block;font-size:13px;font-weight:500;line-height:1.4;color:var(--muted)}
+.drv-pay{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--hair)}
+.drv-void{text-decoration:line-through;color:var(--muted)}
+.drv-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.drv-docs b{display:block;margin-bottom:8px;font-size:14px}.drv-docs img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#0b110e}
+.drv-log{list-style:none;margin:0;padding:0}
+.drv-log li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--hair);font-size:14px;overflow-wrap:anywhere}
+.drv-log time{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}.drv-log b,.drv-log span{display:block}.drv-log span{color:var(--muted);font-size:13px}
+.drv-hint,#drvBody .actions+.small,.drv-docs+.small,.drv-zones+.small{margin-top:12px}
+.drv-two{grid-template-columns:1fr 1fr}
+.drv-who{display:grid;gap:8px}.drv-mode{grid-template-columns:1fr 1fr;margin-bottom:16px}
+.drv-who label{position:relative;cursor:pointer}.drv-who input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.drv-who label>span{display:block;height:100%;padding:11px 14px;border:1px solid var(--line-2);border-radius:12px}
+.drv-who b,.drv-who small{display:block;line-height:1.35}.drv-who small{font-size:13px;color:var(--muted)}
+.drv-who input:checked+span{border-color:var(--gold-2);background:rgba(201,164,92,.14)}
+.drv-who input:focus-visible+span{outline:2px solid var(--gold-2);outline-offset:2px}
+.drv-zone{display:grid;grid-template-columns:minmax(0,1fr) 84px 110px;align-items:center;gap:10px;padding:5px 0}
+.drv-zone.hd{font-size:12.5px;color:var(--muted)}
+.drv-zones[data-mode=distance] .drv-zone{grid-template-columns:minmax(0,1fr) 84px}.drv-zones[data-mode=distance] .z-pay{display:none}
+.drv-tier{display:grid;grid-template-columns:auto minmax(0,90px) auto minmax(0,110px) auto;justify-content:start;align-items:center;gap:9px;margin:9px 0}
+.drv-pick{max-height:34vh;overflow-y:auto}.drv-pick .check{align-items:center;border-bottom:1px solid var(--hair)}.drv-pick span{flex:1}
+.drv-total{display:flex;justify-content:space-between;margin:12px 0 0;font-size:16px}.drv-total b{color:var(--gold-3)}
+.odlg:has(.drv-who){max-height:calc(100dvh - 24px);overflow-y:auto}
+@media(max-width:560px){.drv-log li{grid-template-columns:1fr;gap:2px}.drv-pay{grid-template-columns:minmax(0,1fr) auto}.drv-pay>:nth-child(3){grid-column:1/-1;justify-self:start}}

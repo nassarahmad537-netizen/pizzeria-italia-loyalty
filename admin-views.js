@@ -31,7 +31,7 @@ function nextBirthday(b){
  let n=new Date(now.getFullYear(),m-1,d);if(n<now)n=new Date(now.getFullYear()+1,m-1,d);
  return {days:Math.round((n-now)/DAY),date:n,age:n.getFullYear()-y};
 }
-const KIND={registration:["i-users","ok","Registrierung"],reward:["i-gift","warn","Belohnung"],redemption:["i-check","info","Einlösung"],stamp:["i-star","","Stempel"],email:["i-mail","bad","E-Mail"],system:["i-alert","warn","System"]};
+const KIND={registration:["i-users","ok","Registrierung"],reward:["i-gift","warn","Belohnung"],redemption:["i-check","info","Einlösung"],stamp:["i-star","","Stempel"],email:["i-mail","bad","E-Mail"],driver:["i-truck","warn","Fahrer"],system:["i-alert","warn","System"]};
 function notifLI(n,st,click=true){
  const k=KIND[n.kind]||KIND.system;const lvl=n.sys?(n.level||"warn"):k[1];
  return `<div class="li${click?" click":""}${st&&isUnread(n,st)?" unread":""}" data-nid="${esc(n.id)}"${n.cust?` data-cust="${esc(n.cust)}"`:""}><span class="ic ${lvl}">${ico(n.sys?(lvl==="bad"?"i-alert":"i-info"):k[0])}</span><div class="tx"><b>${esc(n.title)}</b><span>${esc(n.body)}</span></div><time title="${esc(fmtDT(n.at))}">${n.sys?"aktuell":esc(ago(n.at))}</time></div>`;
@@ -516,13 +516,13 @@ V.notifications=el=>{
  ${S.actMissing?migNote():""}
  <div class="grid g-wide" style="margin-top:14px">
   <section class="card">
-   <div class="seg" id="nSeg" style="margin-bottom:12px">${[["all","Alle"],["unread","Ungelesen"],["registration","Registrierungen"],["reward","Belohnungen"],["redemption","Einlösungen"],["stamp","Stempel"],["email","E-Mail"],["system","System"]].filter(([k])=>["all","unread"].includes(k)||st.prefs[k]!==false).map(([k,l])=>`<button data-nf="${k}" class="${f===k?"on":""}">${l}${!["all","unread"].includes(k)?` <span class="muted">${counts(k)}</span>`:` <span class="muted">${k==="unread"?all.filter(n=>isUnread(n,st)).length:all.length}</span>`}</button>`).join("")}</div>
+   <div class="seg" id="nSeg" style="margin-bottom:12px">${[["all","Alle"],["unread","Ungelesen"],["registration","Registrierungen"],["reward","Belohnungen"],["redemption","Einlösungen"],["stamp","Stempel"],["driver","Fahrer"],["email","E-Mail"],["system","System"]].filter(([k])=>["all","unread"].includes(k)||st.prefs[k]!==false).map(([k,l])=>`<button data-nf="${k}" class="${f===k?"on":""}">${l}${!["all","unread"].includes(k)?` <span class="muted">${counts(k)}</span>`:` <span class="muted">${k==="unread"?all.filter(n=>isUnread(n,st)).length:all.length}</span>`}</button>`).join("")}</div>
    <div class="list">${!S.loadedAt?Array.from({length:5},()=>`<div class="sk" style="height:54px;margin:8px 0"></div>`).join(""):list.length?list.slice(0,150).map(n=>notifLI(n,st)).join(""):emptyBox("Keine Benachrichtigungen in dieser Ansicht.","i-bell")}</div>
    ${list.length>150?`<p class="small">Es werden die neuesten 150 von ${list.length} Einträgen angezeigt (Verlauf: 90 Tage).</p>`:`<p class="small" style="margin-top:10px">Verlauf der letzten 90 Tage. Lesestatus wird für Ihr Konto auf diesem Gerät gespeichert.</p>`}
   </section>
   <div class="grid" style="align-content:start">
    <section class="card"><header><h3>${ico("i-gear")}Einstellungen</h3></header>
-    ${[["registration","Neue Registrierungen"],["reward","Belohnung erreicht"],["redemption","Belohnung eingelöst"],["stamp","Jeder vergebene Stempel"],["email","E-Mail-Zustellfehler"],["system","Systemhinweise"]].map(([k,l])=>`<label class="check"><input type="checkbox" data-pref="${k}"${st.prefs[k]!==false?" checked":""}><span>${l}</span></label>`).join("")}
+    ${[["registration","Neue Registrierungen"],["reward","Belohnung erreicht"],["redemption","Belohnung eingelöst"],["stamp","Jeder vergebene Stempel"],["driver","Neue Fahrerbewerbungen"],["email","E-Mail-Zustellfehler"],["system","Systemhinweise"]].map(([k,l])=>`<label class="check"><input type="checkbox" data-pref="${k}"${st.prefs[k]!==false?" checked":""}><span>${l}</span></label>`).join("")}
     <label class="check"><input type="checkbox" id="nBrowser"${st.browser?" checked":""}${!("Notification" in window)?" disabled":""}><span>Browser-Benachrichtigung bei neuen Einträgen, solange das Dashboard geöffnet ist${"Notification" in window&&Notification.permission==="denied"?" <span class='muted'>(im Browser blockiert)</span>":""}</span></label>
    </section>
    <section class="card"><header><h3>${ico("i-bell")}Nachrichten an Kunden</h3></header>
