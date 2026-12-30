@@ -8,8 +8,8 @@
 
 /* Safari vergrößert Text im Querformat sonst eigenmächtig */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* Schnelles Doppeltippen vergrößert die Seite nicht. Mit zwei Fingern zoomen bleibt möglich (Barrierefreiheit). */
-html{touch-action:manipulation}
+/* Weder Doppeltippen noch zwei Finger vergrößern die Seite, nur Scrollen bleibt möglich; siehe auch kein-zoom.js. Erster Wert für ältere iPhones. */
+html{touch-action:manipulation;touch-action:pan-x pan-y}
 body,input,button,textarea,select,a.btn{font-family:var(--sans)}
 body{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(var(--tab) + 22px + env(safe-area-inset-bottom));overflow-x:hidden}
 body[data-page=none]{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
