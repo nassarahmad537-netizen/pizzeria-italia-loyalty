@@ -1,0 +1,260 @@
+{"kopf":{
+ "gueltig": "Gültig ab 01.01.2027",
+ "marken": "Pizza • Burger • Kebab • Nudelgerichte",
+ "adresse": "Hauptstraße 461 • 26689 Augustfehn",
+ "online": "Bestellen Sie einfach online",
+ "onlineHinweis": "Zwei Wege: QR-Code scannen oder Adresse eingeben",
+ "wege": [
+  {
+   "titel": "In unserer App",
+   "adresse": "https://pizzeria-italia-treue.de",
+   "zeilen": [
+    "pizzeria-italia-treue.de"
+   ],
+   "qr": "qr-app.svg"
+  },
+  {
+   "titel": "Auf der Bestellseite",
+   "adresse": "https://www.ostfriesland.app/Italia-Augustfehn-2260/",
+   "zeilen": [
+    "www.ostfriesland.app/",
+    "Italia-Augustfehn-2260/"
+   ],
+   "qr": "qr-bestellseite.svg"
+  }
+ ],
+ "telefon": [
+  "0 44 89 /",
+  "404 64 50"
+ ],
+ "oeffnung": [
+  [
+   "Mo + Di",
+   "16:00 - 22:00 Uhr"
+  ],
+  [
+   "Mittwoch",
+   "geschlossen"
+  ],
+  [
+   "Do + Fr",
+   "16:00 - 22:00 Uhr"
+  ],
+  [
+   "Sa + So",
+   "12:00 - 22:00 Uhr"
+  ],
+  [
+   "Feiertage",
+   "12:00 - 22:00 Uhr"
+  ]
+ ],
+ "lieferung": [
+  [
+   "Mo + Di",
+   "17:00 - 22:00 Uhr"
+  ],
+  [
+   "Mittwoch",
+   "keine Lieferung"
+  ],
+  [
+   "Do + Fr",
+   "17:00 - 22:00 Uhr"
+  ],
+  [
+   "Sa + So",
+   "12:00 - 22:00 Uhr"
+  ]
+ ],
+ "lieferkostenTitel": "Liefergebiete und Lieferkosten",
+ "lieferkosten": [
+  [
+   [
+    "Augustfehn",
+    "Apen"
+   ],
+   "2,00 €"
+  ],
+  [
+   [
+    "Detern",
+    "Barßel"
+   ],
+   "3,00 €"
+  ],
+  [
+   [
+    "Westerstede, Uplengen,",
+    "Ocholt, Godensholt"
+   ],
+   "3,50 €"
+  ]
+ ],
+ "mindest": "Mindestbestellwert: 15,00 € ohne Liefergebühr",
+ "groessen": [
+  [
+   "klein",
+   "24 cm"
+  ],
+  [
+   "groß",
+   "30 cm"
+  ]
+ ]
+},
+"zusatzstoffe":"(1) Mit Farbstoff (2) Mit Konservierungsstoff (3) mit Antioxidationsmittel (4) Mit Geschmacksverstärker (5) Geschwefelt (6) Geschwärzt (7) Gewachst (8) Mit Phosphat (9) Mit Süßungsmittel(n) (10) Enthält eine Phenylalaninquelle (11) Mit Süßungsmittel (mehr als 1000 g/kg/kann bei übermäßigem Verzehr abführend wirken) (12) Mit Farbstoff (Kann Aktivität und Aufmerksamkeit bei Kindern beeinträchtigen) (13) Koffeinhaltig (14) Erhöhter Koffeingehalt (15) Chininhaltig (16) Mit Milcheiweiß (17) Genetisch verändert",
+"allergene":"(a) Glutenhaltig / enthält Weizen (b) Krebstiere (c) Eier (d) Fische (e) Erdnüsse (f) Sojabohnen (g) Milch/Laktose (h) Schalenfrüchte (i) Sellerie (j) Senf (k) Sesamsamen (l) Schwefeldioxid/Sulphit m. Lupinen n. Weichtiere",
+"karte":[
+{"name":"Pizza","zusatz":"","hinweis":["Jede Pizza ist mit Tomatensauce[2], Käse[1,g] und Oregano belegt.", "Extra Zutaten: klein je 0,50€ - groß je 1,00€"],"gerichte":[
+ ["1", "Pizza Margherita", "", "5,50", "7,00"],
+ ["2", "Pizza Salami", "mit Salami[2,3,4]", "6,00", "8,00"],
+ ["3", "Pizza Prosciutto", "mit Formvorderschinken[2,3,7,f,i]", "6,00", "8,00"],
+ ["4", "Pizza Funghi", "mit Champignons", "6,00", "8,00"],
+ ["5", "Pizza Verona", "mit Salami[2,3,4], Formvorderschinken[2,3,7,f,i]", "7,00", "9,00"],
+ ["6", "Pizza Sicilia", "mit Salami[2,3,4], Formvorderschinken[2,3,7,f,i], Champignons und Zwiebeln", "7,50", "10,00"],
+ ["7", "Pizza Torino", "mit Formvorderschinken[2,3,7,f,i] und Champignons", "7,00", "9,50"],
+ ["8", "Pizza Milano", "mit Salami[2,3,4] und Champignons", "7,00", "9,50"],
+ ["9", "Pizza Venezia", "mit Salami[2,3,4], Formvorderschinken[2,3,7,f,i], Champignons", "7,50", "10,00"],
+ ["10", "Pizza Tonno", "mit Thunfisch", "7,00", "10,00"],
+ ["11", "Pizza Genua", "mit Formvorderschinken[2,3,7,f,i], Champignons, Zwiebeln", "7,00", "10,00"],
+ ["12", "Pizza Quattro Stagioni", "mit Salami[2,3,4], Formvorderschinken[2,3,7,f,i], Champignons und Artischocken", "7,50", "10,00"],
+ ["13", "Pizza Vegetariana", "mit Champignons, Oliven[6], Zwiebeln, Paprika, Artischocken, Peperoni[3]", "7,50", "10,00"],
+ ["14", "Pizza Alcapone", "mit Thunfisch und Zwiebeln", "7,50", "10,50"],
+ ["15", "Pizza Hawaii", "mit Formvorderschinken[2,3,7,f,i] und Ananas", "7,00", "9,50"],
+ ["16", "Pizza Frutti di Mare", "mit Meeresfrüchten[2,b,n]", "7,50", "10,00"],
+ ["17", "Pizza Italia", "mit Salami[2,3,4], Formvorderschinken[2,3,7,f,i], Champignons, Thunfisch, Peperoni[3], Zwiebeln", "8,00", "11,00"],
+ ["18", "Pizza Kebab", "mit Rindfleisch[2,3,4,g,f,i,j] vom Spieß", "7,00", "9,50"],
+ ["19", "Pizza Hähnchen", "mit Hähnchenfleisch[2,3,4,7] vom Spieß", "7,00", "9,50"],
+ ["20", "Pizza Capri", "mit Salami[2,3,4], Formvorderschinken[2,3,7,f,i], Paprika", "7,50", "10,00"],
+ ["21", "Pizza Riviera", "mit Formvorderschinken[2,3,7,f,i], Thunfisch, Hirtenkäse[g]", "7,50", "10,00"],
+ ["22", "Pizza Istanbul", "mit Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Zwiebeln, Sauce Hollandaise[c,g,i]", "8,00", "10,50"],
+ ["23", "Pizza Sandra", "mit Thunfisch und Meeresfrüchten[2,b,n]", "8,00", "10,50"],
+ ["24", "Pizza Picante", "mit Salami[2,3,4], Formvorderschinken[2,3,7,f,i], Hähnchenfleisch[2,3,4,7] vom Spieß, Paprika, Peperoni[3], Zwiebeln, scharfe Sauce[1,2,i]", "8,00", "11,00"],
+ ["25", "Pizza Roma", "mit Tomatenscheiben, Mozzarella[g] und Basilikum", "7,00", "9,50"],
+ ["26", "Pizza Dello Chef", "mit Thunfisch, Paprika, Zwiebeln und Hirtenkäse[g]", "7,50", "10,00"],
+ ["27", "Pizza Broccoli", "mit Broccoli, Paprika, Zwiebeln und Mais", "7,50", "9,50"],
+ ["28", "Pizza Gina", "mit Hähnchenfleisch[2,3,4,7] vom Spieß, Sucuk[1,2,3,4], Zwiebeln und Hirtenkäse[g]", "8,00", "10,50"],
+ ["29", "Pizza Vesuvio", "mit Krabben[b], Thunfisch und Peperoni[3]", "8,00", "10,50"],
+ ["30", "Pizza Diavolo (scharf)", "mit Salami[2,3,4], Formvorderschinken[2,3,7,f,i], Paprika, Peperoni[3], Zwiebeln und scharfe Sauce[1,2,i]", "7,50", "10,00"],
+ ["31", "Pizza Spinaci", "mit Spinat, Broccoli, Paprika, Mais, Zwiebeln, Sauce Hollandaise[c,g,i]", "8,00", "10,50"],
+ ["32", "Pizza Fantasia", "mit Broccoli, Spinat, Hirtenkäse[g] und Knoblauch", "7,50", "10,00"],
+ ["33", "Pizza Salvatore", "mit Salami[2,3,4], Formvorderschinken[2,3,7,f,i], Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Hirtenkäse[g]", "8,00", "11,00"],
+ ["34", "Pizza Andrea", "mit Rind[2,3,4,7]- und Hähnchenfleisch[2,3,4,7] vom Spieß, Zwiebeln und Hirtenkäse[g]", "8,00", "11,00"],
+ ["35", "Pizza Heiko", "mit Hähnchenfleisch[2,3,4,7] vom Spieß, Paprika und Zwiebeln", "8,00", "10,50"],
+ ["36", "Pizza Spaghetti", "mit Spaghetti, Hirtenkäse[g] und Fleischsauce", "7,50", "10,00"],
+ ["37", "Pizza Vanessa", "mit Salami[2,3,4], Peperoni[3], Mais, Hirtenkäse[g], Zwiebeln, Paprika und Sauce Hollandaise[c,g,i]", "8,00", "11,00"],
+ ["38", "Pizza Cheese", "mit Hirtenkäse[g], Gorgonzola[g] und Mozzarella[g]", "7,50", "10,00"],
+ ["39", "Pizza Venedig", "mit Rind[2,3,4,7]- und Hähnchenfleisch[2,3,4,7] vom Spieß, Zwiebeln, Mais, Hirtenkäse[g], Sucuk[1,2,3,4], Sauce Hollandaise[c,g,i]", "8,00", "11,00"],
+ ["40", "Pizza Sucuk", "mit Sucuk[1,2,3,4], Zwiebeln und Hirtenkäse[g]", "8,00", "10,50"],
+ ["41", "Pizza Gabi", "mit Formvorderschinken[2,3,7,f,i], Broccoli, Zwiebeln, Mais und Sauce Hollandaise[c,g,i]", "8,00", "10,50"]]},
+{"name":"Familienpizza","zusatz":"(ca. 40 cm)","hinweis":["Jede Pizza ist mit Tomatensauce[2], Käse[1,g] und Oregano belegt.", "Extra Zutaten: je 2,00€, Fleisch je 3,00€"],"gerichte":[
+ ["60", "Pizza Margherita", "", "14,00"],
+ ["61", "Pizza Salami", "mit Salami[2,3,4]", "15,00"],
+ ["62", "Pizza Prosciutto", "mit Formvorderschinken[2,3,7,f,i]", "15,00"],
+ ["63", "Pizza Hähnchen", "mit Hähnchenfleisch[2,3,4,7] vom Spieß und Zwiebeln", "18,00"],
+ ["64", "Pizza Kebab", "mit Rindfleisch[2,3,4,g,f,i,j] vom Spieß und Zwiebeln", "18,00"]]},
+{"name":"Pizza Calzone","zusatz":"","hinweis":["Jede Pizza Calzone ist mit Tomatensauce[2], Käse[1,g] und Oregano belegt."],"gerichte":[
+ ["70", "Calzone Italia", "mit Formvorderschinken[2,3,7,f,i], Champignons und Ei[c]", "10,00"],
+ ["71", "Calzone Toscana", "mit Salami[2,3,4], Formvorderschinken[2,3,7,f,i], Thunfisch, Champignons und Hirtenkäse[g]", "10,50"],
+ ["72", "Calzone Hähnchen", "mit Hähnchenfleisch[2,3,4,7] vom Spieß, Zwiebeln und Champignons", "11,00"],
+ ["73", "Calzone Kebab", "mit Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Zwiebeln und Champignons", "11,00"],
+ ["74", "Calzone Dolce Vita", "mit Hähnchen[2,3,4,7]- und Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Hirtenkäse[g] und Sauce Hollandaise[c,g,i]", "11,00"]]},
+{"name":"Rollos","zusatz":"","hinweis":["Alle Rollos mit Tomatensauce[2] und Käse[1,g]."],"gerichte":[
+ ["80", "Salami-Prosciutto-Rollo", "mit Salami[2,3,4] und Formvorderschinken[2,3,7,f,i]", "9,00"],
+ ["81", "Hawaii-Rollo", "mit Formvorderschinken[2,3,7,f,i] und Ananas", "9,50"],
+ ["82", "Kebab Kebab-Rollo", "mit Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Krautsalat, Zwiebeln und Tzatziki[g]", "10,00"],
+ ["83", "Thunfisch-Rollo", "mit Thunfisch, Zwiebeln und Hirtenkäse[g]", "10,00"],
+ ["84", "Abdul-Rollo", "mit Rind[2,3,4,g,f,i,j]- und Hähnchenfleisch[2,3,4,7] vom Spieß, Sucuk[1,2,3,4], Sauce Hollandaise[c,g,i], Krautsalat, Zwiebeln und Tzatziki[g]", "11,00"],
+ ["85", "Sucuk Rollo", "mit Sucuk[1,2,3,4], Krautsalat, Zwiebeln und Tzatziki[g]", "10,00"],
+ ["86", "Hähnchen-Rollo", "Hähnchenfleisch[2,3,4,7] vom Spieß, frische Tomaten und Zwiebeln", "10,00"]]},
+{"name":"Kebab","zusatz":"","hinweis":[],"gerichte":[
+ ["90", "Kebab", "Rindfleisch[2,3,4,g,f,i,j] vom Spieß im Fladenbrot, Krautsalat, Tomaten, Gurken, Zwiebeln und Tzatziki[g]", "6,00"],
+ ["91", "Kebab XXL", "Zutaten wie 90, in XXL", "8,50"],
+ ["92", "Kebab Teller", "Zutaten wie 90, auf dem Teller serviert mit Pommes Beilage", "10,00"],
+ ["93", "Kebab Dürüm", "Zutaten wie 90, als Dürüm", "8,00"],
+ ["94", "Hähnchen Kebab", "Hähnchenfleisch[2,3,4,7] vom Spieß im Fladenbrot, Krautsalat, Tomaten, Gurken, Zwiebeln und Tzatziki[g]", "6,00"],
+ ["95", "Hähnchen Kebab XXL", "Zutaten wie 94, in XXL", "8,50"],
+ ["96", "Hähnchen Kebab Teller", "Zutaten wie 94, auf dem Teller serviert mit Pommes Beilage", "10,00"],
+ ["97", "Hähnchen Kebab Dürüm", "Zutaten wie 94, als Dürüm", "8,00"],
+ ["98", "Sucuk Kebab", "Sucuk[1,2,3,4] im Fladenbrot, Krautsalat, Tomaten, Gurken, Zwiebeln und Tzatziki[g]", "6,00"],
+ ["99", "Lahmacun", "mit Eisbergsalat, Krautsalat, Tomaten, Gurken, Zwiebeln und Tzatziki[g]", "6,00"],
+ ["100", "Lahmacun Kebab", "mit Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Eisbergsalat, Krautsalat, Tomaten, Gurken, Zwiebeln und Tzatziki[g]", "8,00"]]},
+{"name":"Italia Grill-Spezialitäten","zusatz":"","hinweis":["Alle Gerichte werden mit einem Salat serviert."],"gerichte":[
+ ["110", "Istanbuler Grillteller", "1x Hähnchenschnitzel, Rind[2,3,4,7]- und Hähnchenfleisch[2,3,4,7] vom Spieß, Pommes und Tzatziki[g]", "14,00"],
+ ["111", "Chef Grillteller", "2x Hähnchenbrust, gebratene Champignons, Zwiebeln, Paprika, Broccoli, Tomaten, Pommes und Tzatziki[g]", "14,00"],
+ ["112", "Salvatore Grillteller", "Rind[2,3,4,7]- und Hähnchenfleisch[2,3,4,7] vom Spieß, Sucuk[1,2,3,4], Sauce Hollandaise[c,g,i], Pommes und Tzatziki[g]", "14,00"]]},
+{"name":"Schnitzel","zusatz":"","hinweis":["Alle Gerichte werden mit einem Salat serviert."],"gerichte":[
+ ["120", "Schnitzel Wiener Art", "mit Kräuterbutter, Pommes und Tzatziki[g]", "11,00"],
+ ["121", "Jägerschnitzel", "mit Pommes", "13,00"],
+ ["122", "Zigeunerschnitzel", "mit Pommes", "13,00"],
+ ["123", "Hawaii Schnitzel", "mit Formvorderschinken[2,3,7,f,i], Ananas, Sahnesauce[g], mit Käse[1,g] überbacken, dazu Pommes", "13,00"],
+ ["124", "Champignon-Rahm[g]-Schnitzel", "mit Pommes", "13,00"],
+ ["125", "Zwiebel-Schnitzel", "mit gebratenen Zwiebeln, Pommes und Tzatziki[g]", "11,00"]]},
+{"name":"Baguettes","zusatz":"","hinweis":[],"gerichte":[
+ ["130", "Thunfisch Baguette", "mit Thunfisch, Käse, Zwiebeln, Eisbergsalat, Gurken und Remoulade", "8,00"],
+ ["131", "Schinken Baguette", "mit Formvorderschinken[2,3,7,f,i], Käse[1,g], Eisbergsalat, Gurken, Zwiebeln und Remoulade", "8,00"],
+ ["132", "Salami Baguette", "mit Salami[2,3,4], Käse[1,g], Eisbergsalat, Gurken, Zwiebeln und Remoulade", "8,00"],
+ ["133", "Hawaii Baguette", "mit Formvorderschinken[2,3,7,f,i], Ananas, Käse[1,g], Eisbergsalat, Gurken, Zwiebeln und Remoulade", "8,00"],
+ ["134", "Kebab Baguette", "mit Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Käse[1,g], Eisbergsalat, Gurken, Zwiebeln und Remoulade", "8,00"],
+ ["135", "Hähnchen Baguette", "mit Hähnchenfleisch[2,3,4,7] vom Spieß, Käse[1,g], Eisbergsalat, Gurken, Zwiebeln und Remoulade", "8,00"],
+ ["136", "Sucuk Baguette", "mit Sucuk[1,2,3,4], Käse[1,g], Hirtenkäse[g], Peperoni[3], Eisbergsalat, Gurken, Zwiebeln und Remoulade", "9,00"]]},
+{"name":"Nudelgerichte","zusatz":"","hinweis":["Auf Wunsch auch mit Käse[1,g] überbacken (+1,00€)."],"gerichte":[
+ ["140", "Spaghetti[a,c] Napoli", "mit Tomatensauce[2]", "8,00"],
+ ["141", "Spaghetti[a,c] Bolognese", "mit Fleischsauce", "8,00"],
+ ["142", "Spaghetti[a,c] Carbonara", "mit Formvorderschinken[2,3,7,f,i], Sahne[g] und Rührei[c]", "9,00"],
+ ["143", "Spaghetti[a,c] Riviera", "mit Sahne[g], Krabben[b], Thunfisch und Knoblauch", "9,00"],
+ ["144", "Spaghetti[a,c] Frutti di Mare", "mit Meeresfrüchten[2,b,n], Knoblauch und Tomatensauce[2]", "9,00"],
+ ["145", "Tortellini[a,c] Bolognese", "mit Fleischsauce", "8,00"],
+ ["146", "Tortellini[a,c] Allapanna", "mit Sahne[g] und Formvorderschinken[2,3,7,f,i]", "9,00"],
+ ["147", "Tortellini[a,c] Tonno", "mit Sahne[g] und Thunfisch", "9,00"],
+ ["148", "Tortellini[a,c] Milano", "mit Fleischsauce, Formvorderschinken[2,3,7,f,i] und Sahne[g]", "9,00"],
+ ["149", "Rigatoni[a,c] Bolognese", "mit Fleischsauce", "8,00"],
+ ["150", "Rigatoni[a,c] Tonno", "mit Sahne[g] und Thunfisch", "9,00"],
+ ["151", "Rigatoni[a,c] Dolce Vita", "mit Champignons und Sahne[g]", "9,00"],
+ ["152", "Rigatoni[a,c] Broccoli", "mit Gorgonzola[g] und Sahnesauce[g]", "9,00"],
+ ["153", "Rigatoni[a,c] Quattro Formaggi", "mit 4 Käsesorten[1,g], Sahnesauce[g] und Käse[1,g] überbacken", "10,00"]]},
+{"name":"XL-Burger","zusatz":"","hinweis":[],"gerichte":[
+ ["160", "Spezial Burger", "Lassen Sie sich überraschen!", "10,00"],
+ ["161", "Chicken Burger", "mit gegrilltem Hähnchen, Eisbergsalat, frischen Tomaten, frischen Zwiebeln, dazu Pommes frites", "9,00"],
+ ["162", "Classic Burger", "mit gegrilltem Rindfleisch[2,3,4,g,f,i,j], Eisbergsalat, frischen Tomaten, frischen Zwiebeln, dazu Pommes frites", "9,00"],
+ ["163", "Cheese Burger", "mit gegrilltem Rindfleisch[2,3,4,g,f,i,j], Käse[1,g], Eisbergsalat, frischen Tomaten, frischen Zwiebeln, dazu Pommes frites", "10,00"],
+ ["164", "Burger ohne Pommes Frites", "mit gegrilltem Rindfleisch[2,3,4,g,f,i,j], Eisbergsalat, frischen Tomaten und frischen Zwiebeln", "7,00"],
+ ["165", "Falafel Burger", "mit Falafel, Eisbergsalat, frischen Tomaten, frischen Zwiebeln, dazu Pommes frites", "8,00"]]},
+{"name":"Italia Spezial","zusatz":"(Aufläufe)","hinweis":["Alle Gerichte werden mit Brot[a] serviert."],"gerichte":[
+ ["170", "Hähnchen Spezial", "Hähnchenfleisch[2,3,4,7] vom Spieß, Champignons, Zwiebeln, Sahnesauce[g], mit Käse[1,g] überbacken", "10,00"],
+ ["171", "Rindfleisch Spezial", "Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Champignons, Zwiebeln, Sahnesauce[g], mit Käse[1,g] überbacken", "10,00"],
+ ["172", "Hähnchenkebab Spezial", "Hähnchenfleisch[2,3,4,7] vom Spieß, Tomatensauce[2], Sahnesauce[g], Broccoli, mit Käse[1,g] überbacken", "10,00"],
+ ["173", "Kebab Spezial", "Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Tomatensauce[2], Sahnesauce[g], Broccoli, Zwiebeln, mit Käse[1,g] überbacken", "10,00"],
+ ["174", "Hähnchen+Kebab Spezial", "Rind-[2,3,4,7] und Hähnchenfleisch[2,3,4,7] vom Spieß, Champignons, Tomatensauce[2], Sahnesauce[g], Broccoli, Zwiebeln, mit Käse[1,g] überbacken", "10,00"],
+ ["175", "Italia Spezial", "Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Champignons, Zwiebeln, frische Tomaten, Broccoli, Tomatensauce[2], Sahnesauce[g], mit Käse[1,g] überbacken", "10,00"],
+ ["176", "Rigatoni á la Kebab", "Rigatoni[a,c] mit Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Sahnesauce[g], mit Käse[1,g] überbacken", "10,00"],
+ ["177", "Rigatoni á la Hähnchen", "Rigatoni[a,c] mit Hähnchenfleisch[2,3,4,7] vom Spieß, Sahnesauce[g], Zwiebeln, mit Käse[1,g] überbacken", "10,00"],
+ ["178", "Rigatoni á la Gemüse", "Rigatoni[a,c] mit Spinat, Broccoli, frischen Tomaten, Knoblauch, Sahnesauce[g], mit Käse[1,g] überbacken", "10,00"],
+ ["179", "Rigatoni á la Spezial", "Rigatoni[a,c] mit Rind-[2,3,4,7] und Hähnchenfleisch[2,3,4,7] vom Spieß, Sucuk[1,2,3,4], Sahnesauce[g], Sauce Hollandaise[c,g,i], mit Käse[1,g] überbacken", "11,00"]]},
+{"name":"Salate","zusatz":"","hinweis":["Jeder Salat mit Zwiebeln und eine Schale hausgemachtem Dressing oder Joghurtdressing. Alle Salate werden mit Brot[a] serviert."],"gerichte":[
+ ["180", "Insalata Mista", "Gemischter Salat", "6,50"],
+ ["181", "Grande Insalata Mista", "Gemischter Salat mit Hirtenkäse[g]", "8,00"],
+ ["182", "Insalata Italia", "Gemischter Salat mit Thunfisch, Formvorderschinken[2,3,7,f,i]-Käse[1,g]-Röllchen, Ei[c] und Peperoni[3]", "8,50"],
+ ["183", "Insalata Bella Italia", "Gemischter Salat mit Formvorderschinken[2,3,7,f,i]-Käse[1,g]-Röllchen", "7,50"],
+ ["184", "Insalata Mozzarella", "Gemischter Salat mit Thunfisch, Mozzarella[g], Oliven[6] und Ei[c]", "8,00"],
+ ["185", "Insalata dello Chef", "Gemischter Salat mit Thunfisch, Hirtenkäse[g] und Mais", "8,50"],
+ ["186", "Insalata Chicken", "Gemischter Salat mit Hähnchenfleisch[2,3,4,7] vom Spieß und Formvorderschinken[2,3,7,f,i]-Käse[1,g]-Röllchen", "9,00"],
+ ["187", "Insalata Spezial", "Gemischter Salat mit Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Hirtenkäse[g] und Mais", "9,00"],
+ ["188", "Insalata Sadigena", "Gemischter Salat mit Hähnchenfleisch[2,3,4,7] vom Spieß, Ananas, Mais und Hirtenkäse[g]", "9,00"]]},
+{"name":"Beilagen","zusatz":"","hinweis":[],"gerichte":[
+ ["190", "Pizzabrötchen[a]", "mit Kräuterbutter", "4,00"],
+ ["191", "Pizzabrot[a]", "", "3,00"],
+ ["192", "Schale Dressing[g]", "", "3,00"],
+ ["193", "Schale Tzatziki[g]", "", "3,00"],
+ ["194", "Schale scharfe Sauce[1,2,i]", "", "3,00"],
+ ["195", "Schale Oliven[6]", "", "3,50"],
+ ["196", "Schale Peperoni[3]", "", "3,50"],
+ ["197", "Schale Hirtenkäse[g]", "", "3,50"]]},
+{"name":"Für den kleinen Hunger","zusatz":"","hinweis":[],"gerichte":[
+ ["200", "Pomm-Kebab", "Rindfleisch[2,3,4,g,f,i,j] vom Spieß, Pommes und Tzatziki[g]", "6,00"],
+ ["201", "Pokémon Teller", "Chicken Nuggets[a,c] 5 Stk. und Pommes", "7,00"],
+ ["202", "Chicken Nuggets[a,c]", "8 Stk.", "5,00"],
+ ["203", "Pommes", "große Portion", "4,00"],
+ ["204", "Pommes", "kleine Portion", "3,00"]]}
+]}

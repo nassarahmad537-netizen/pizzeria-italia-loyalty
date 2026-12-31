@@ -1,0 +1,77 @@
+@font-face{font-family:Cormorant;src:url(../../fonts/cormorant-600.woff2)}
+@font-face{font-family:Manrope;font-weight:500;src:url(schrift/manrope-500.woff2)}
+@font-face{font-family:Manrope;font-weight:700;src:url(schrift/manrope-700.woff2)}
+@page{size:426mm 303mm;margin:0}
+/* Maße ab Beschnittkante: 3 mm Beschnitt, vier Felder je 105 mm */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:426mm;height:303mm;overflow:hidden;-webkit-print-color-adjust:exact}
+body{position:relative;font:500 7.4pt/1.28 Manrope;font-kerning:normal;font-variant-ligatures:none;word-spacing:.07em;text-rendering:geometricPrecision}
+/* Ligaturen aus: Manrope macht sonst aus „(c)“ ein „©“ */
+sup{font-size:.68em;font-weight:500;line-height:0;vertical-align:baseline;position:relative;top:-.46em;letter-spacing:.015em;margin-left:.09em}
+.aussen{--text:#f4f1e8;--leise:#dfe0d6;--akzent:#e4cc91;--linie:#8d7a4c;--grund:#101412}
+.innen{--text:#1d2620;--leise:#1d2621;--akzent:#775614;--linie:#c5a765;--grund:#fbf8f0}
+#bg,#fg{position:absolute;inset:0}
+.nurbg #fg{visibility:hidden}.nurfg #bg{display:none}
+.aussen #bg{background:radial-gradient(150mm 170mm at 368mm 215mm,#1f3527,#101412 78%) ,#101412}
+.innen #bg{background:#fbf8f0}
+#bg div{position:absolute;background-repeat:no-repeat}
+.mische{-webkit-mask-composite:source-in;mask-composite:intersect}
+
+/* Spalten */
+.sp{position:absolute;width:91mm;bottom:11mm;display:flex;flex-direction:column;color:var(--text)}
+.aussen .sp{top:56mm}.innen .sp{top:58.5mm}
+.kopf{display:flex;align-items:baseline;gap:2.6mm;margin-bottom:1.1mm;break-inside:avoid}
+.kopf h2{font:600 25pt/1 Cormorant;font-variant-numeric:lining-nums;letter-spacing:-.005em;white-space:nowrap}
+.kopf h2 small{font:700 8pt Manrope;color:var(--akzent);letter-spacing:0}
+.kopf i{flex:1;height:.25mm;background:var(--linie);align-self:center;margin-top:1.6mm}
+.gr{display:grid;grid-template-columns:12mm 12.5mm;text-align:right;font:700 7.4pt/1.15 Manrope;color:var(--akzent);align-self:end}
+.gr b{display:block;font-size:8.4pt;white-space:nowrap}
+.hin{font-weight:700;font-size:7.4pt;line-height:1.32;color:var(--akzent)}
+.g{display:grid;grid-template-columns:8mm 1fr auto;color:var(--text)}
+.g .n{font-weight:700;font-size:7.4pt;color:var(--akzent);font-variant-numeric:tabular-nums;line-height:3.95mm}
+.g b{font-size:8.8pt;font-weight:700;line-height:3.95mm}
+.g .p{font-size:8.8pt;font-weight:700;line-height:3.95mm;text-align:right;font-variant-numeric:proportional-nums;display:grid;grid-auto-flow:column}
+.g .p span{width:12mm}
+.g .p span+span{width:12.5mm}
+.g .d{grid-column:2/4;color:var(--leise);text-wrap:pretty}
+.g .k{font-size:7.4pt;font-weight:500;color:var(--leise)}
+.k,.d{overflow-wrap:normal}
+nobr{white-space:nowrap}
+
+/* Zusatzstoffe */
+.zus{color:var(--leise);font-size:6.5pt;line-height:1.32;border-top:.25mm solid var(--linie);padding-top:2mm}
+.zus b{color:var(--akzent);font-weight:700}
+
+/* Titelseite */
+.titel{position:absolute;left:326mm;width:91mm;top:0;bottom:0;color:#f4f1e8}
+.titel>*{position:absolute}
+.logo{left:0;top:10mm;width:27mm}
+h1{left:-.6mm;top:102mm;font:600 47.5pt/1 Cormorant;letter-spacing:-.01em;white-space:nowrap}
+.trikolore{display:flex;height:1.1mm;width:27mm}.trikolore i{flex:1}
+.trikolore i:nth-child(1){background:#159447}.trikolore i:nth-child(2){background:#fff}.trikolore i:nth-child(3){background:#d63b35}
+.marken{top:125.2mm;font:700 10pt/1.2 Manrope;color:#e4cc91;white-space:nowrap}
+.adr{top:130.6mm;font:500 9.4pt/1.2 Manrope}
+.app{top:138mm;left:0;right:0;height:64.5mm;color:#1d2620;text-align:center}
+.app>strong{display:block;font:600 21pt/1 Cormorant;letter-spacing:-.01em;margin-top:4.4mm;white-space:nowrap}
+.app>p{font:500 8.2pt/1.3 Manrope;margin-top:1.3mm}
+.weg{position:absolute;top:19.6mm;width:45.5mm}.weg+.weg{left:45.5mm}
+.weg+.weg::before{content:"";position:absolute;left:-.12mm;top:0;width:.25mm;height:40.8mm;background:#c5a765}
+.weg svg{display:block;width:30mm;height:30mm;margin:auto}
+.weg b{display:block;font:700 8.6pt/1.2 Manrope;margin-top:1.8mm}
+.weg em{display:block;font:700 7.4pt/1.28 Manrope;color:#775614;white-space:nowrap}
+.tel{top:205mm;left:0;right:0;font:600 40pt/1 Cormorant;font-variant-numeric:lining-nums;color:#e4cc91;white-space:nowrap;display:flex;align-items:baseline;justify-content:space-between}
+.tel small{font-size:25pt}
+.zeiten{top:221.5mm;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.zeiten h3{font:600 18pt/1 Cormorant;margin-bottom:2mm;padding-bottom:1.6mm;border-bottom:.25mm solid #8d7a4c}
+.zeiten p{display:flex;justify-content:space-between;font:500 8.2pt/1.5 Manrope;font-variant-numeric:tabular-nums;white-space:nowrap}
+.zeiten p b{font-weight:700}
+.liefer{top:255.6mm;left:0;right:0;font:700 8.6pt/1.2 Manrope;color:#e4cc91}
+.umkreis{top:260mm;left:0;right:0;display:grid;grid-template-columns:24mm 24mm 1fr;gap:2.2mm}
+.umkreis p{border:.25mm solid #8d7a4c;border-radius:2mm;padding:1.3mm 0 1.2mm;text-align:center;font:500 7.6pt/1.28 Manrope;white-space:nowrap}
+.umkreis b{display:block;font:700 10.4pt/1.3 Manrope;color:#e4cc91}
+.kosten{top:277.2mm;left:0;right:0;text-align:center;font:700 9pt/1.2 Manrope}
+.fuss{top:284.4mm;left:0;right:0;display:flex;align-items:center;gap:3mm;font:700 8.4pt Manrope}
+.fuss svg{width:7.4mm;height:7.4mm}.fuss span{margin-left:auto}
+
+/* Innen: Kopfband */
+.band{position:absolute;left:0;right:0;top:50.5mm;height:2.4mm;display:flex;flex-direction:column}.band i{flex:1}
