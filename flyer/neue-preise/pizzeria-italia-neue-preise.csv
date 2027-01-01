@@ -1,0 +1,184 @@
+﻿Produktnummer;Produktname;Kategorie;Alter Preis;Neuer Preis;Größe;Extras und Zusatzpreise
+1;Pizza Margherita;Pizza;5,50;6,30;klein (24 cm);Extra Zutaten: je 0,60 €
+1;Pizza Margherita;Pizza;7,00;8,10;groß (30 cm);Extra Zutaten: je 1,20 €
+2;Pizza Salami;Pizza;6,00;6,90;klein (24 cm);Extra Zutaten: je 0,60 €
+2;Pizza Salami;Pizza;8,00;9,20;groß (30 cm);Extra Zutaten: je 1,20 €
+3;Pizza Prosciutto;Pizza;6,00;6,90;klein (24 cm);Extra Zutaten: je 0,60 €
+3;Pizza Prosciutto;Pizza;8,00;9,20;groß (30 cm);Extra Zutaten: je 1,20 €
+4;Pizza Funghi;Pizza;6,00;6,90;klein (24 cm);Extra Zutaten: je 0,60 €
+4;Pizza Funghi;Pizza;8,00;9,20;groß (30 cm);Extra Zutaten: je 1,20 €
+5;Pizza Verona;Pizza;7,00;8,10;klein (24 cm);Extra Zutaten: je 0,60 €
+5;Pizza Verona;Pizza;9,00;10,40;groß (30 cm);Extra Zutaten: je 1,20 €
+6;Pizza Sicilia;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+6;Pizza Sicilia;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+7;Pizza Torino;Pizza;7,00;8,10;klein (24 cm);Extra Zutaten: je 0,60 €
+7;Pizza Torino;Pizza;9,50;10,90;groß (30 cm);Extra Zutaten: je 1,20 €
+8;Pizza Milano;Pizza;7,00;8,10;klein (24 cm);Extra Zutaten: je 0,60 €
+8;Pizza Milano;Pizza;9,50;10,90;groß (30 cm);Extra Zutaten: je 1,20 €
+9;Pizza Venezia;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+9;Pizza Venezia;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+10;Pizza Tonno;Pizza;7,00;8,10;klein (24 cm);Extra Zutaten: je 0,60 €
+10;Pizza Tonno;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+11;Pizza Genua;Pizza;7,00;8,10;klein (24 cm);Extra Zutaten: je 0,60 €
+11;Pizza Genua;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+12;Pizza Quattro Stagioni;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+12;Pizza Quattro Stagioni;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+13;Pizza Vegetariana;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+13;Pizza Vegetariana;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+14;Pizza Alcapone;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+14;Pizza Alcapone;Pizza;10,50;12,10;groß (30 cm);Extra Zutaten: je 1,20 €
+15;Pizza Hawaii;Pizza;7,00;8,10;klein (24 cm);Extra Zutaten: je 0,60 €
+15;Pizza Hawaii;Pizza;9,50;10,90;groß (30 cm);Extra Zutaten: je 1,20 €
+16;Pizza Frutti di Mare;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+16;Pizza Frutti di Mare;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+17;Pizza Italia;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+17;Pizza Italia;Pizza;11,00;12,70;groß (30 cm);Extra Zutaten: je 1,20 €
+18;Pizza Kebab;Pizza;7,00;8,10;klein (24 cm);Extra Zutaten: je 0,60 €
+18;Pizza Kebab;Pizza;9,50;10,90;groß (30 cm);Extra Zutaten: je 1,20 €
+19;Pizza Hähnchen;Pizza;7,00;8,10;klein (24 cm);Extra Zutaten: je 0,60 €
+19;Pizza Hähnchen;Pizza;9,50;10,90;groß (30 cm);Extra Zutaten: je 1,20 €
+20;Pizza Capri;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+20;Pizza Capri;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+21;Pizza Riviera;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+21;Pizza Riviera;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+22;Pizza Istanbul;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+22;Pizza Istanbul;Pizza;10,50;12,10;groß (30 cm);Extra Zutaten: je 1,20 €
+23;Pizza Sandra;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+23;Pizza Sandra;Pizza;10,50;12,10;groß (30 cm);Extra Zutaten: je 1,20 €
+24;Pizza Picante;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+24;Pizza Picante;Pizza;11,00;12,70;groß (30 cm);Extra Zutaten: je 1,20 €
+25;Pizza Roma;Pizza;7,00;8,10;klein (24 cm);Extra Zutaten: je 0,60 €
+25;Pizza Roma;Pizza;9,50;10,90;groß (30 cm);Extra Zutaten: je 1,20 €
+26;Pizza Dello Chef;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+26;Pizza Dello Chef;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+27;Pizza Broccoli;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+27;Pizza Broccoli;Pizza;9,50;10,90;groß (30 cm);Extra Zutaten: je 1,20 €
+28;Pizza Gina;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+28;Pizza Gina;Pizza;10,50;12,10;groß (30 cm);Extra Zutaten: je 1,20 €
+29;Pizza Vesuvio;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+29;Pizza Vesuvio;Pizza;10,50;12,10;groß (30 cm);Extra Zutaten: je 1,20 €
+30;Pizza Diavolo (scharf);Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+30;Pizza Diavolo (scharf);Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+31;Pizza Spinaci;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+31;Pizza Spinaci;Pizza;10,50;12,10;groß (30 cm);Extra Zutaten: je 1,20 €
+32;Pizza Fantasia;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+32;Pizza Fantasia;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+33;Pizza Salvatore;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+33;Pizza Salvatore;Pizza;11,00;12,70;groß (30 cm);Extra Zutaten: je 1,20 €
+34;Pizza Andrea;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+34;Pizza Andrea;Pizza;11,00;12,70;groß (30 cm);Extra Zutaten: je 1,20 €
+35;Pizza Heiko;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+35;Pizza Heiko;Pizza;10,50;12,10;groß (30 cm);Extra Zutaten: je 1,20 €
+36;Pizza Spaghetti;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+36;Pizza Spaghetti;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+37;Pizza Vanessa;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+37;Pizza Vanessa;Pizza;11,00;12,70;groß (30 cm);Extra Zutaten: je 1,20 €
+38;Pizza Cheese;Pizza;7,50;8,60;klein (24 cm);Extra Zutaten: je 0,60 €
+38;Pizza Cheese;Pizza;10,00;11,50;groß (30 cm);Extra Zutaten: je 1,20 €
+39;Pizza Venedig;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+39;Pizza Venedig;Pizza;11,00;12,70;groß (30 cm);Extra Zutaten: je 1,20 €
+40;Pizza Sucuk;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+40;Pizza Sucuk;Pizza;10,50;12,10;groß (30 cm);Extra Zutaten: je 1,20 €
+41;Pizza Gabi;Pizza;8,00;9,20;klein (24 cm);Extra Zutaten: je 0,60 €
+41;Pizza Gabi;Pizza;10,50;12,10;groß (30 cm);Extra Zutaten: je 1,20 €
+;Extra Zutaten, je Zutat;Pizza;0,50;0,60;klein (24 cm);Zusatzpreis zu Pizza klein (Nr. 1–41)
+;Extra Zutaten, je Zutat;Pizza;1,00;1,20;groß (30 cm);Zusatzpreis zu Pizza groß (Nr. 1–41)
+60;Pizza Margherita;Familienpizza;14,00;16,10;ca. 40 cm;Extra Zutaten: je 2,30 €, Fleisch: je 3,50 €
+61;Pizza Salami;Familienpizza;15,00;17,30;ca. 40 cm;Extra Zutaten: je 2,30 €, Fleisch: je 3,50 €
+62;Pizza Prosciutto;Familienpizza;15,00;17,30;ca. 40 cm;Extra Zutaten: je 2,30 €, Fleisch: je 3,50 €
+63;Pizza Hähnchen;Familienpizza;18,00;20,70;ca. 40 cm;Extra Zutaten: je 2,30 €, Fleisch: je 3,50 €
+64;Pizza Kebab;Familienpizza;18,00;20,70;ca. 40 cm;Extra Zutaten: je 2,30 €, Fleisch: je 3,50 €
+;Extra Zutaten, je Zutat;Familienpizza;2,00;2,30;ca. 40 cm;Zusatzpreis zu Familienpizza (Nr. 60–64)
+;Extra Fleisch, je Zutat;Familienpizza;3,00;3,50;ca. 40 cm;Zusatzpreis zu Familienpizza (Nr. 60–64)
+70;Calzone Italia;Pizza Calzone;10,00;11,50;;
+71;Calzone Toscana;Pizza Calzone;10,50;12,10;;
+72;Calzone Hähnchen;Pizza Calzone;11,00;12,70;;
+73;Calzone Kebab;Pizza Calzone;11,00;12,70;;
+74;Calzone Dolce Vita;Pizza Calzone;11,00;12,70;;
+80;Salami-Prosciutto-Rollo;Rollos;9,00;10,40;;
+81;Hawaii-Rollo;Rollos;9,50;10,90;;
+82;Kebab-Rollo;Rollos;10,00;11,50;;
+83;Thunfisch-Rollo;Rollos;10,00;11,50;;
+84;Abdul-Rollo;Rollos;11,00;12,70;;
+85;Sucuk Rollo;Rollos;10,00;11,50;;
+86;Hähnchen-Rollo;Rollos;10,00;11,50;;
+90;Kebab;Kebab;6,00;6,90;;
+91;Kebab XXL;Kebab;8,50;9,80;;
+92;Kebab Teller;Kebab;10,00;11,50;;
+93;Kebab Dürüm;Kebab;8,00;9,20;;
+94;Hähnchen Kebab;Kebab;6,00;6,90;;
+95;Hähnchen Kebab XXL;Kebab;8,50;9,80;;
+96;Hähnchen Kebab Teller;Kebab;10,00;11,50;;
+97;Hähnchen Kebab Dürüm;Kebab;8,00;9,20;;
+98;Sucuk Kebab;Kebab;6,00;6,90;;
+99;Lahmacun;Kebab;6,00;6,90;;
+100;Lahmacun Kebab;Kebab;8,00;9,20;;
+110;Istanbuler Grillteller;Italia Grill-Spezialitäten;14,00;16,10;;
+111;Chef Grillteller;Italia Grill-Spezialitäten;14,00;16,10;;
+112;Salvatore Grillteller;Italia Grill-Spezialitäten;14,00;16,10;;
+120;Schnitzel Wiener Art;Schnitzel;11,00;12,70;;
+121;Jägerschnitzel;Schnitzel;13,00;15,00;;
+122;Zigeunerschnitzel;Schnitzel;13,00;15,00;;
+123;Hawaii Schnitzel;Schnitzel;13,00;15,00;;
+124;Champignon-Rahm-Schnitzel;Schnitzel;13,00;15,00;;
+125;Zwiebel-Schnitzel;Schnitzel;11,00;12,70;;
+130;Thunfisch Baguette;Baguettes;8,00;9,20;;
+131;Schinken Baguette;Baguettes;8,00;9,20;;
+132;Salami Baguette;Baguettes;8,00;9,20;;
+133;Hawaii Baguette;Baguettes;8,00;9,20;;
+134;Kebab Baguette;Baguettes;8,00;9,20;;
+135;Hähnchen Baguette;Baguettes;8,00;9,20;;
+136;Sucuk Baguette;Baguettes;9,00;10,40;;
+140;Spaghetti Napoli;Nudelgerichte;8,00;9,20;;Mit Käse überbacken: + 1,20 €
+141;Spaghetti Bolognese;Nudelgerichte;8,00;9,20;;Mit Käse überbacken: + 1,20 €
+142;Spaghetti Carbonara;Nudelgerichte;9,00;10,40;;Mit Käse überbacken: + 1,20 €
+143;Spaghetti Riviera;Nudelgerichte;9,00;10,40;;Mit Käse überbacken: + 1,20 €
+144;Spaghetti Frutti di Mare;Nudelgerichte;9,00;10,40;;Mit Käse überbacken: + 1,20 €
+145;Tortellini Bolognese;Nudelgerichte;8,00;9,20;;Mit Käse überbacken: + 1,20 €
+146;Tortellini Allapanna;Nudelgerichte;9,00;10,40;;Mit Käse überbacken: + 1,20 €
+147;Tortellini Tonno;Nudelgerichte;9,00;10,40;;Mit Käse überbacken: + 1,20 €
+148;Tortellini Milano;Nudelgerichte;9,00;10,40;;Mit Käse überbacken: + 1,20 €
+149;Rigatoni Bolognese;Nudelgerichte;8,00;9,20;;Mit Käse überbacken: + 1,20 €
+150;Rigatoni Tonno;Nudelgerichte;9,00;10,40;;Mit Käse überbacken: + 1,20 €
+151;Rigatoni Dolce Vita;Nudelgerichte;9,00;10,40;;Mit Käse überbacken: + 1,20 €
+152;Rigatoni Broccoli;Nudelgerichte;9,00;10,40;;Mit Käse überbacken: + 1,20 €
+153;Rigatoni Quattro Formaggi;Nudelgerichte;10,00;11,50;;Mit Käse überbacken: + 1,20 €
+;Mit Käse überbacken;Nudelgerichte;1,00;1,20;;Zusatzpreis zu Nudelgerichten (Nr. 140–153)
+160;Spezial Burger;XL-Burger;10,00;11,50;;
+161;Chicken Burger;XL-Burger;9,00;10,40;;
+162;Classic Burger;XL-Burger;9,00;10,40;;
+163;Cheese Burger;XL-Burger;10,00;11,50;;
+164;Burger ohne Pommes Frites;XL-Burger;7,00;8,10;;
+165;Falafel Burger;XL-Burger;8,00;9,20;;
+170;Hähnchen Spezial;Italia Spezial (Aufläufe);10,00;11,50;;
+171;Rindfleisch Spezial;Italia Spezial (Aufläufe);10,00;11,50;;
+172;Hähnchenkebab Spezial;Italia Spezial (Aufläufe);10,00;11,50;;
+173;Kebab Spezial;Italia Spezial (Aufläufe);10,00;11,50;;
+174;Hähnchen+Kebab Spezial;Italia Spezial (Aufläufe);10,00;11,50;;
+175;Italia Spezial;Italia Spezial (Aufläufe);10,00;11,50;;
+176;Rigatoni á la Kebab;Italia Spezial (Aufläufe);10,00;11,50;;
+177;Rigatoni á la Hähnchen;Italia Spezial (Aufläufe);10,00;11,50;;
+178;Rigatoni á la Gemüse;Italia Spezial (Aufläufe);10,00;11,50;;
+179;Rigatoni á la Spezial;Italia Spezial (Aufläufe);11,00;12,70;;
+180;Insalata Mista;Salate;6,50;7,50;;
+181;Grande Insalata Mista;Salate;8,00;9,20;;
+182;Insalata Italia;Salate;8,50;9,80;;
+183;Insalata Bella Italia;Salate;7,50;8,60;;
+184;Insalata Mozzarella;Salate;8,00;9,20;;
+185;Insalata dello Chef;Salate;8,50;9,80;;
+186;Insalata Chicken;Salate;9,00;10,40;;
+187;Insalata Spezial;Salate;9,00;10,40;;
+188;Insalata Sadigena;Salate;9,00;10,40;;
+190;Pizzabrötchen;Beilagen;4,00;4,60;;
+191;Pizzabrot;Beilagen;3,00;3,50;;
+192;Schale Dressing;Beilagen;3,00;3,50;;
+193;Schale Tzatziki;Beilagen;3,00;3,50;;
+194;Schale scharfe Sauce;Beilagen;3,00;3,50;;
+195;Schale Oliven;Beilagen;3,50;4,00;;
+196;Schale Peperoni;Beilagen;3,50;4,00;;
+197;Schale Hirtenkäse;Beilagen;3,50;4,00;;
+200;Pomm-Kebab;Für den kleinen Hunger;6,00;6,90;;
+201;Pokémon Teller;Für den kleinen Hunger;7,00;8,10;;
+202;Chicken Nuggets;Für den kleinen Hunger;5,00;5,80;8 Stk.;
+203;Pommes;Für den kleinen Hunger;4,00;4,60;große Portion;
+204;Pommes;Für den kleinen Hunger;3,00;3,50;kleine Portion;
